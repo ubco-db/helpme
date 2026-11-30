@@ -253,8 +253,8 @@ export class AutograderRunnerService {
           questionText: question.gradingSnapshot.questionText,
           gradingSettings: question.gradingSnapshot.gradingSettings,
           submission: question.answer ?? '',
-          gradingMode: 'final',
-          finalInstruction: run.instruction,
+          // gradingMode: 'final', // This would replace the prof-set "feedback instructions" with a short string containing the final grading instructions. I'm disabling it because I want the feedback to be the same for both embeddable questions and autograder.
+          // finalInstruction: run.instruction,
         });
         question.score = evaluation.score;
         question.comment = [

@@ -88,7 +88,7 @@ function GradingSettingsEditor(): ReactElement {
             message: 'A grading prompt is required.',
           },
         ]}
-        tooltip="Describe what earns each score. Feedback instructions are added to this prompt."
+        tooltip="Added to the overall prompt that's used for the embeddable question feedback and the autograder. Describe what earns each score. For better results, explain what a strong, partial, and inadequate answer looks like."
       >
         <Input.TextArea
           rows={6}
@@ -100,7 +100,7 @@ function GradingSettingsEditor(): ReactElement {
       <Form.Item
         name={['gradingSettings', 'feedbackInstructions']}
         label="Feedback instructions"
-        tooltip="Added to the main grading prompt when giving students feedback."
+        tooltip="Added to the overall prompt that's used for the embeddable question feedback and the autograder. Here you should describe how the feedback comment should be written."
       >
         <Input.TextArea
           rows={3}
@@ -112,7 +112,7 @@ function GradingSettingsEditor(): ReactElement {
       <Form.Item
         name={['gradingSettings', 'humanReviewCriteria']}
         label="Human review criteria"
-        tooltip="When an answer meets these criteria, the AI flags it for staff review. Leave blank to never flag."
+        tooltip="When an answer meets these criteria, the AI flags it for staff review. Leave blank to never flag. For embeddable question feedback, there is currently no way to view these flagged answers but it is stored and can be retrieved (contact HelpMe admins). For the autograder, the flagged material is put as a 'HUMAN REVIEW REQUIRED' submission-level comment. So, be sure to review each submission and remove any flag comment!"
       >
         <Input.TextArea
           rows={4}
@@ -167,8 +167,8 @@ function GradingSettingsEditor(): ReactElement {
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <p className="mb-0 text-sm text-gray-500">
-                        These requirements are checked automatically. A blank
-                        answer is always handled for you.
+                        These requirements are checked deterministically (not
+                        via AI).
                       </p>
                       <Select
                         value={undefined}

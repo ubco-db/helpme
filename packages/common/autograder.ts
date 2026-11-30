@@ -28,8 +28,8 @@ export const AUTOGRADER_GRADING_MODE = AutograderGradingMode.Final;
 
 /**
  * Fixed final-mode instruction. It replaces the question's feedback
- * instructions in final mode, so the frozen run and the model call always agree
- * on exactly what was asked.
+ * instructions in 'final' (i.e. autograder) mode.
+ * EDIT: NOT USED IN PRODUCTION. Found it better to just attach the feedback instructions, that way the autograder gives the same consistent feedback and grade compared to the embeddable question
  */
 export const FINAL_GRADING_INSTRUCTION =
   'Explain, concisely, what earned credit and what lost credit.';

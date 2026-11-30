@@ -34,11 +34,11 @@ export class QuestionGradingService {
     gradingSettings: QuestionGradingSettings;
     submission: string;
     /**
-     * Internal batch-only mode. Omitted is the practice path; 'final' replaces
-     * the question's feedback instructions with the final instruction.
+     * 'final' replaces the question's feedback instructions with the final instruction.
+     * EDIT: NOT USED IN PRODUCTION. Found it better to just attach the feedback instructions, that way the autograder gives the same consistent feedback and grade compared to the embeddable question
      */
-    gradingMode?: 'final';
-    /** Frozen batch instruction; omitted for practice grading. */
+    gradingMode?: 'final' | 'embeddable-question-feedback';
+    /** Replaces the professor-set feedback instructions with different instructions for the final grading mode. */
     finalInstruction?: string;
   }): Promise<GradingEvaluation> {
     if (submission.length > MAX_GRADING_TEXT_LENGTH) {
