@@ -227,13 +227,7 @@ Note that each use of the "Get Feedback" button will save the input + response i
 
 _Important:_ Note that you should also try the embeddable question box as a student Canvas account (probably in a fresh browser) to ensure it still works there.
 
-
 ### Feedback deployment and failures
-
-Deploy the chatbot's structured feedback support first; it continues accepting
-the existing LTI caller's `params.systemPrompt`. Then apply the HelpMe migrations
-and deploy HelpMe. Roll back HelpMe before rolling back chatbot. Remove the
-legacy contract only after every caller has migrated.
 
 A failed run shows its error in **LMS Integrations → Autograder** and stops
 polling. Resolve the error, check SpeedGrader, and start a new run. The failed run
@@ -242,6 +236,8 @@ remains available in the run selector; a new run freezes the current settings. A
 if necessary; a 403 requires checking the authorizing user's course access and
 grading permissions. These messages also apply when Canvas returns an HTML error
 page.
+
+A running run can be stopped with **Cancel run**. Attempts that already finished keep their prefilled grades and HelpMe stops before the next attempt. A cancelled run cannot be resumed; start a new run instead. If the page finds a run that is still marked running but was not started in this session (for example, after a server restart), it offers **Resume grading** and **Cancel run**.
 
 Rejected writes and unknown write outcomes appear separately in the report.
 HelpMe does not retry either write. A durable write marker is saved before the

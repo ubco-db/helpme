@@ -5,7 +5,7 @@ import { z } from 'zod';
  *
  * Canvas is an external API, so parsing happens at the boundary. The schemas
  * only require the fields this feature actually uses and let every other field
- * pass through. A malformed response produces a user-visible message instead of
+ * passthrough(). A malformed response produces a user-visible message instead of
  * silently dropping a quiz, question, or submission.
  */
 
@@ -96,7 +96,7 @@ export const canvasClassicAnswerSchema = z.looseObject({
   text: z.string(),
   // A non-numeric score makes the entry unusable as an essay answer.
   points: z.number().nullable().optional(),
-  // Canvas uses the string "undefined" for an unanswered essay grade.
+  // Canvas uses the string "undefined" with `points: 0`for an unanswered essay grade.
   correct: z.unknown().optional(),
   more_comments: z.string().nullable().optional(),
   comment: z.string().nullable().optional(),

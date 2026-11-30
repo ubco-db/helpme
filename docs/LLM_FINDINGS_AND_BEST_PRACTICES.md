@@ -2,8 +2,9 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Custom Eslint rules](#custom-eslint-rules) (L18)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L24)
+  - [Custom Eslint rules](#custom-eslint-rules) (L19)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L25)
+  - [Code style and review](#code-style-and-review) (L31)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -26,3 +27,31 @@ From there, you can import and enable them inside `eslint.fast.config.js` (runs 
 Run `yarn docs:toc` after editing Markdown, or `yarn docs:toc:all` to add a ToC
 to a file that does not have one. The script includes heading line numbers and
 runs automatically on commit for staged Markdown files.
+
+## Code style and review
+
+- **Prefer `satisfies` over `as`, and avoid `@ts-ignore`.** Fix the type problem
+  instead of suppressing it. Assertions are still reasonable in test doubles
+  where a partial object is intentionally being supplied.
+- **Group user-facing messages.** String constants scattered across a worker,
+  service, and pure logic file drift apart quickly. Keep them in one file and build messages with small functions, usually located near the bottom of `common/index.ts` inside the `ERROR_MESSAGES` object. If the error messages are only used in 1 spot, they should be just hardcoded in the spot they are used (though, with the backend your tests usually need to check for these error messages, so keeping them inside `common/index.ts` is almost always better).
+- **TypeScript `@deprecated` warnings are only reported by type-aware linting.**
+  `tsc` does not report them, and `eslint.fast.config.js` runs without type
+  info. `eslint.full.config.js` therefore enables the type-aware
+  `@typescript-eslint/no-deprecated` rule (warn) for each workspace; it flags
+  dependency deprecations (such as Zod 4's `.passthrough()` and `.finite()`).
+  Editors use the full config, so they show these too. 
+- **Use the shared utilities.** For server fetch errors,
+  `getFetchErrorMessage()` already handles JSON, text, and status-text bodies;
+  do not reimplement it.
+- **Adding a Postgres enum value can break TypeORM dev `synchronize`.** It may
+  fail with `operator does not exist: ..._enum = ..._enum_old` when it tries to
+  rebuild the enum. Run
+  `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` manually in dev (and
+  use the same statement in the migration).
+- **Use `resetDatabase(dataSource)` in tests, not `synchronize(true)`.** The
+  parallel test setup is designed around the fast table reset; dropping the
+  schema is much slower and can break other workers.
+- **Prefer fewer, broader tests with specific assertion messages.** One test that
+  checks several related behaviors avoids repeated database/module startup cost.
+  When a test fails, the assertion should say what part of the contract broke.
