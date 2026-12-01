@@ -34,11 +34,11 @@ const publicPages: string[] = [
 /* This represents the proxy on the FRONTEND NEXT.JS server.
 
   This will run when trying to access ANY PAGE (or public files). It does NOT run for requests to our
-  Nest.js backend (which has its own middleware stuff). 
+  Nest.js backend (which has its own middleware stuff).
 
-  This should not to be confused with our devProxy. 
-  Our devProxy is a Reverse Proxy that makes it so requests to localhost:3001 goes to our frontend 
-  (which goes through this proxy.ts file) and localhost:3001/api goes to localhost:3002 (our nest.js backend). 
+  This should not to be confused with our devProxy.
+  Our devProxy is a Reverse Proxy that makes it so requests to localhost:3001 goes to our frontend
+  (which goes through this proxy.ts file) and localhost:3001/api goes to localhost:3002 (our nest.js backend).
   For prod we use httpd.conf in a separate service for our proxy, but it does the same thing.
 
   Basically, what this does is that for each page request, it does a fetch from the backend to get the user's
@@ -418,7 +418,9 @@ function sleep(ms: number) {
 }
 
 export const config = {
-  allowDynamic: [
+  // see https://nextjs.org/docs/messages/edge-dynamic-code-evaluation
+  // TODO: i don't actually know if this is necessary anymore, or why it was here in the first place
+  unstable_allowDynamic: [
     '../common/node_modules/reflect-metadata/**',
     '../common/index.ts',
   ],

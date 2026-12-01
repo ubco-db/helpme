@@ -24,51 +24,51 @@
         - [Forms](#forms) (L292)
         - [Next.js](#nextjs) (L318)
           - [What's with all these `'use client'` & `'use server'` things?](#whats-with-all-these-use-client--use-server-things) (L330)
-      - [Tailwind and CSS](#tailwind-and-css) (L348)
-    - [Backend](#backend) (L361)
-      - [Nest.js files](#nestjs-files) (L363)
-      - [Redis](#redis) (L381)
-      - [Endpoints](#endpoints) (L389)
-        - [Guards and `@Roles`](#guards-and-roles) (L391)
-        - [`@User` and `@UserId` decorators](#user-and-userid-decorators) (L402)
-        - [File Uploads](#file-uploads) (L408)
-        - [Gotchas while naming your endpoint - Routing mismatches](#gotchas-while-naming-your-endpoint---routing-mismatches) (L447)
-        - [Endpoints that change their behavior based on role](#endpoints-that-change-their-behavior-based-on-role) (L460)
-        - [Why some endpoints have `@Res` and some don't](#why-some-endpoints-have-res-and-some-dont) (L490)
-          - [Ways to return errors/http status codes + messages](#ways-to-return-errorshttp-status-codes--messages) (L506)
-      - [Data Transfer Objects (DTOs), Serialization, and Sending Data from Frontend to Backend (and vise-versa)](#data-transfer-objects-dtos-serialization-and-sending-data-from-frontend-to-backend-and-vise-versa) (L519)
-        - [Backend Deserialization and Validation](#backend-deserialization-and-validation) (L529)
-        - [Frontend Deserialization (and Validation)](#frontend-deserialization-and-validation) (L596)
-      - [TypeORM](#typeorm) (L657)
-        - [Entities (Database Schema)](#entities-database-schema) (L663)
-          - [Editing Entities (& Migrations)](#editing-entities--migrations) (L669)
-        - [Queries](#queries) (L687)
-          - [Queries using Model methods](#queries-using-model-methods) (L693)
-          - [Queries using QueryBuilder](#queries-using-querybuilder) (L699)
-          - [Queries using QueryRunner](#queries-using-queryrunner) (L715)
-          - [Raw SQL queries](#raw-sql-queries) (L731)
-          - [Always include tiebreakers in your SELECT queries](#always-include-tiebreakers-in-your-select-queries) (L747)
-        - [Examples of typeorm runtime errors](#examples-of-typeorm-runtime-errors) (L752)
-          - [Missing relations](#missing-relations) (L754)
-          - [Querying with models and IsNull()](#querying-with-models-and-isnull) (L787)
-          - [.find() returns null not undefined if not found](#find-returns-null-not-undefined-if-not-found) (L816)
-        - [.save()](#save) (L822)
-        - [Transactions](#transactions) (L828)
-          - [Important edge case with transactions](#important-edge-case-with-transactions) (L867)
-      - [Testing](#testing) (L903)
-        - [What is mocking?](#what-is-mocking) (L907)
-        - [To mock or not to mock?](#to-mock-or-not-to-mock) (L911)
-        - [Parallel tests and determinism](#parallel-tests-and-determinism) (L919)
-      - [Event Subscribers](#event-subscribers) (L940)
-  - [Known Quirks when Developing](#known-quirks-when-developing) (L956)
-- [History](#history) (L971)
-  - [Contributors (by commit count, not including merges)](#contributors-by-commit-count-not-including-merges) (L1004)
-    - [Chatbot Repo](#chatbot-repo) (L1010)
-    - [Current HelpMe Repo](#current-helpme-repo) (L1022)
-    - [Old HelpMe Repo](#old-helpme-repo) (L1050)
-- [TODO](#todo) (L1098)
-  - [For the whole project](#for-the-whole-project) (L1100)
-  - [For this document](#for-this-document) (L1105)
+      - [Tailwind and CSS](#tailwind-and-css) (L350)
+    - [Backend](#backend) (L363)
+      - [Nest.js files](#nestjs-files) (L365)
+      - [Redis](#redis) (L383)
+      - [Endpoints](#endpoints) (L391)
+        - [Guards and `@Roles`](#guards-and-roles) (L393)
+        - [`@User` and `@UserId` decorators](#user-and-userid-decorators) (L404)
+        - [File Uploads](#file-uploads) (L410)
+        - [Gotchas while naming your endpoint - Routing mismatches](#gotchas-while-naming-your-endpoint---routing-mismatches) (L449)
+        - [Endpoints that change their behavior based on role](#endpoints-that-change-their-behavior-based-on-role) (L462)
+        - [Why some endpoints have `@Res` and some don't](#why-some-endpoints-have-res-and-some-dont) (L492)
+          - [Ways to return errors/http status codes + messages](#ways-to-return-errorshttp-status-codes--messages) (L508)
+      - [Data Transfer Objects (DTOs), Serialization, and Sending Data from Frontend to Backend (and vise-versa)](#data-transfer-objects-dtos-serialization-and-sending-data-from-frontend-to-backend-and-vise-versa) (L521)
+        - [Backend Deserialization and Validation](#backend-deserialization-and-validation) (L531)
+        - [Frontend Deserialization (and Validation)](#frontend-deserialization-and-validation) (L598)
+      - [TypeORM](#typeorm) (L659)
+        - [Entities (Database Schema)](#entities-database-schema) (L665)
+          - [Editing Entities (& Migrations)](#editing-entities--migrations) (L671)
+        - [Queries](#queries) (L689)
+          - [Queries using Model methods](#queries-using-model-methods) (L695)
+          - [Queries using QueryBuilder](#queries-using-querybuilder) (L701)
+          - [Queries using QueryRunner](#queries-using-queryrunner) (L717)
+          - [Raw SQL queries](#raw-sql-queries) (L733)
+          - [Always include tiebreakers in your SELECT queries](#always-include-tiebreakers-in-your-select-queries) (L749)
+        - [Examples of typeorm runtime errors](#examples-of-typeorm-runtime-errors) (L754)
+          - [Missing relations](#missing-relations) (L756)
+          - [Querying with models and IsNull()](#querying-with-models-and-isnull) (L789)
+          - [.find() returns null not undefined if not found](#find-returns-null-not-undefined-if-not-found) (L818)
+        - [.save()](#save) (L824)
+        - [Transactions](#transactions) (L830)
+          - [Important edge case with transactions](#important-edge-case-with-transactions) (L869)
+      - [Testing](#testing) (L905)
+        - [What is mocking?](#what-is-mocking) (L909)
+        - [To mock or not to mock?](#to-mock-or-not-to-mock) (L913)
+        - [Parallel tests and determinism](#parallel-tests-and-determinism) (L921)
+      - [Event Subscribers](#event-subscribers) (L942)
+  - [Known Quirks when Developing](#known-quirks-when-developing) (L958)
+- [History](#history) (L973)
+  - [Contributors (by commit count, not including merges)](#contributors-by-commit-count-not-including-merges) (L1014)
+    - [Chatbot Repo](#chatbot-repo) (L1020)
+    - [Current HelpMe Repo](#current-helpme-repo) (L1032)
+    - [Old HelpMe Repo](#old-helpme-repo) (L1060)
+- [TODO](#todo) (L1108)
+  - [For the whole project](#for-the-whole-project) (L1110)
+  - [For this document](#for-this-document) (L1115)
 <!-- toc:end -->
 
 # Preface
@@ -277,7 +277,7 @@ Here's some yapping about React Hooks. Some of it may actually be pretty handy t
 - (!) `useState` is used to store state in a component (like if a modal is open)
 - `useEffect` is used to run code when the component is rendered, and is usually used to connect to an external system. The second argument is an array of dependencies, which will cause the code to re-run if any of the dependencies change. If you want the code to only run once, pass an empty array.
 - (!) `useSWRImmutable` use this to fetch data from the backend! Much simpler than using a state variable for data, state variable for loading state, state variable for error state, and a useEffect with proper de-duplication. We don't really use this anywhere right now, but I'd really recommend you use this instead of `useState` + `useEffect`. You can find an example of it [here](#manual-refresh), and [read why you shouldn't use a useEffect for fetching data](https://react.dev/learn/you-might-not-need-an-effect#sending-a-post-request)
-- `useCallback` and `useMemo`, where the former is used to memoize functions and the latter to memoize values (i.e. store a function/value so it doesn't get recreated every time the component is rendered). Not needed anymore now that we use React v19, where the React Compiler will auto-add them.
+- `useCallback` and `useMemo`, where the former is used to memoize functions and the latter to memoize values (i.e. store a function/value so it doesn't get recreated every time the component is rendered). Largely unnecessary now that the React Compiler is enabled (`reactCompiler: true` in `next.config.mjs`, using the Rust implementation on Turbopack), because it auto-memoizes components and hooks. Note that React 19 does _not_ enable the compiler by itself — it must be opted into — and it is intentionally off for `--webpack` debugging.
 - `useContext` is basically like a global state variable. Useful for not needing to pass props down through many layers of components. We use this for the userInfo context, which stores the user's information (e.g. their name, email, etc.). Note that SWR comes with its own cache which essentially works as a global context.
 - `useRef` is basically a state variable (i.e. useState) but it _wont_ cause a re-render if it changes. It's a little more niche since usually you want the UI to change if its state changes. But one example is for holding a reference to a particular HTML element so you can call functions like `.focus()` (In React, all HTML elements have a `ref` attribute). See [docs](https://react.dev/reference/react/useRef#manipulating-the-dom-with-a-ref)
 - `useReducer` (advanced) is used for adding extra behaviour to your `setState()` calls. AsyncQuestionCardUIReducer is an example of this, where I can define certain "actions" that my other components can call which will manage the state for me. For example, I can dispatch the "EXPAND_QUESTION" action, but unless the state was already in "collapsed", then it won't do anything.
@@ -344,6 +344,8 @@ These are from Next.js, and allow us to define whether a component is rendered o
 Our application is pretty client-heavy (with lots of interactions from the user) and was also built before server components were possible, so most of the components are client components.
 
 More info here https://nextjs.org/learn/react-foundations/server-and-client-components and here https://nextjs.org/docs/app/building-your-application/data-fetching/server-actions-and-mutations
+
+**Turbopack & the React Compiler** - As of Next.js 16, Turbopack is the default bundler for both `next dev` and `next build` (Sentry supports this now). The React Compiler is enabled in `next.config.mjs`; on Turbopack it runs as a native Rust plugin, so you generally don't need `useMemo`/`useCallback`. The one exception is the opt-in why-did-you-render workflow, which requires `next dev --webpack`; the compiler is deliberately disabled there so you can inspect unoptimized renders. See `docs/LLM_FINDINGS_AND_BEST_PRACTICES.md` for upgrade-specific gotchas.
 
 #### Tailwind and CSS
 
@@ -957,8 +959,8 @@ See https://typeorm.io/docs/listeners-and-subscribers/ for more info
 
 If you have any ideas on where to even start with fixing these, feel free to give them a stab!
 
-- (SHOULD BE FIXED) Sometimes the HMR/hot reload/hot refresh (the thing that immediately rebuilds your running code after saving) doesn't work for the Nestjs server. Sometimes this is a result of it just taking an extra minute to rebuild. Other times it's just stuck and you will need to `ctrl`+`c` the terminal and run `yarn dev` again. 
-  - Note: I found that turning AutoSave off and then manually saving when you want to check changes helps. I think HMR gets stuck if it tries to rebuild the backend when it's already rebuilding it. 
+- (SHOULD BE FIXED) Sometimes the HMR/hot reload/hot refresh (the thing that immediately rebuilds your running code after saving) doesn't work for the Nestjs server. Sometimes this is a result of it just taking an extra minute to rebuild. Other times it's just stuck and you will need to `ctrl`+`c` the terminal and run `yarn dev` again.
+  - Note: I found that turning AutoSave off and then manually saving when you want to check changes helps. I think HMR gets stuck if it tries to rebuild the backend when it's already rebuilding it.
 - Adding a value to a Postgres enum (for example a new `AutograderRunStatus`) can make TypeORM's dev `synchronize` fail with `operator does not exist: ..._enum = ..._enum_old`. Go into the database and add the value yourself first with `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` (a migration will use the same statement).
 - (SHOULD BE FIXED) Sometimes the tests will just start failing on dev (usually with database connection errors, deadlock, or some table already existing). Restarting your computer _might_ help
 - (SHOULD BE FIXED) There's like a 1 in 40 chance or so that the tests will fail on github actions with one of the errors listed above
@@ -1000,6 +1002,14 @@ During the 2024 Summer, a massive undertaking was done to refactor and re-write 
 [2025-04] Finally updated the typeorm version from 0.2.x to 0.3.x. You can now rely on typeorm documentation and it will be accurate (doing this also fixes a 9.7 critical vulnerability and allows us to start running migrations on prod)
 
 [2025-05] Upgraded from Next.js v14 to v15. The most notable advantage of this is it now uses the React 19 compiler, making useCallback and useMemo not really necessary, plus other free performance gains. Also started using turbopack for dev for faster compile times (making it easier to manually test). Though production build still uses webpack since sentry does not support it yet.
+
+[2026-08] Got turbopack working on production. Was forced since the site just got bigger and bigger to the point where our little 3GB server would keep running out of memory every time we tried to build the frontend with webpack. One blocker was how the server is running an old version of redhat that uses old versions of some libraries that turbopack requires, thus leading to this abomination of a build command that spins up a temporary docker container that runs the build command:
+`docker run --rm -u $(id -u):$(id -g) -v "$PWD":/app -w /app -e HOME=/tmp -e NODE_OPTIONS="--max-old-space-size=2048" node:20-bookworm yarn build`
+
+[2026-11] Some dev upgrades. Including parallelized tests, a "dev-only SSO" to make logging into accounts easier, and new eslint configs for better warnings and faster commits.
+Upgraded Next.js v16.3.3 -> v16.4.6 (and React 19.2 -> 19.3). Notes:
+- The React Compiler is now **actually enabled** (`reactCompiler: true` + `experimental.turbopackRustReactCompiler`). The 2025-05 note above was a misconception: React 19 does not turn on the compiler by itself; it has to be opted into. 
+- Cache Components / Partial Prefetching (the new 16.4 default model) was **not** adopted. This app is client-heavy and talks to a separate Nest.js backend, so the `'use cache'`/server-component model would be a large behavioral change with little benefit.
 
 ## Contributors (by commit count, not including merges)
 
