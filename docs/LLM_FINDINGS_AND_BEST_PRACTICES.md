@@ -2,9 +2,10 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Custom Eslint rules](#custom-eslint-rules) (L19)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L25)
-  - [Code style and review](#code-style-and-review) (L31)
+  - [Custom Eslint rules](#custom-eslint-rules) (L20)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L26)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L32)
+  - [Code style and review](#code-style-and-review) (L58)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -28,6 +29,32 @@ Run `yarn docs:toc` after editing Markdown, or `yarn docs:toc:all` to add a ToC
 to a file that does not have one. The script includes heading line numbers and
 runs automatically on commit for staged Markdown files.
 
+## Prefer `useParams()` over `use(paramsPromise)` in client components
+
+Next.js passes page `params` as a `Promise`. In client components this repo
+commonly unwraps it with `use(props.params)`, but that makes the component
+suspend and can interact badly with Next's navigation hooks in development.
+
+`CourseLMSIntegrationPage` called `useSearchParams()`, `useRouter()`,
+`usePathname()`, `useUserInfo()`, and then `use(props.params)`. Navigating to it
+client-side produced:
+
+> React has detected a change in the order of Hooks called by
+> CourseLMSIntegrationPage
+
+with an extra `useContext` between `useUserInfo()` and the first `useMemo`.
+Adding any extra hook (or replacing the promise with `useParams()`) changed the
+hook-type bookkeeping enough to hide the warning, which is why it looks like a
+complex dependency-state problem. Switching the page to
+`useParams<{ cid: string }>()` removed it. `useParams()` reads
+`PathParamsContext` directly, so it is synchronous and does not suspend.
+
+Rule of thumb: in client components, prefer `useParams()` over
+`use(props.params)`. It is simpler, avoids a suspension, and avoids this
+dev-only hook-order false positive. Server components should still
+`await props.params`. When a page component such as `EmbeddableQuestionsPage`
+is also rendered as a child component, `useParams()` works in both places.
+
 ## Code style and review
 
 - **Prefer `satisfies` over `as`, and avoid `@ts-ignore`.** Fix the type problem
@@ -40,7 +67,7 @@ runs automatically on commit for staged Markdown files.
   info. `eslint.full.config.js` therefore enables the type-aware
   `@typescript-eslint/no-deprecated` rule (warn) for each workspace; it flags
   dependency deprecations (such as Zod 4's `.passthrough()` and `.finite()`).
-  Editors use the full config, so they show these too. 
+  Editors use the full config, so they show these too.
 - **Use the shared utilities.** For server fetch errors,
   `getFetchErrorMessage()` already handles JSON, text, and status-text bodies;
   do not reimplement it.

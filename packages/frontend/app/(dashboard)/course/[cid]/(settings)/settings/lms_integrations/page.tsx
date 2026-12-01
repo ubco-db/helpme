@@ -18,16 +18,19 @@ import {
   Tooltip,
 } from 'antd'
 import type React from 'react'
-import { use, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type {
   LMSAnnouncement,
   LMSAssignment,
   LMSFile,
-  LMSIntegrationPlatform,
   LMSOrganizationIntegrationPartial,
   LMSPage,
 } from '@koh/common'
-import { LMSApiResponseStatus, SupportedLMSFileTypes } from '@koh/common'
+import {
+  LMSApiResponseStatus,
+  LMSIntegrationPlatform,
+  SupportedLMSFileTypes,
+} from '@koh/common'
 import { API } from '@/app/api'
 import UpsertIntegrationModal from '@/app/(dashboard)/course/[cid]/(settings)/settings/lms_integrations/components/UpsertIntegrationModal'
 import LMSRosterTable from '@/app/(dashboard)/course/[cid]/(settings)/settings/lms_integrations/components/LMSRosterTable'
@@ -42,7 +45,12 @@ import {
   SyncOutlined,
 } from '@ant-design/icons'
 import CenteredSpinner from '@/app/components/CenteredSpinner'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from 'next/navigation'
 import { useOrganizationSettings } from '@/app/hooks/useOrganizationSettings'
 import { useUserInfo } from '@/app/contexts/userContext'
 import EmbeddableQuestionsPage from '@/app/(dashboard)/course/[cid]/(settings)/settings/embeddable_questions/page'
@@ -61,15 +69,24 @@ const LMS_INTEGRATION_TABS = [
 ] as const
 type LmsIntegrationTab = (typeof LMS_INTEGRATION_TABS)[number]
 
-export default function CourseLMSIntegrationPage(props: {
-  params: Promise<{ cid: string }>
-}) {
+const LMS_INTEGRATION_PLATFORMS = new Set<string>(
+  Object.values(LMSIntegrationPlatform),
+)
+const SUPPORTED_LMS_FILE_TYPES = new Set<string>(
+  Object.values(SupportedLMSFileTypes),
+)
+
+const isLMSIntegrationPlatform = (
+  value: string,
+): value is LMSIntegrationPlatform => LMS_INTEGRATION_PLATFORMS.has(value)
+
+export default function CourseLMSIntegrationPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
 
   const { userInfo } = useUserInfo()
-  const params = use(props.params)
+  const params = useParams<{ cid: string }>()
   const courseId = useMemo(() => {
     const parsed = Number(params.cid)
     return Number.isNaN(parsed) ? -1 : parsed
@@ -141,8 +158,8 @@ export default function CourseLMSIntegrationPage(props: {
     const error_msg = searchParams.get('error_message')
     const platform = searchParams.get('platform')
 
-    if (platform) {
-      setPreselect(platform as LMSIntegrationPlatform)
+    if (platform && isLMSIntegrationPlatform(platform)) {
+      setPreselect(platform)
     }
 
     if (success_msg) {
@@ -166,7 +183,12 @@ export default function CourseLMSIntegrationPage(props: {
     typeof Checkbox.Group,
     'onChange'
   > = (checkedValues) => {
-    setSelectedResources(checkedValues as string[])
+    setSelectedResources(
+      checkedValues.filter(
+        (checkedValue): checkedValue is string =>
+          typeof checkedValue === 'string',
+      ),
+    )
   }
 
   const hasSelectionChanged = useMemo(() => {
@@ -268,7 +290,7 @@ export default function CourseLMSIntegrationPage(props: {
         } else {
           message.error(result)
         }
-        setUpdateFlag(!updateFlag)
+        setUpdateFlag((previous) => !previous)
       })
       .catch((err) => message.error(getErrorMessage(err)))
   }
@@ -291,7 +313,7 @@ export default function CourseLMSIntegrationPage(props: {
         } else {
           message.success(result)
         }
-        setUpdateFlag(!updateFlag)
+        setUpdateFlag((previous) => !previous)
       })
       .catch((err) => message.error(getErrorMessage(err)))
       .finally(() => setSyncing(false))
@@ -327,7 +349,7 @@ export default function CourseLMSIntegrationPage(props: {
             )
           }
         }
-        setUpdateFlag(!updateFlag)
+        setUpdateFlag((previous) => !previous)
       })
       .catch((err) => message.error(getErrorMessage(err)))
       .finally(() => setSyncing(false))
@@ -337,11 +359,11 @@ export default function CourseLMSIntegrationPage(props: {
     try {
       await API.lmsIntegration.updateSelectedResourceTypes(
         courseId,
-        selectedResources as string[],
+        selectedResources,
       )
       message.success('Resource types updated!')
+      // forceSync refreshes the integration data once it completes.
       await forceSync()
-      setUpdateFlag(!updateFlag)
     } catch (err) {
       message.error(getErrorMessage(err))
     }
@@ -364,7 +386,7 @@ export default function CourseLMSIntegrationPage(props: {
         } else {
           message.success(result)
         }
-        setUpdateFlag(!updateFlag)
+        setUpdateFlag((previous) => !previous)
       })
       .catch((err) => message.error(getErrorMessage(err)))
       .finally(() => setSyncing(false))
@@ -414,11 +436,7 @@ export default function CourseLMSIntegrationPage(props: {
       ...announcements.filter((a) => !a),
       ...pages.filter((a) => !a),
       ...files.filter(
-        (a) =>
-          !a ||
-          !(Object.values(SupportedLMSFileTypes) as string[]).includes(
-            a.contentType,
-          ),
+        (a) => !a || !SUPPORTED_LMS_FILE_TYPES.has(a.contentType),
       ),
     ],
     [assignments, announcements, pages, files],
@@ -530,7 +548,7 @@ export default function CourseLMSIntegrationPage(props: {
               setSelectedIntegration={setSelectedIntegration}
               isTesting={isTesting}
               testLMSConnection={testLMSConnection}
-              onCreate={() => setUpdateFlag(!updateFlag)}
+              onCreate={() => setUpdateFlag((previous) => !previous)}
               organizationSettings={organizationSettings}
             />
           </div>
@@ -574,7 +592,7 @@ export default function CourseLMSIntegrationPage(props: {
             documents={assignments}
             loadingLMSData={isLoadingAssignments}
             lmsSynchronize={integration.lmsSynchronize}
-            onUpdateCallback={() => setUpdateFlag(!updateFlag)}
+            onUpdateCallback={() => setUpdateFlag((previous) => !previous)}
             selectedResourceTypes={integration.selectedResourceTypes}
           />
         ),
@@ -593,7 +611,7 @@ export default function CourseLMSIntegrationPage(props: {
             documents={pages}
             loadingLMSData={isLoadingPages}
             lmsSynchronize={integration.lmsSynchronize}
-            onUpdateCallback={() => setUpdateFlag(!updateFlag)}
+            onUpdateCallback={() => setUpdateFlag((previous) => !previous)}
             selectedResourceTypes={integration.selectedResourceTypes}
           />
         ),
@@ -612,7 +630,7 @@ export default function CourseLMSIntegrationPage(props: {
             documents={files}
             loadingLMSData={isLoadingFiles}
             lmsSynchronize={integration.lmsSynchronize}
-            onUpdateCallback={() => setUpdateFlag(!updateFlag)}
+            onUpdateCallback={() => setUpdateFlag((previous) => !previous)}
             selectedResourceTypes={integration.selectedResourceTypes}
           />
         ),
@@ -630,7 +648,7 @@ export default function CourseLMSIntegrationPage(props: {
           lmsApiPlatformName={integration.apiPlatform}
           loadingLMSData={isLoadingQuizzes}
           lmsSynchronize={integration.lmsSynchronize}
-          onUpdateCallback={() => setUpdateFlag(!updateFlag)}
+          onUpdateCallback={() => setUpdateFlag((previous) => !previous)}
           selectedResourceTypes={integration.selectedResourceTypes}
         />
       ),
@@ -653,7 +671,7 @@ export default function CourseLMSIntegrationPage(props: {
             documents={announcements}
             loadingLMSData={isLoadingAnnouncements}
             lmsSynchronize={integration.lmsSynchronize}
-            onUpdateCallback={() => setUpdateFlag(!updateFlag)}
+            onUpdateCallback={() => setUpdateFlag((previous) => !previous)}
             selectedResourceTypes={integration.selectedResourceTypes}
           />
         ),
@@ -674,7 +692,7 @@ export default function CourseLMSIntegrationPage(props: {
     tabItems.push({
       key: 'embeddable_questions',
       label: <LMSTabLabel title={'Embeddable Questions'} isLoading={false} />,
-      children: <EmbeddableQuestionsPage params={props.params} />,
+      children: <EmbeddableQuestionsPage />,
     })
     tabItems.push({
       key: 'autograder',
@@ -1008,7 +1026,7 @@ export default function CourseLMSIntegrationPage(props: {
             setSelectedIntegration={setSelectedIntegration}
             isTesting={isTesting}
             testLMSConnection={testLMSConnection}
-            onCreate={() => setUpdateFlag(!updateFlag)}
+            onCreate={() => setUpdateFlag((previous) => !previous)}
             organizationSettings={organizationSettings}
           />
           <Modal
