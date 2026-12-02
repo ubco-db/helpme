@@ -1006,9 +1006,9 @@ During the 2024 Summer, a massive undertaking was done to refactor and re-write 
 [2026-08] Got turbopack working on production. Was forced since the site just got bigger and bigger to the point where our little 3GB server would keep running out of memory every time we tried to build the frontend with webpack. One blocker was how the server is running an old version of redhat that uses old versions of some libraries that turbopack requires, thus leading to this abomination of a build command that spins up a temporary docker container that runs the build command:
 `docker run --rm -u $(id -u):$(id -g) -v "$PWD":/app -w /app -e HOME=/tmp -e NODE_OPTIONS="--max-old-space-size=2048" node:20-bookworm yarn build`
 
-[2026-11] Some dev upgrades. Including parallelized tests, a "dev-only SSO" to make logging into accounts easier, and new eslint configs for better warnings and faster commits.
+[2026-11] Some dev upgrades. Including parallelized tests, a "dev-only SSO" to make logging into accounts easier, new eslint configs for better warnings and faster commits, and fixing some long-standing dev-only bugs.
 Upgraded Next.js v16.3.3 -> v16.4.6 (and React 19.2 -> 19.3). Notes:
-- The React Compiler is now **actually enabled** (`reactCompiler: true` + `experimental.turbopackRustReactCompiler`). The 2025-05 note above was a misconception: React 19 does not turn on the compiler by itself; it has to be opted into. 
+- The React Compiler is now **actually enabled** (`reactCompiler: true` + `experimental.turbopackRustReactCompiler`). The 2025-05 note above was a misconception: React 19 does not turn on the compiler by itself; it has to be opted into.
 - Cache Components / Partial Prefetching (the new 16.4 default model) was **not** adopted. This app is client-heavy and talks to a separate Nest.js backend, so the `'use cache'`/server-component model would be a large behavioral change with little benefit.
 
 ## Contributors (by commit count, not including merges)

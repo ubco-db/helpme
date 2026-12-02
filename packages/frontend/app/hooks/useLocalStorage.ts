@@ -1,8 +1,18 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const isWindow = typeof window !== 'undefined';
-
+/**
+ * A `useState`-like hook backed by `window.localStorage`.
+ *
+ * The persisted value is read in an effect (after mount), never during the first
+ * render. `localStorage` is unavailable on the server, so reading it while
+ * rendering makes the server HTML and the client's hydration render disagree,
+ * which React surfaces as a hydration error. Returning `initialValue` on the
+ * first render keeps both in sync; the stored value arrives in a later render.
+ *
+ * Unlike the previous implementation, the value also follows `key` changes
+ * (falling back to `initialValue` when the new key has nothing stored).
+ */
 export function useLocalStorage<T>(
   key: string,
   initialValue: T | null,
@@ -11,25 +21,36 @@ export function useLocalStorage<T>(
   Dispatch<SetStateAction<T | null>>,
   Dispatch<SetStateAction<void>>,
 ] {
-  const [storedValue, setStoredValue] = useState<T | null>(() => {
+  const [storedValue, setStoredValue] = useState<T | null>(initialValue);
+
+  // Keep the fallback in a ref so the read effect can stay keyed on `key` only.
+  // Depending on `initialValue` directly would re-run the effect forever for
+  // callers that pass an inline object/array as the fallback.
+  const initialValueRef = useRef(initialValue);
+  useEffect(() => {
+    initialValueRef.current = initialValue;
+  }, [initialValue]);
+
+  useEffect(() => {
     try {
-      const item = isWindow && window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      const item = window?.localStorage
+        ? window.localStorage.getItem(key)
+        : null;
+      setStoredValue(
+        item !== null ? JSON.parse(item) : initialValueRef.current,
+      );
     } catch (error) {
       console.error(error);
-      return initialValue;
+      setStoredValue(initialValueRef.current);
     }
-  });
+  }, [key]);
 
   const setValue: Dispatch<SetStateAction<T | null>> = (value) => {
     try {
       const valueToStore =
         value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
-
-      if (isWindow) {
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      }
+      window.localStorage.setItem(key, JSON.stringify(valueToStore));
     } catch (error) {
       console.error(error);
     }
@@ -38,10 +59,7 @@ export function useLocalStorage<T>(
   const removeValue = () => {
     try {
       setStoredValue(null);
-
-      if (isWindow) {
-        window.localStorage.removeItem(key);
-      }
+      window.localStorage.removeItem(key);
     } catch (error) {
       console.error(error);
     }

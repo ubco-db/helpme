@@ -418,12 +418,12 @@ function sleep(ms: number) {
 }
 
 export const config = {
-  // see https://nextjs.org/docs/messages/edge-dynamic-code-evaluation
-  // TODO: i don't actually know if this is necessary anymore, or why it was here in the first place
-  unstable_allowDynamic: [
-    '../common/node_modules/reflect-metadata/**',
-    '../common/index.ts',
-  ],
+  // `unstable_allowDynamic` was the legacy Edge-runtime escape hatch for dynamic
+  // code evaluation (https://nextjs.org/docs/messages/edge-dynamic-code-evaluation).
+  // It was needed because we had imports from @koh/common, which used reflect-metadata, which
+  // I guess was not supported by the node.js runtime.
+  // Instead, we use a file named proxyTypes.ts, which has a copy of some of the types/enums
+  // from @koh/common.
   matcher: [
     /*
      * Match all request paths except for the ones starting with:

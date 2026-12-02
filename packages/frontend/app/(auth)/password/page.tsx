@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Card, Form, Input, message, Spin } from 'antd'
+import { Button, Card, Form, Input, message } from 'antd'
 import React, { useEffect, useMemo, useState } from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { API } from '@/app/api'
@@ -10,17 +10,17 @@ import { getErrorMessage } from '@/app/utils/generalUtils'
 export default function ForgetPassword() {
   const [organizationId, setOrganizationId] = useState(0)
   const [form] = Form.useForm()
-  const [domLoaded, setDomLoaded] = useState(false)
   const pathName = usePathname()
 
   const isLti = useMemo(() => {
     return pathName.startsWith('/lti')
   }, [pathName])
 
+  // Runs after hydration, so the server-rendered form and the first client render
+  // stay identical. The org id is only needed on submit, not to render the form.
   useEffect(() => {
     setOrganizationId(parseInt(localStorage.getItem('organizationId') ?? ''))
-    setDomLoaded(true)
-  }, [organizationId])
+  }, [])
 
   const recaptchaRef = React.createRef<ReCAPTCHA>()
 
@@ -38,7 +38,9 @@ export default function ForgetPassword() {
     const { emailField } = formValues
 
     if (isNaN(organizationId) || organizationId < 1) {
-      message.error('Organization not found.')
+      message.error(
+        'No organization set. Please go back to the login page and select an organization. Then, come back here.',
+      )
       return
     }
 
@@ -68,7 +70,7 @@ export default function ForgetPassword() {
       })
   }
 
-  return domLoaded ? (
+  return (
     <div className="mx-auto mt-40 flex items-center justify-center md:w-4/5 lg:w-2/5 2xl:w-3/5">
       <Card>
         <h1>Reset your password</h1>
@@ -117,7 +119,5 @@ export default function ForgetPassword() {
         </div>
       </Card>
     </div>
-  ) : (
-    <Spin />
   )
 }
