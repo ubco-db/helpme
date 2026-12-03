@@ -487,6 +487,14 @@ export function setupIntegrationTest(
           // from one worker from reaching another worker's queues.
           // On production/dev this prefix isn't necessary.
           prefix: getTestBullPrefix(),
+          // Integration tests do not process jobs (the autograder test mocks
+          // queue.add, and no test uploads chatbot documents), so do not start
+          // BullMQ workers. A worker holds a blocking Redis connection; when
+          // that connection is reconnecting, BullMQ's `worker.close()` waits
+          // forever for an `end` event and `app.close()` times out. Queues (and
+          // therefore `queue.add`) still work. If a test ever needs a worker to
+          // process a job, call `BullRegistrar.register()` explicitly.
+          extraOptions: { manualRegistration: true },
         }),
       ],
       providers: [

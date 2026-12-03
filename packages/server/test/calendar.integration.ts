@@ -533,8 +533,9 @@ describe('Calendar Integration', () => {
         .expect(200);
 
       expect(res.body).toHaveLength(2);
-      expect(res.body[1]).toHaveProperty('title', 'Event 1');
-      expect(res.body[0]).toHaveProperty('title', 'Event 2');
+      // Both events start at the same time, so the id tiebreaker decides.
+      expect(res.body[0]).toHaveProperty('title', 'Event 1');
+      expect(res.body[1]).toHaveProperty('title', 'Event 2');
     });
   });
 
@@ -574,7 +575,7 @@ describe('Calendar Integration', () => {
         course: course,
         role: Role.STUDENT,
       });
-      const event = await CalendarModel.create();
+      const event = CalendarModel.create();
       await supertest({ userId: user.id })
         .delete(`/calendar/${event.id}/${course.id}/delete`)
         .expect(403);

@@ -65,6 +65,20 @@ export class OrganizationChatbotSettingsModel extends BaseEntity {
   @Column({ type: 'double precision', nullable: true })
   default_similarityThresholdQuestions?: number;
 
+  /**
+   * Postgres does not guarantee the order of one-to-many relations. Sort
+   * providers and their models before returning settings to keep API responses
+   * and `providers[0]` default selection deterministic.
+   */
+  sortRelations(): this {
+    this.providers?.sort((a, b) => a.id - b.id);
+    for (const provider of this.providers ?? []) {
+      provider.sortAvailableModels();
+    }
+    this.defaultProvider?.sortAvailableModels();
+    return this;
+  }
+
   transformDefaults() {
     const defaultProps = pick(this, [
       'defaultProviderId',

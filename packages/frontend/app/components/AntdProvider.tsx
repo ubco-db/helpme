@@ -1,6 +1,7 @@
 'use client'
 import { StyleProvider } from '@ant-design/cssinjs'
 import { App, ConfigProvider } from 'antd'
+import type { ThemeConfig } from 'antd'
 import type { FC, PropsWithChildren } from 'react'
 
 import '@ant-design/v5-patch-for-react-19'
@@ -15,38 +16,34 @@ This is also where you can configure global antd stuff. See:
 - https://ant.design/components/config-provider
 - https://ant.design/docs/react/customize-theme
 */
-// Suppress antd static function context warning (e.g. message.success/error)
-if (typeof window !== 'undefined') {
-  ;(['error', 'warn'] as const).forEach((method) => {
-    const original = console[method]
-    console[method] = (...args: unknown[]) => {
-      const match = args.some(
-        (arg) =>
-          typeof arg === 'string' &&
-          arg.includes(
-            '[antd: message] Static function can not consume context',
-          ),
-      )
-      if (match) return
-      original(...args)
-    }
-  })
+const theme: ThemeConfig = {
+  hashed: false,
+  components: {
+    Button: {
+      colorPrimary: '#3684c6', // helpme blue
+      algorithm: true,
+    },
+  },
 }
+
+/*
+Static functions (message.*, notification.*, Modal.confirm) render into their own
+React root, so they cannot see the <ConfigProvider> below. `holderRender` gives
+antd a supported way to wrap that root with the app's context/theme.
+
+It also stops antd from logging its "Static function can not consume context"
+dev warning: antd only emits that warning when no holderRender is configured.
+*/
+ConfigProvider.config({
+  holderRender: (children) => (
+    <ConfigProvider theme={theme}>{children}</ConfigProvider>
+  ),
+})
 
 const AntdProvider: FC<PropsWithChildren> = ({ children }) => {
   return (
     <StyleProvider>
-      <ConfigProvider
-        theme={{
-          hashed: false,
-          components: {
-            Button: {
-              colorPrimary: '#3684c6', // helpme blue
-              algorithm: true,
-            },
-          },
-        }}
-      >
+      <ConfigProvider theme={theme}>
         <App component={false} notification={{ placement: 'bottomRight' }}>
           {children}
         </App>

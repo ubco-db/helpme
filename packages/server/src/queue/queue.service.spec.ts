@@ -116,7 +116,7 @@ describe('QueueService', () => {
       expect(statuses).toEqual({
         priorityQueue: ['PriorityQueued'],
         questionsGettingHelp: ['Helping', 'Paused'],
-        questions: ['Queued', 'Drafting', 'ReQueueing'],
+        questions: ['Drafting', 'Queued', 'ReQueueing'],
         groups: [],
       });
     });

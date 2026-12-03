@@ -21,7 +21,6 @@ import * as crypto from 'crypto';
 import { UserLtiIdentityModel } from './user_lti_identity.entity';
 import { LtiIdentityTokenModel } from './lti_identity_token.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { LMSAuthStateModel } from '../lmsIntegration/lms-auth-state.entity';
 import { pick } from 'lodash';
 import { Not } from 'typeorm';
 import { LMSOrganizationIntegrationModel } from '../lmsIntegration/lmsOrgIntegration.entity';
@@ -65,16 +64,16 @@ export class LtiService {
 
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT, { name: 'CLEAR_LTI_TOKENS' })
   async clearLtiTokens() {
-    await LMSAuthStateModel.createQueryBuilder()
+    await LtiIdentityTokenModel.createQueryBuilder()
       .delete()
       .where(
-        `(EXTRACT(EPOCH FROM NOW()) - EXTRACT(EPOCH FROM lti_identity_token_model."createdAt")) > lti_identity_token_model."expiresIn"`,
+        `(EXTRACT(EPOCH FROM NOW()) - EXTRACT(EPOCH FROM lti_identity_token_model."createdAt")) > lti_identity_token_model."expiresInSeconds"`,
       )
       .execute();
-    await LMSAuthStateModel.createQueryBuilder()
+    await LtiCourseInviteModel.createQueryBuilder()
       .delete()
       .where(
-        `(EXTRACT(EPOCH FROM NOW()) - EXTRACT(EPOCH FROM lti_course_invite_model."createdAt")) > lti_course_invite_model."expiresIn"`,
+        `(EXTRACT(EPOCH FROM NOW()) - EXTRACT(EPOCH FROM course_invite_model."createdAt")) > course_invite_model."expiresInSeconds"`,
       )
       .execute();
   }

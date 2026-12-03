@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useState, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import {
   Button,
   Card,
@@ -19,14 +19,11 @@ import {
   PlusOutlined,
 } from '@ant-design/icons'
 import useSWRImmutable from 'swr/immutable'
+import { useParams } from 'next/navigation'
 import type { EmbeddableQuestion } from '@koh/common'
 import { API } from '@/app/api'
 import { getErrorMessage } from '@/app/utils/generalUtils'
 import EmbeddableQuestionForm from './EmbeddableQuestionForm'
-
-interface EmbeddableQuestionsPageProps {
-  params: Promise<{ cid: string }>
-}
 
 const checkLabels: Record<
   EmbeddableQuestion['gradingSettings']['checks'][number]['kind'],
@@ -37,10 +34,8 @@ const checkLabels: Record<
   capitalization: 'capitalization',
 }
 
-export default function EmbeddableQuestionsPage(
-  props: EmbeddableQuestionsPageProps,
-): ReactElement {
-  const params = use(props.params)
+export default function EmbeddableQuestionsPage(): ReactElement {
+  const params = useParams<{ cid: string }>()
   const courseId = Number(params.cid)
   const [questionModalOpen, setQuestionModalOpen] = useState(false)
   const [editingQuestion, setEditingQuestion] = useState<EmbeddableQuestion>()
@@ -161,7 +156,7 @@ export default function EmbeddableQuestionsPage(
             icon={<CopyOutlined />}
             size="small"
             aria-label={`Duplicate ${question.title || `Question ${question.id}`}`}
-            onClick={() => duplicateQuestion(question)}
+            onClick={() => void duplicateQuestion(question)}
           />
           <Button
             icon={<EditOutlined />}
@@ -172,7 +167,7 @@ export default function EmbeddableQuestionsPage(
           <Popconfirm
             title="Delete this question?"
             description="This permanently deletes the question, all student responses, and all feedback. Existing links in your LMS will stop working."
-            onConfirm={() => deleteQuestion(question)}
+            onConfirm={() => void deleteQuestion(question)}
             okText="Delete"
             okButtonProps={{ danger: true }}
           >

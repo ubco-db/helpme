@@ -117,6 +117,50 @@ describe('LtiService', () => {
     });
   });
 
+  describe('clearLtiTokens', () => {
+    it('should delete expired identity tokens and course invites only', async () => {
+      const course = await CourseFactory.create();
+      const validToken = await LtiIdentityTokenFactory.create();
+      const expiredToken = await LtiIdentityTokenFactory.create({
+        createdAt: new Date(Date.now() - 1000),
+        expiresInSeconds: -1,
+      });
+      const validInvite = await LtiCourseInviteFactory.create({
+        course,
+        email: 'invite@example.com',
+      });
+      const expiredInvite = await LtiCourseInviteFactory.create({
+        course,
+        email: 'invite@example.com',
+        createdAt: new Date(Date.now() - 1000),
+        expiresInSeconds: -1,
+      });
+
+      await service.clearLtiTokens();
+
+      expect(
+        await LtiIdentityTokenModel.findOne({
+          where: { code: validToken.code },
+        }),
+      ).not.toBeNull();
+      expect(
+        await LtiIdentityTokenModel.findOne({
+          where: { code: expiredToken.code },
+        }),
+      ).toBeNull();
+      expect(
+        await LtiCourseInviteModel.findOne({
+          where: { inviteCode: validInvite.inviteCode, courseId: course.id },
+        }),
+      ).not.toBeNull();
+      expect(
+        await LtiCourseInviteModel.findOne({
+          where: { inviteCode: expiredInvite.inviteCode, courseId: course.id },
+        }),
+      ).toBeNull();
+    });
+  });
+
   describe('createLtiIdentityToken', () => {
     it('should throw error if JWT fails to be signed', async () => {
       const spy = jest.spyOn(JwtService.prototype, 'sign');

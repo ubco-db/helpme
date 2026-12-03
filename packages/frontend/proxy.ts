@@ -34,11 +34,11 @@ const publicPages: string[] = [
 /* This represents the proxy on the FRONTEND NEXT.JS server.
 
   This will run when trying to access ANY PAGE (or public files). It does NOT run for requests to our
-  Nest.js backend (which has its own middleware stuff). 
+  Nest.js backend (which has its own middleware stuff).
 
-  This should not to be confused with our devProxy. 
-  Our devProxy is a Reverse Proxy that makes it so requests to localhost:3001 goes to our frontend 
-  (which goes through this proxy.ts file) and localhost:3001/api goes to localhost:3002 (our nest.js backend). 
+  This should not to be confused with our devProxy.
+  Our devProxy is a Reverse Proxy that makes it so requests to localhost:3001 goes to our frontend
+  (which goes through this proxy.ts file) and localhost:3001/api goes to localhost:3002 (our nest.js backend).
   For prod we use httpd.conf in a separate service for our proxy, but it does the same thing.
 
   Basically, what this does is that for each page request, it does a fetch from the backend to get the user's
@@ -418,10 +418,12 @@ function sleep(ms: number) {
 }
 
 export const config = {
-  allowDynamic: [
-    '../common/node_modules/reflect-metadata/**',
-    '../common/index.ts',
-  ],
+  // `unstable_allowDynamic` was the legacy Edge-runtime escape hatch for dynamic
+  // code evaluation (https://nextjs.org/docs/messages/edge-dynamic-code-evaluation).
+  // It was needed because we had imports from @koh/common, which used reflect-metadata, which
+  // I guess was not supported by the node.js runtime.
+  // Instead, we use a file named proxyTypes.ts, which has a copy of some of the types/enums
+  // from @koh/common.
   matcher: [
     /*
      * Match all request paths except for the ones starting with:

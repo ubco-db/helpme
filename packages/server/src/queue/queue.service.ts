@@ -46,7 +46,7 @@ export class QueueService {
   ) {}
 
   /* Gets the QueueModel and adds on queueSize. Don't return this to frontend directly, use getQueueFormatted for that.
-  Use this if you want a QueueModel to do some operations on. 
+  Use this if you want a QueueModel to do some operations on.
   Before returning the queue to frontend, use formatStaffListPropertyForFrontend() or getFormattedStaffList() to make sure the staff list is the right structure.
   (Since the stafflist our frontend uses is not the same structure as the backend)
   */
@@ -110,6 +110,7 @@ export class QueueService {
       })
       .limit(this.appConfig.get('max_questions_per_queue'))
       .orderBy('question.createdAt', 'ASC')
+      .addOrderBy('question.id', 'ASC')
       .leftJoinAndSelect('question.questionTypes', 'questionTypes')
       .leftJoinAndSelect('question.creator', 'creator')
       .leftJoinAndSelect('question.taHelped', 'taHelped')
