@@ -2,20 +2,26 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Custom Eslint rules](#custom-eslint-rules) (L20)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L26)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L32)
-  - [Code style and review](#code-style-and-review) (L58)
+  - [Manual testing](#manual-testing) (L21)
+  - [Custom Eslint rules](#custom-eslint-rules) (L26)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L32)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L38)
+  - [Code style and review](#code-style-and-review) (L64)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
-intended for future agents. `NEWDEVS_STARTHERE.md` remains the
+intended for future agents. `NEWDEVS_STARTHERE.md` (in the HelpMe repo) remains the
 primary onboarding guide; this file focuses on things that are easy to get
 wrong or that are not obvious from reading a single file.
 
 IMPORTANT: a lot of this information may not be relevant to you. It is recommended to review the Table of Contents and only read relevant sections.
 
 Note: I have gone ahead and removed the contents of this file and converted it into docs and comments in other files.
+
+## Manual testing
+
+If wanting to manually test the system, first check if the dev server is running. If it's not running, you can start it with `yarn dev`, but note that it runs continiously and the tools given to you might not give you an easy way to stop it without finding and killing the process manually. Then, use the chrome devtools MCP to access the site at `http://helpme.test:3100`.
+
 
 ## Custom Eslint rules
 
