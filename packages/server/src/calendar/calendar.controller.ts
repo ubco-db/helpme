@@ -221,6 +221,8 @@ export class CalendarController {
           user: true,
         },
       },
+      // Postgres does not guarantee row order without an explicit ORDER BY.
+      order: { start: 'ASC', id: 'ASC' },
     });
     events.forEach((event) => {
       // reduce staff from [{userId: 1, calendarId: 2}, {userId: 3, calendarId: 2}] to [1, 3]
@@ -236,7 +238,7 @@ export class CalendarController {
   async getEventsForDay(
     @Param('cid') cid: number,
     @Param('date') date: string,
-    @Query('timezone') timezone: string,
+    @Query('timezone') _timezone: string,
   ): Promise<Calendar[]> {
     // Parse the date string into a Date object
     const targetDate = new Date(date);
@@ -258,6 +260,7 @@ export class CalendarController {
       relations: {
         staff: true,
       },
+      order: { start: 'ASC', id: 'ASC' },
     });
     // Filter to get events occurring on the target date
     const filteredEvents: (CalendarModel & { staffIds?: number[] })[] =

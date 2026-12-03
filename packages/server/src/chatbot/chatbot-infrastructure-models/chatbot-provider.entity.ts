@@ -82,6 +82,15 @@ export class ChatbotProviderModel extends BaseEntity {
   @Column({ type: 'text', array: true, nullable: false, default: [] })
   additionalNotes: string[] = [];
 
+  /**
+   * Postgres does not guarantee the order of a one-to-many relation, so sort
+   * models before returning a provider to keep API responses deterministic.
+   */
+  sortAvailableModels(): this {
+    this.availableModels?.sort((a, b) => a.id - b.id);
+    return this;
+  }
+
   getMetadata(): ProviderMetadata {
     return {
       type: this.providerType,

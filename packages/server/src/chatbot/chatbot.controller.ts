@@ -833,7 +833,7 @@ export class ChatbotController {
   async getOrganizationSettings(
     @Param('oid', ParseIntPipe) organizationId: number,
   ): Promise<OrganizationChatbotSettings> {
-    return await OrganizationChatbotSettingsModel.findOneOrFail({
+    const settings = await OrganizationChatbotSettingsModel.findOneOrFail({
       where: { organizationId },
       relations: {
         providers: {
@@ -853,6 +853,7 @@ export class ChatbotController {
         ERROR_MESSAGES.chatbotController.organizationSettingsNotFound,
       );
     });
+    return settings.sortRelations();
   }
 
   @Post('organization/:oid')
@@ -990,7 +991,7 @@ export class ChatbotController {
   async getOrganizationProviders(
     @Param('oid', ParseIntPipe) organizationId: number,
   ): Promise<ChatbotProvider[]> {
-    return await ChatbotProviderModel.find({
+    const providers = await ChatbotProviderModel.find({
       where: { organizationChatbotSettings: { organizationId } },
       relations: {
         defaultModel: true,
@@ -998,6 +999,9 @@ export class ChatbotController {
         availableModels: true,
       },
     });
+    return providers
+      .sort((a, b) => a.id - b.id)
+      .map((p) => p.sortAvailableModels());
   }
 
   @Post('organization/:oid/provider')

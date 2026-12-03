@@ -389,6 +389,8 @@ export class ChatbotService {
         where: {
           orgChatbotSettingsId: inserted.id,
         },
+        // `providerIndex` indexes into this array, so the order must be stable.
+        order: { id: 'ASC' },
       });
 
       let defaultProvider: ChatbotProviderModel;
@@ -442,6 +444,7 @@ export class ChatbotService {
         },
       },
     });
+    inserted.sortRelations();
     await this.backfillCourseSettings(inserted);
     return inserted;
   }
@@ -621,14 +624,16 @@ export class ChatbotService {
       }
     }
 
-    return await ChatbotProviderModel.findOne({
-      where: { id: provider.id },
-      relations: {
-        defaultModel: true,
-        defaultVisionModel: true,
-        availableModels: true,
-      },
-    });
+    return (
+      await ChatbotProviderModel.findOne({
+        where: { id: provider.id },
+        relations: {
+          defaultModel: true,
+          defaultVisionModel: true,
+          availableModels: true,
+        },
+      })
+    )?.sortAvailableModels();
   }
 
   async createLLMType(
@@ -650,6 +655,8 @@ export class ChatbotService {
     organization: OrganizationChatbotSettingsModel,
     params?: OrganizationChatbotSettingsDefaults,
   ): Promise<OrganizationChatbotSettingsModel> {
+    // `providers[0]` is used as the fallback default provider, so sort first.
+    organization.sortRelations();
     const defaultProvider = params.defaultProvider;
     delete params.defaultProvider;
     const originalAttrs = pick(organization, [
@@ -679,7 +686,7 @@ export class ChatbotService {
       } as DeepPartial<OrganizationChatbotSettingsModel>,
     );
 
-    return await OrganizationChatbotSettingsModel.findOne({
+    const updated = await OrganizationChatbotSettingsModel.findOne({
       where: { organizationId: organization.organizationId },
       relations: {
         providers: {
@@ -695,6 +702,7 @@ export class ChatbotService {
         courseSettingsInstances: true,
       },
     });
+    return updated?.sortRelations() ?? updated;
   }
 
   async updateChatbotProvider(
@@ -850,14 +858,16 @@ export class ChatbotService {
       await queryRunner.release();
     }
 
-    return await ChatbotProviderModel.findOne({
-      where: { id: provider.id },
-      relations: {
-        defaultModel: true,
-        defaultVisionModel: true,
-        availableModels: true,
-      },
-    });
+    return (
+      await ChatbotProviderModel.findOne({
+        where: { id: provider.id },
+        relations: {
+          defaultModel: true,
+          defaultVisionModel: true,
+          availableModels: true,
+        },
+      })
+    )?.sortAvailableModels();
   }
 
   async updateLLMType(
