@@ -2,41 +2,42 @@
 
 <!-- toc (updates automatically on commit) -->
 - [Package Upgrade Plan — Backend](#package-upgrade-plan--backend) (L1)
-  - [What this workstream changes](#what-this-workstream-changes) (L49)
-  - [Files that will definitely change](#files-that-will-definitely-change) (L63)
-  - [1. NestJS 10 → 12](#1-nestjs-10--12) (L127)
-    - [Package edits](#package-edits) (L129)
-    - [Behaviour changes to check](#behaviour-changes-to-check) (L175)
-  - [2. TypeORM 0.3 → 1.1.4 (newest 1.1.x)](#2-typeorm-03--114-newest-11x) (L190)
-    - [Automated migration](#automated-migration) (L192)
-    - [Manual changes that are definitely needed](#manual-changes-that-are-definitely-needed) (L206)
-    - [Verification](#verification) (L263)
-  - [3. Replace `@liaoliaots/nestjs-redis`](#3-replace-liaoliaotsnestjs-redis) (L274)
-    - [New files](#new-files) (L279)
-    - [Files to update](#files-to-update) (L302)
-    - [Tests to add](#tests-to-add) (L316)
-    - [Do not change](#do-not-change) (L324)
-  - [4. Remove abandoned/unused packages](#4-remove-abandonedunused-packages) (L330)
-  - [5. Other server library upgrades](#5-other-server-library-upgrades) (L397)
-    - [`nodemailer` 6 → 10](#nodemailer-6--10) (L399)
-    - [`web-push` 3.4.4 → 4.0.0](#web-push-344--400) (L418)
-    - [`check-disk-space` 2 → 4](#check-disk-space-2--4) (L425)
-    - [`chromiumly` 4 → 7](#chromiumly-4--7) (L435)
-    - [`multer` 2.0.2 → 2.5.0](#multer-202--250) (L447)
-    - [`sharp` 0.33.5 → 0.35.6](#sharp-0335--0356) (L452)
-    - [`uuid` 9 → remove](#uuid-9--remove) (L458)
-    - [`html-to-text` 9 → 10](#html-to-text-9--10) (L472)
-    - [`class-validator` 0.14.4 → 0.15.1](#class-validator-0144--0151) (L479)
-    - [`zod` 4.4.3 → 4.6.7](#zod-443--467) (L484)
-    - [`lodash` → 4.18.1](#lodash--4181) (L489)
-    - [Sentry 9 → 11](#sentry-9--11) (L494)
-    - [`@nestjs/schedule` and BullMQ](#nestjsschedule-and-bullmq) (L520)
-  - [6. Phantom dependencies](#6-phantom-dependencies) (L527)
-  - [7. TypeScript / config changes](#7-typescript--config-changes) (L540)
-  - [8. Tests to add or update](#8-tests-to-add-or-update) (L552)
-  - [9. Verification checklist](#9-verification-checklist) (L570)
-  - [10. Known likely failures and fixes](#10-known-likely-failures-and-fixes) (L597)
-  - [11. Suggested commits](#11-suggested-commits) (L613)
+  - [What this workstream changes](#what-this-workstream-changes) (L50)
+  - [Files that will definitely change](#files-that-will-definitely-change) (L64)
+  - [1. NestJS 10 → 12](#1-nestjs-10--12) (L128)
+    - [Package edits](#package-edits) (L130)
+    - [Behaviour changes to check](#behaviour-changes-to-check) (L176)
+  - [2. TypeORM 0.3 → 1.1.4 (newest 1.1.x)](#2-typeorm-03--114-newest-11x) (L191)
+    - [Automated migration](#automated-migration) (L193)
+    - [Manual changes that are definitely needed](#manual-changes-that-are-definitely-needed) (L207)
+    - [Verification](#verification) (L289)
+  - [3. Replace `@liaoliaots/nestjs-redis`](#3-replace-liaoliaotsnestjs-redis) (L300)
+    - [New files](#new-files) (L305)
+    - [Files to update](#files-to-update) (L328)
+    - [Tests to add](#tests-to-add) (L342)
+    - [Do not change](#do-not-change) (L350)
+  - [4. Remove abandoned/unused packages](#4-remove-abandonedunused-packages) (L356)
+  - [5. Other server library upgrades](#5-other-server-library-upgrades) (L423)
+    - [`nodemailer` 6 → 10](#nodemailer-6--10) (L425)
+    - [`web-push` 3.4.4 → 4.0.0](#web-push-344--400) (L444)
+    - [`check-disk-space` 2 → 4](#check-disk-space-2--4) (L451)
+    - [`chromiumly` 4 → 7](#chromiumly-4--7) (L461)
+    - [`multer` 2.0.2 → 2.5.0](#multer-202--250) (L473)
+    - [`sharp` 0.33.5 → 0.35.6](#sharp-0335--0356) (L478)
+    - [`uuid` 9 → remove](#uuid-9--remove) (L484)
+    - [`html-to-text` 9 → 10](#html-to-text-9--10) (L498)
+    - [`class-validator` 0.14.4 → 0.15.1](#class-validator-0144--0151) (L505)
+    - [`zod` 4.4.3 → 4.6.7](#zod-443--467) (L510)
+    - [`lodash` → 4.18.1](#lodash--4181) (L515)
+    - [Sentry 9 → 11](#sentry-9--11) (L520)
+    - [`@nestjs/schedule` and BullMQ](#nestjsschedule-and-bullmq) (L546)
+  - [6. Phantom dependencies](#6-phantom-dependencies) (L553)
+  - [7. TypeScript / config changes](#7-typescript--config-changes) (L566)
+  - [8. Tests to add or update](#8-tests-to-add-or-update) (L578)
+  - [9. Verification checklist](#9-verification-checklist) (L600)
+    - [Documentation updates](#documentation-updates) (L602)
+  - [10. Known likely failures and fixes](#10-known-likely-failures-and-fixes) (L652)
+  - [11. Suggested commits](#11-suggested-commits) (L668)
 <!-- toc:end -->
 
 > Companion to [`PLAN_PACKAGE_UPGRADES.md`](./PLAN_PACKAGE_UPGRADES.md).
@@ -217,20 +218,45 @@ creator: true }`. This is a hard removal in TypeORM 1, not a deprecation.
    `lti/autograder/autograder.store.ts`.
    The deprecated getter may still work, but the type-aware
    `@typescript-eslint/no-deprecated` rule will flag it.
-4. **`invalidWhereValuesBehavior` now throws on `null`/`undefined`.**
-   This is the biggest runtime risk. There are hundreds of `where: { ... }`
-   objects and some values can be `undefined` at runtime. To keep the upgrade
-   shippable:
-   - Add to `ormconfig.ts`:
-     ```ts
-     invalidWhereValuesBehavior: { null: 'ignore', undefined: 'ignore' },
-     ```
-   - Run the full integration suite.
-   - Then audit the high-risk services (question, queue, asyncQuestion,
-     calendar, organization, LMS) and, where the query genuinely requires
-     null matching, use `IsNull()`.
-   - Once the suite is green, consider flipping the default to `throw` in a
-     follow-up. Do not do both in the same commit.
+4. **`invalidWhereValuesBehavior` now throws on `null`/`undefined` — keep it.**
+   TypeORM 1's default is `throw`, and the review decided to keep that default
+   (**do not set it to `ignore`**). This is the biggest runtime risk because
+   there are hundreds of `where: { ... }` objects and some values can be
+   `undefined` at runtime.
+   - Run the codemod and the full integration suite first to get the list of
+     failing queries. Expect `TypeORMError` messages naming the invalid where
+     property.
+   - Fix each call site with one of these patterns:
+     - Drop the property when the value is `undefined`/`null` and the filter is
+       optional:
+       ```ts
+       where: {
+         queueId,
+         ...(status ? { status } : {}),
+       }
+       ```
+     - Guard before the query when the value is required:
+       ```ts
+       if (queueId == null) throw new BadRequestException(...)
+       ```
+     - Use `IsNull()` when the query genuinely means "match null":
+       ```ts
+       where: {
+         resolvedAt: IsNull()
+       }
+       ```
+     - Use `In([...])` / `Raw(...)` for deliberate set/raw predicates.
+   - Do not silently coerce `undefined` to `null`; that changes the meaning of
+     the query.
+   - Do not add `invalidWhereValuesBehavior` to `ormconfig.ts` just to silence
+     errors. The default is the desired behavior. If you add an explicit
+     `{ null: 'throw', undefined: 'throw' }` to document intent, add a comment
+     and a test.
+   - Prioritize the high-traffic services: question, queue, asyncQuestion,
+     calendar, organization, LMS, chatbot.
+   - The option only guards find options and `queryBuilder.setFindOptions()`.
+     `.where()` / `.andWhere()` / `.orWhere()` are **not** guarded; audit those
+     predicates separately for accidental `undefined` interpolation.
 5. **`nullable: false` relations now use INNER JOIN.**
    Audit `@ManyToOne`/`@OneToOne` decorators with `nullable: false` and make
    sure the database has no orphaned rows. If a relation is actually optional,
@@ -554,8 +580,12 @@ registration; keep that behaviour.
 - **Redis module** (new): namespace creation, singleton per namespace,
   shutdown cleanup. Put it in `packages/server/src/redis/redis.service.spec.ts`
   or `redis.module.spec.ts`.
-- **TypeORM config**: a small test that asserts the configured
-  `invalidWhereValuesBehavior` (so a future agent knows it was intentional).
+- **TypeORM where behavior**: add a broad integration test that
+  `repository.find({ where: { text: undefined } })` (or an equivalent
+  nullable/optional column) throws the TypeORM 1 error by default, and that
+  the guarded/`IsNull()` call sites return the expected rows. This documents
+  the intentional `throw` behavior without adding an `ignore` config. Prefer
+  one test with specific assertion messages over per-service duplicates.
 - **Factory**: the existing factory-heavy integration tests should catch
   `typeorm-factory` incompatibilities. If they do not, add a factory smoke
   test.
@@ -568,6 +598,31 @@ registration; keep that behaviour.
   `LLM_FINDINGS_AND_BEST_PRACTICES.md`.
 
 ## 9. Verification checklist
+
+### Documentation updates
+
+Update these while the relevant code is fresh. Run `yarn docs:toc` afterwards.
+
+- `docs/DEVELOPING.md`:
+  - The Node version (`20.x` → `24.x`); this is also a Phase 0 item.
+  - The Redis section: remove the `@liaoliaots/nestjs-redis` v8 reference and
+    describe the local `ioredis` module (`RedisModule.forRoot(...)`,
+    `RedisService.getClient(namespace)`).
+- `docs/NEWDEVS_STARTHERE.md`:
+  - Redis section: replace the third-party module docs with the local module.
+  - TypeORM section: note the TypeORM 1 defaults (`invalidWhereValuesBehavior`
+    throws, object-form `relations`/`select`, `manager.dataSource`), and update
+    or remove the Postgres-enum/`synchronize` quirk if TypeORM 1 fixed it.
+  - Sentry section: replace `profilesSampleRate` with
+    `profileSessionSampleRate` + `profileLifecycle`.
+  - NestJS section: note ESM-only Nest 12 on Node 24 CommonJS apps, and the
+    `@nestjs/cli` webpack deprecation/Rspack follow-up.
+- `docs/LLM_FINDINGS_AND_BEST_PRACTICES.md`:
+  - The Zod 4 `.passthrough()`/`.finite()` note is stale once common/server
+    move to Zod 4.6; update it to the current `z.looseObject`/`z.number()`
+    guidance.
+  - The Postgres-enum + TypeORM dev `synchronize` note may no longer apply;
+    verify against TypeORM 1 before keeping it.
 
 Run from the repo root:
 
@@ -602,7 +657,7 @@ Then run the app (`yarn dev`) and manually check:
 | `Cannot find module '@liaoliaots/nestjs-redis'`           | Package removed but imports remain      | Finish the local Redis module migration                             |
 | `UnknownDependenciesException` for `RedisService`         | Local module not global or not imported | Mark `@Global()` and export `RedisService`                          |
 | `TypeORMError: Cannot query across ...` / relation errors | String `relations` still present        | Convert all 49 occurrences to object syntax                         |
-| `TypeORMError: ... where ... undefined`                   | TypeORM 1 default throw                 | Set `invalidWhereValuesBehavior` to ignore, then audit              |
+| `TypeORMError: ... where ... undefined`                   | TypeORM 1 default throw                 | Guard/drop the property, or use `IsNull()`; do not set `ignore`     |
 | `getRepository is not a function`                         | `BaseEntity` static method removed      | Inject `DataSource`; or call `useDataSource` if available           |
 | `nodemailer` type errors on `SMTPTransport`               | Internal path types changed             | Use public `TransportOptions`/`Transporter`                         |
 | `checkDiskSpace is not a function`                        | ESM default export                      | Use default import or adjust mock                                   |
@@ -615,7 +670,7 @@ Then run the app (`yarn dev`) and manually check:
 1. `backend nestjs: bumped v10 -> v12 and TypeORM v0.3 -> v1`
 2. `backend dependencies: upgraded multer/nodemailer/sentry and removed abandoned packages`
 3. `backend redis: replaced abandoned @liaoliaots/nestjs-redis with a local ioredis module`
-4. `backend typeorm: converted string relations/select and set invalidWhereValuesBehavior`
+4. `backend typeorm: converted string relations/select and fixed invalid where values`
 5. `backend tests: added redis/mail/typeorm regression tests`
 
 Keep lockfile-only changes and formatting changes in separate commits so they

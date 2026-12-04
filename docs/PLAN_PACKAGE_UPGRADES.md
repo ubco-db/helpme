@@ -2,23 +2,24 @@
 
 <!-- toc (updates automatically on commit) -->
 - [Package Upgrade Plan (Master)](#package-upgrade-plan-master) (L1)
-  - [Goals](#goals) (L36)
-  - [Research baseline (2026-12-03)](#research-baseline-2026-12-03) (L53)
-    - [Important version-selection findings](#important-version-selection-findings) (L67)
-  - [Target dependency tables](#target-dependency-tables) (L124)
-    - [Root / tooling](#root--tooling) (L130)
-    - [Server](#server) (L162)
-    - [Common](#common) (L247)
-    - [Frontend](#frontend) (L256)
-  - [Confirmed unused packages (remove)](#confirmed-unused-packages-remove) (L266)
-  - [Phantom dependencies to declare explicitly](#phantom-dependencies-to-declare-explicitly) (L320)
-  - [Phase 0 — shared prerequisites (do this first, merge separately)](#phase-0--shared-prerequisites-do-this-first-merge-separately) (L350)
-  - [Workstream split](#workstream-split) (L411)
-  - [Manual steps and secrets](#manual-steps-and-secrets) (L441)
-  - [Verification matrix](#verification-matrix) (L458)
-  - [Risks and decision gates](#risks-and-decision-gates) (L479)
-  - [Sources researched](#sources-researched) (L518)
-  - [Open questions for the reviewer](#open-questions-for-the-reviewer) (L561)
+  - [Goals](#goals) (L40)
+  - [Decision log (review 2026-12-03)](#decision-log-review-2026-12-03) (L57)
+  - [Research baseline (2026-12-03)](#research-baseline-2026-12-03) (L73)
+    - [Important version-selection findings](#important-version-selection-findings) (L87)
+  - [Target dependency tables](#target-dependency-tables) (L153)
+    - [Root / tooling](#root--tooling) (L159)
+    - [Server](#server) (L191)
+    - [Common](#common) (L276)
+    - [Frontend](#frontend) (L285)
+  - [Confirmed unused packages (remove)](#confirmed-unused-packages-remove) (L298)
+  - [Phantom dependencies to declare explicitly](#phantom-dependencies-to-declare-explicitly) (L352)
+  - [Phase 0 — shared prerequisites (do this first, merge separately)](#phase-0--shared-prerequisites-do-this-first-merge-separately) (L382)
+  - [Workstream split](#workstream-split) (L443)
+  - [Manual steps and secrets](#manual-steps-and-secrets) (L480)
+  - [Verification matrix](#verification-matrix) (L497)
+  - [Risks and decision gates](#risks-and-decision-gates) (L518)
+  - [Sources researched](#sources-researched) (L558)
+  - [Review decisions and remaining questions](#review-decisions-and-remaining-questions) (L601)
 <!-- toc:end -->
 
 > Status: research complete, implementation not started.
@@ -29,9 +30,12 @@
 >
 > - [`PLAN_PACKAGE_UPGRADES_BACKEND.md`](./PLAN_PACKAGE_UPGRADES_BACKEND.md) — `packages/server` + `packages/common`
 > - [`PLAN_PACKAGE_UPGRADES_FRONTEND.md`](./PLAN_PACKAGE_UPGRADES_FRONTEND.md) — `packages/frontend`
+> - [`PLAN_TAILWIND_V4.md`](./PLAN_TAILWIND_V4.md) — Tailwind CSS 4, deferred to a
+>   separate task **after** the frontend upgrade
 >
 > The backend and frontend workstreams are mostly independent after the shared
-> Phase 0. Two agents can run them in parallel if Phase 0 is merged first.
+> Phase 0. Two agents can run them in parallel if Phase 0 is merged first. The
+> Tailwind 4 workstream starts only after the frontend workstream is merged.
 
 ## Goals
 
@@ -50,6 +54,22 @@
 8. Leave the repository in a state where `yarn tsc`, `yarn lint:full`, the
    server test suites, and the production build all pass.
 
+## Decision log (review 2026-12-03)
+
+These decisions resolve the questions from the first draft. Do not re-open them
+without a reason.
+
+| Topic                                | Decision                                                                                                                                | Detail                                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Node.js                              | Target **24.15+ LTS** for local, CI, and Docker                                                                                         | Nest 12 + Jest and TypeORM 1 require it; see Phase 0                                                      |
+| Module system                        | Keep the apps **CommonJS**; Node 24's `require(esm)` loads the ESM-only Nest 12 packages                                                | Do not convert to ESM in this task                                                                        |
+| TypeORM `invalidWhereValuesBehavior` | Keep TypeORM 1's default **throw**; fix the failing query call sites                                                                    | Do **not** set `null`/`undefined` to `ignore`; see the backend plan §2                                    |
+| Tailwind CSS                         | **Defer Tailwind 4** to `PLAN_TAILWIND_V4.md`; stay on Tailwind 3.4 here                                                                | `tailwind-merge` stays 2.6.x and `prettier-plugin-tailwindcss` stays 0.5.14 until then                    |
+| antd 6 static `message`              | Preserve the ergonomic API with a local `App.useApp()` store: `import { message } from '@/app/utils/antdApp'` then `message.error(...)` | The static `antd` export still exists in v6 but is deprecated and cannot consume `ConfigProvider` context |
+| antd 6 `<App component={false}>`     | Render a real DOM element (the default `div`) because v6 CSS variables need one; make it layout-neutral                                 | See the frontend plan's antd section                                                                      |
+| Chatbot vector store                 | Vendor `TypeORMVectorStore` from `@langchain/community@1.1.29`; upgrade to TypeORM 1                                                    | See the chatbot plan                                                                                      |
+| Sentry source maps                   | `SENTRY_AUTH_TOKEN` is **required** in the `next build` environment                                                                     | Config changes alone cannot fix minified traces                                                           |
+
 ## Research baseline (2026-12-03)
 
 - Branch: `adam/update-packages`
@@ -61,8 +81,8 @@
   unused; it is not part of this task).
 - `yarn outdated --json` was run for the whole monorepo. The registry data
   showed many majors behind, including NestJS 10 → 12, TypeORM 0.3 → 1,
-  Next 16.4 → 16.5, Sentry 9 → 11, antd 5 → 6, Tailwind 3 → 4,
-  FullCalendar 6 → 7, and TypeScript 5 → 7.
+  Next 16.4 → 16.5, Sentry 9 → 11, antd 5 → 6, Tailwind 3 → 4 (deferred to
+  `PLAN_TAILWIND_V4.md`), FullCalendar 6 → 7, and TypeScript 5 → 7.
 
 ### Important version-selection findings
 
@@ -119,7 +139,16 @@
   That is the most likely reason the Sentry UI shows minified code.
 - **`tailwindcss-animate` is unused.** The only Tailwind config reference is the
   plugin and two accordion keyframes; no component uses `animate-accordion-*`.
-  Remove both during the Tailwind 4 migration instead of finding a v4 fork.
+  Remove both in `PLAN_TAILWIND_V4.md` instead of finding a v4 fork. Do not
+  remove it during the main frontend upgrade, because the Tailwind 3 config
+  still references it.
+- **`tailwind-merge@3` only supports Tailwind 4.** Its README says v3 supports
+  Tailwind v4.0–v4.3 and that Tailwind v3 users should use
+  `tailwind-merge@2.6.0`. Since Tailwind 4 is deferred, keep
+  `tailwind-merge@2.6.0` in the main frontend upgrade and move the v3 bump into
+  `PLAN_TAILWIND_V4.md`.
+- **`prettier-plugin-tailwindcss@0.6+` targets Tailwind 4.** Keep `0.5.14`
+  (the latest 0.5.x) for Tailwind 3.4. Move to 0.8.x only with Tailwind 4.
 
 ## Target dependency tables
 
@@ -129,35 +158,35 @@ anything that moved between research and implementation.
 
 ### Root / tooling
 
-| Package                       | Current      | Target               | Notes                                  |
-| ----------------------------- | ------------ | -------------------- | -------------------------------------- |
-| `typescript`                  | 5.9.3        | **6.0.3**            | Toolchain ceiling; do not take 7.x     |
-| `eslint`                      | 9.39.5       | **10.16.0**          | Flat config already used               |
-| `@eslint/js`                  | 9.39.5       | **10.0.1**           | Peer eslint 10                         |
-| `@eslint/eslintrc`            | 3.3.6        | **remove**           | No `FlatCompat` usage                  |
-| `@typescript-eslint/*`        | 8.65         | **8.74.0**           | Supports eslint 10, TS < 6.1           |
-| `@next/eslint-plugin-next`    | 16.4.6       | **16.5.0**           | Match Next                             |
-| `eslint-config-prettier`      | 10.1.8       | **10.1.9**           |                                        |
-| `eslint-plugin-import`        | 2.31         | **remove**           | Not used by any config                 |
-| `globals`                     | 16.5.0       | **17.15.0**          |                                        |
-| `husky`                       | 7.0.4        | **9.1.7**            | Update `.husky/pre-commit` format      |
-| `lint-staged`                 | 16.4.0       | **17.6.3**           | Requires Node >= 22.22.1               |
-| `concurrently`                | 5.3.0        | **10.1.0**           |                                        |
-| `cross-env`                   | 7.0.3        | **10.1.0**           |                                        |
-| `prettier`                    | 3.9.6        | **3.10.2**           |                                        |
-| `prettier-plugin-tailwindcss` | 0.5.14       | **0.8.1**            | Tailwind 4 compatible                  |
-| `pretty-quick`                | 4.2.2        | current              |                                        |
-| `pm2`                         | 6.0.14       | **7.1.3**            |                                        |
-| `rimraf`                      | 3.0.2        | **6.1.4**            | CLI-compatible                         |
-| `http-proxy-middleware`       | 3.0.7        | **4.2.2**            | Check `infrastructure/dev/devProxy.js` |
-| `express`                     | 5.2.1        | **5.3.0**            | Dev proxy                              |
-| `axios`                       | 1.18.1       | **1.22.0**           |                                        |
-| `brace-expansion`             | 2.1.4 direct | **remove direct**    | Keep a safe resolution                 |
-| `cross-spawn`                 | 7.0.6 direct | **remove direct**    | Keep resolution `^7.1.2`               |
-| `form-data`                   | 4.0.4 direct | **remove direct**    | Keep resolution                        |
-| `@babel/*`                    | 7.29.x       | **remove**           | Unused in HelpMe                       |
-| `http-proxy-cli`              | 2.1.0        | **remove if unused** | Verify proxy script                    |
-| `reflect-metadata`            | 0.2.2        | keep                 | Also in server/common                  |
+| Package                       | Current      | Target               | Notes                                                    |
+| ----------------------------- | ------------ | -------------------- | -------------------------------------------------------- |
+| `typescript`                  | 5.9.3        | **6.0.3**            | Toolchain ceiling; do not take 7.x                       |
+| `eslint`                      | 9.39.5       | **10.16.0**          | Flat config already used                                 |
+| `@eslint/js`                  | 9.39.5       | **10.0.1**           | Peer eslint 10                                           |
+| `@eslint/eslintrc`            | 3.3.6        | **remove**           | No `FlatCompat` usage                                    |
+| `@typescript-eslint/*`        | 8.65         | **8.74.0**           | Supports eslint 10, TS < 6.1                             |
+| `@next/eslint-plugin-next`    | 16.4.6       | **16.5.0**           | Match Next                                               |
+| `eslint-config-prettier`      | 10.1.8       | **10.1.9**           |                                                          |
+| `eslint-plugin-import`        | 2.31         | **remove**           | Not used by any config                                   |
+| `globals`                     | 16.5.0       | **17.15.0**          |                                                          |
+| `husky`                       | 7.0.4        | **9.1.7**            | Update `.husky/pre-commit` format                        |
+| `lint-staged`                 | 16.4.0       | **17.6.3**           | Requires Node >= 22.22.1                                 |
+| `concurrently`                | 5.3.0        | **10.1.0**           |                                                          |
+| `cross-env`                   | 7.0.3        | **10.1.0**           |                                                          |
+| `prettier`                    | 3.9.6        | **3.10.2**           |                                                          |
+| `prettier-plugin-tailwindcss` | 0.5.14       | **keep 0.5.14**      | Tailwind 3 compatible; 0.8.x is in `PLAN_TAILWIND_V4.md` |
+| `pretty-quick`                | 4.2.2        | current              |                                                          |
+| `pm2`                         | 6.0.14       | **7.1.3**            |                                                          |
+| `rimraf`                      | 3.0.2        | **6.1.4**            | CLI-compatible                                           |
+| `http-proxy-middleware`       | 3.0.7        | **4.2.2**            | Check `infrastructure/dev/devProxy.js`                   |
+| `express`                     | 5.2.1        | **5.3.0**            | Dev proxy                                                |
+| `axios`                       | 1.18.1       | **1.22.0**           |                                                          |
+| `brace-expansion`             | 2.1.4 direct | **remove direct**    | Keep a safe resolution                                   |
+| `cross-spawn`                 | 7.0.6 direct | **remove direct**    | Keep resolution `^7.1.2`                                 |
+| `form-data`                   | 4.0.4 direct | **remove direct**    | Keep resolution                                          |
+| `@babel/*`                    | 7.29.x       | **remove**           | Unused in HelpMe                                         |
+| `http-proxy-cli`              | 2.1.0        | **remove if unused** | Verify proxy script                                      |
+| `reflect-metadata`            | 0.2.2        | keep                 | Also in server/common                                    |
 
 ### Server
 
@@ -258,10 +287,13 @@ anything that moved between research and implementation.
 See the frontend plan for the full table. Headline versions:
 `next@16.5.0`, `@sentry/nextjs@11.23.0`, `antd@6.7.2`,
 `@ant-design/icons@6.3.4`, `@ant-design/cssinjs@2.2.0`,
-`@fullcalendar/react@7.1.5`, `tailwindcss@4.3.5`,
-`typescript@6.0.3`, `eslint@10.16.0`, `lucide-react@1.87.0`,
-`recharts@3.11.3`, `react-markdown@10.1.0`,
+`@fullcalendar/react@7.1.5`, `typescript@6.0.3`, `eslint@10.16.0`,
+`lucide-react@1.87.0`, `recharts@3.11.3`, `react-markdown@10.1.0`,
 `react-syntax-highlighter@16.1.2`, `@visx/*@4.0.0`.
+
+**Tailwind stays on `3.4.x` in this upgrade.** `tailwindcss@4.3.5`,
+`@tailwindcss/postcss@4.3.5`, `tailwind-merge@3.7.3`, and
+`prettier-plugin-tailwindcss@0.8.1` are targets of `PLAN_TAILWIND_V4.md`.
 
 ## Confirmed unused packages (remove)
 
@@ -309,7 +341,7 @@ These were checked with an import/require scan over `packages/**` plus targeted
   dependency and keep a safe resolution.
 - `@types/photoswipe` — deprecated stub; `photoswipe` ships types.
 - `tailwindcss-animate` — only referenced by the config; no `animate-accordion`
-  classes exist.
+  classes exist. Remove it in `PLAN_TAILWIND_V4.md`, not in this upgrade.
 
 > Note: `nanoid`, `prismjs`, `katex`, `brace-expansion`, `cross-spawn`,
 > `form-data`, `js-yaml`, `xml-crypto`, `nth-check`, `degenerator`,
@@ -417,10 +449,16 @@ After Phase 0:
   server, `ormconfig.ts`, `typeORMCLI.config.ts`, `webpack*.js`,
   `jest.config.js`, server test setup.
 - **Frontend agent**: follow `PLAN_PACKAGE_UPGRADES_FRONTEND.md`.
-  Files: `packages/frontend/**`, `next.config.mjs`, Sentry files, Tailwind
-  files, frontend package.json.
+  Files: `packages/frontend/**`, `next.config.mjs`, Sentry files, frontend
+  `package.json`. Tailwind files stay on 3.4 in this workstream.
+- **Tailwind agent**: follow `PLAN_TAILWIND_V4.md` **after** the frontend
+  workstream is merged. Files: `packages/frontend/tailwind.config.ts`,
+  `packages/frontend/postcss.config.mjs`, `packages/frontend/app/globals.css`,
+  root `prettier-plugin-tailwindcss`, and any renamed utility classes.
 
-They can run in parallel because they touch disjoint files, except:
+The **backend and frontend** agents can run in parallel because they touch
+disjoint files. The Tailwind agent runs after the frontend agent is merged.
+Exceptions:
 
 - Both may need to adjust root `resolutions` / `yarn.lock`. Coordinate lockfile
   edits: land one workstream's lockfile change first, then rebase the other.
@@ -434,9 +472,10 @@ Suggested commit sequence (from the user's examples):
 
 1. `tooling: Node 24 + TypeScript 6 + ESLint 10; removed ~N unused deps`
 2. `backend nestjs: bumped v10 -> v12 and TypeORM v0.3 -> v1; replaced abandoned redis package`
-3. `frontend: bumped Next/Sentry/antd/Tailwind/FullCalendar; fixed Next Sentry sourcemaps`
+3. `frontend: bumped Next/Sentry/antd/FullCalendar; fixed Next Sentry sourcemaps`
 4. `chatbot: upgraded Nest/LangChain/TypeORM; removed deprecated community package`
-5. Smaller follow-ups for audit resolutions, formatting, and docs.
+5. `frontend tailwind: migrated to v4` (separate task, after #3)
+6. Smaller follow-ups for audit resolutions, formatting, and docs.
 
 ## Manual steps and secrets
 
@@ -489,18 +528,18 @@ chatbot settings, LMS integrations, admin pages, and the Sentry test error.
    INNER JOIN, and `BaseEntity.getRepository()`.
    - Run `npx @typeorm/codemod v1 packages/server/src packages/server/test`
      with `--dry` first.
-   - Temporarily set `invalidWhereValuesBehavior: { null: 'ignore', undefined:
-'ignore' }` to preserve 0.3 behaviour, then audit and flip to `throw`
-     once the suite is green.
+   - Keep the default `throw` for `invalidWhereValuesBehavior` and fix the
+     failing call sites (guard, drop optional properties, or use `IsNull()`).
+     Do not set `ignore`. See the backend plan §2 for the audit patterns.
 3. **Nest CLI 12 webpack deprecation**: if the custom webpack/HMR build breaks,
    fall back to `nest start --watch` for development and keep the production
    webpack build until Rspack migration. Do not block the whole upgrade on
    Rspack.
-4. **Tailwind 4**: the project uses a JS config with `important: '#html'`,
-   custom `theme()` calls, and antd CSS. Use `npx @tailwindcss/upgrade` on a
-   branch, then manually verify. If the CSS config migration is too risky,
-   Tailwind can stay on 3.4 while the rest upgrades; document the exception.
-   The plan recommends doing it, but as a separately verifiable commit.
+4. **Tailwind 4 is deferred.** The main upgrade keeps Tailwind 3.4 and the
+   Tailwind-3-compatible `tailwind-merge@2.6.0` /
+   `prettier-plugin-tailwindcss@0.5.14`. Scheduling it separately removes the
+   highest-effort, highest-visual-risk item from the critical path. See
+   `PLAN_TAILWIND_V4.md`.
 5. **FullCalendar 7**: it removes `fc-*` class names and changes event prop
    names. The project has custom CSS for FullCalendar button colors and uses
    `eventContent`. Budget visual regression time for the schedule and check-in
@@ -508,7 +547,8 @@ chatbot settings, LMS integrations, admin pages, and the Sentry test error.
 6. **antd 6**: DOM changes can break custom `.ant-*` selectors in
    `globals.css`, `ImageCarousel.module.css`, and a few component files.
    Remove the React 19 patch, upgrade icons in lockstep, and visually check
-   modals/drawers/forms.
+   modals/drawers/forms. Also verify the new layout-neutral `<App>` element and
+   the `App.useApp()` message store (see the frontend plan).
 7. **Sentry 11**: source-map upload must be verified, not assumed. Check the
    build log for upload messages and open a test error in Sentry to confirm
    original function/variable names.
@@ -558,16 +598,23 @@ Sources deliberately not used:
 - Copilot/AI-generated migration advice. The plans above are based on the
   official docs and the actual repository code.
 
-## Open questions for the reviewer
+## Review decisions and remaining questions
 
-1. Is Node 24.15+ acceptable for the production hosts, or is there a hard
-   Node 20/22 constraint? Nest 12 + Jest effectively requires 24.9+.
-2. Is it acceptable to temporarily set TypeORM 1's
-   `invalidWhereValuesBehavior` to `ignore` to preserve old behaviour, with a
-   follow-up to flip it to `throw`?
-3. Should the HelpMe app convert to ESM now that Nest 12 is ESM-only? The plan
-   says no; CommonJS works via `require(esm)` on Node 24.
-4. Should Tailwind 4 be in this upgrade or a follow-up? The plan recommends
-   doing it, but it is the highest-effort frontend item.
-5. Is `packages/app` safe to delete? It is stale, but the plan does not remove
-   it.
+Resolved in the 2026-12-03 review (also listed in the decision log above):
+
+1. **Node 24.15+** is approved for local, CI, and production hosts. Nest 12 +
+   Jest effectively requires 24.9+, and the schematics/TypeORM engines require
+   24.11–24.15+.
+2. **TypeORM `invalidWhereValuesBehavior`** stays at TypeORM 1's default
+   `throw`. Fix the failing call sites; do not set `ignore`.
+3. **Module system** stays CommonJS. Nest 12 is ESM-only, but Node 24's
+   `require(esm)` loads it.
+4. **Tailwind 4** is a separate task in `PLAN_TAILWIND_V4.md`, after the main
+   frontend upgrade.
+5. **antd static `message`** is preserved through a local `App.useApp()`
+   wrapper, so call sites keep the `message.error(...)` ergonomics.
+
+Still open:
+
+- Is `packages/app` safe to delete? It is stale build output, but the plan does
+  not remove it.

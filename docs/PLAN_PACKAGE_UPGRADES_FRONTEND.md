@@ -2,52 +2,51 @@
 
 <!-- toc (updates automatically on commit) -->
 - [Package Upgrade Plan — Frontend](#package-upgrade-plan--frontend) (L1)
-  - [What this workstream changes](#what-this-workstream-changes) (L61)
-  - [Files that will definitely change](#files-that-will-definitely-change) (L83)
-  - [Target dependency table](#target-dependency-table) (L143)
-    - [Runtime dependencies](#runtime-dependencies) (L149)
-    - [Dev dependencies](#dev-dependencies) (L205)
-  - [Removals and rationale](#removals-and-rationale) (L228)
-  - [Phantom dependencies to declare](#phantom-dependencies-to-declare) (L248)
-  - [Next.js 16.5](#nextjs-165) (L284)
-  - [Sentry 11 and the source-map fix](#sentry-11-and-the-source-map-fix) (L300)
-    - [Why Sentry shows minified code](#why-sentry-shows-minified-code) (L302)
-    - [Required manual step](#required-manual-step) (L317)
-    - [`next.config.mjs` target shape](#nextconfigmjs-target-shape) (L324)
-    - [Init files](#init-files) (L377)
-    - [Verification (do not skip)](#verification-do-not-skip) (L387)
-  - [antd 6 migration](#antd-6-migration) (L398)
-    - [Install](#install) (L400)
-    - [`AntdProvider.tsx`](#antdprovidertsx) (L407)
-    - [Deprecated APIs used in this codebase](#deprecated-apis-used-in-this-codebase) (L418)
-    - [Custom CSS audit](#custom-css-audit) (L450)
-  - [Tailwind CSS 4 migration](#tailwind-css-4-migration) (L474)
-    - [Recommended path](#recommended-path) (L476)
-    - [Manual changes that are definitely needed](#manual-changes-that-are-definitely-needed) (L489)
-    - [Files to verify visually after Tailwind 4](#files-to-verify-visually-after-tailwind-4) (L589)
-  - [FullCalendar 6 → 7](#fullcalendar-6--7) (L595)
-    - [Packages and imports](#packages-and-imports) (L597)
-    - [Stylesheets](#stylesheets) (L628)
-    - [API changes used here](#api-changes-used-here) (L642)
-    - [Custom CSS](#custom-css) (L689)
-    - [Type cleanup](#type-cleanup) (L735)
-    - [FullCalendar smoke tests](#fullcalendar-smoke-tests) (L754)
-  - [Other frontend majors](#other-frontend-majors) (L765)
-    - [recharts 2 → 3](#recharts-2--3) (L767)
-    - [react-markdown 9 → 10 + react-syntax-highlighter 16](#react-markdown-9--10--react-syntax-highlighter-16) (L785)
-    - [@visx 3 → 4](#visx-3--4) (L802)
-    - [react-easy-crop 5 → 6](#react-easy-crop-5--6) (L809)
-    - [react-highlight-words 0.21 → 1](#react-highlight-words-021--1) (L822)
-    - [react-linkify-it 1 → 2](#react-linkify-it-1--2) (L828)
-    - [tailwind-merge 2 → 3](#tailwind-merge-2--3) (L832)
-    - [json-to-csv-export 2 → 3](#json-to-csv-export-2--3) (L839)
-    - [lucide-react 1](#lucide-react-1) (L845)
-  - [Code-quality fixes to make while touching these files](#code-quality-fixes-to-make-while-touching-these-files) (L851)
-  - [Verification commands](#verification-commands) (L867)
-  - [Manual smoke-test checklist](#manual-smoke-test-checklist) (L896)
-  - [Risks and fallbacks](#risks-and-fallbacks) (L914)
-  - [Suggested commits](#suggested-commits) (L934)
-  - [Sources researched](#sources-researched) (L945)
+  - [What this workstream changes](#what-this-workstream-changes) (L60)
+  - [Files that will definitely change](#files-that-will-definitely-change) (L93)
+  - [Target dependency table](#target-dependency-table) (L161)
+    - [Runtime dependencies](#runtime-dependencies) (L167)
+    - [Dev dependencies](#dev-dependencies) (L223)
+  - [Removals and rationale](#removals-and-rationale) (L246)
+  - [Phantom dependencies to declare](#phantom-dependencies-to-declare) (L268)
+  - [Next.js 16.5](#nextjs-165) (L304)
+  - [Sentry 11 and the source-map fix](#sentry-11-and-the-source-map-fix) (L320)
+    - [Why Sentry shows minified code](#why-sentry-shows-minified-code) (L322)
+    - [Required manual step](#required-manual-step) (L337)
+    - [`next.config.mjs` target shape](#nextconfigmjs-target-shape) (L344)
+    - [Init files](#init-files) (L397)
+    - [Verification (do not skip)](#verification-do-not-skip) (L407)
+  - [antd 6 migration](#antd-6-migration) (L418)
+    - [Install](#install) (L420)
+    - [`AntdProvider.tsx`](#antdprovidertsx) (L427)
+    - [Preserve the static `message` API with `App.useApp()`](#preserve-the-static-message-api-with-appuseapp) (L464)
+    - [Deprecated APIs used in this codebase](#deprecated-apis-used-in-this-codebase) (L552)
+    - [Custom CSS audit](#custom-css-audit) (L632)
+  - [Tailwind CSS 4 migration — deferred](#tailwind-css-4-migration--deferred) (L656)
+  - [FullCalendar 6 → 7](#fullcalendar-6--7) (L671)
+    - [Packages and imports](#packages-and-imports) (L673)
+    - [Stylesheets](#stylesheets) (L704)
+    - [API changes used here](#api-changes-used-here) (L718)
+    - [Custom CSS](#custom-css) (L765)
+    - [Type cleanup](#type-cleanup) (L811)
+    - [FullCalendar smoke tests](#fullcalendar-smoke-tests) (L830)
+  - [Other frontend majors](#other-frontend-majors) (L841)
+    - [recharts 2 → 3](#recharts-2--3) (L843)
+    - [react-markdown 9 → 10 + react-syntax-highlighter 16](#react-markdown-9--10--react-syntax-highlighter-16) (L861)
+    - [@visx 3 → 4](#visx-3--4) (L878)
+    - [react-easy-crop 5 → 6](#react-easy-crop-5--6) (L885)
+    - [react-highlight-words 0.21 → 1](#react-highlight-words-021--1) (L898)
+    - [react-linkify-it 1 → 2](#react-linkify-it-1--2) (L904)
+    - [tailwind-merge 2.4 → 2.6](#tailwind-merge-24--26) (L908)
+    - [json-to-csv-export 2 → 3](#json-to-csv-export-2--3) (L916)
+    - [lucide-react 1](#lucide-react-1) (L922)
+  - [Code-quality fixes to make while touching these files](#code-quality-fixes-to-make-while-touching-these-files) (L928)
+  - [Documentation updates](#documentation-updates) (L944)
+  - [Verification commands](#verification-commands) (L967)
+  - [Manual smoke-test checklist](#manual-smoke-test-checklist) (L996)
+  - [Risks and fallbacks](#risks-and-fallbacks) (L1014)
+  - [Suggested commits](#suggested-commits) (L1043)
+  - [Sources researched](#sources-researched) (L1056)
 <!-- toc:end -->
 
 > Companion to [`PLAN_PACKAGE_UPGRADES.md`](./PLAN_PACKAGE_UPGRADES.md).
@@ -65,16 +64,27 @@
    source-map upload** (the current Sentry UI only shows minified code).
 3. antd 5 → 6, `@ant-design/icons` 5 → 6, `@ant-design/cssinjs` 1 → 2, and the
    antd 6 deprecation cleanup.
-4. Tailwind CSS 3 → 4 (PostCSS plugin, directives, config, renamed utilities).
+4. Preserve the ergonomic static `message` API with a context-aware
+   `App.useApp()` store, and stop using `<App component={false}>` (antd 6 CSS
+   variables need a real DOM node).
 5. FullCalendar 6 → 7 (package/import structure, theme CSS, toolbar/event API,
    `fc-*` CSS removal).
 6. The remaining frontend majors: `recharts` 3, `react-markdown` 10,
    `react-syntax-highlighter` 16, `@visx/*` 4, `react-easy-crop` 6,
-   `react-highlight-words` 1, `react-linkify-it` 2, `tailwind-merge` 3,
-   `json-to-csv-export` 3, `lucide-react` 1.
+   `react-highlight-words` 1, `react-linkify-it` 2, `json-to-csv-export` 3,
+   `lucide-react` 1.
 7. Remove unused/abandoned packages and declare phantom dependencies.
 8. Remove a few `any`/`@ts-expect-error`/deep-import warts that these upgrades
    make easy to fix.
+9. Update the project documentation touched by these changes (see
+   [Documentation updates](#documentation-updates)).
+
+**Tailwind CSS stays on 3.4.x in this workstream.** The Tailwind 4 migration
+(PostCSS plugin, `@import "tailwindcss"`, config/theme changes, renamed
+utilities, `tailwindcss-animate` removal, `tailwind-merge@3`, and
+`prettier-plugin-tailwindcss@0.8`) is deliberately deferred to
+[`PLAN_TAILWIND_V4.md`](./PLAN_TAILWIND_V4.md), which runs after this plan is
+merged. Do not partially migrate Tailwind here.
 
 The frontend currently has **no unit-test suite**: validation is `tsc`,
 `yarn lint:full`, `yarn build`, the Node-based config tests, and manual smoke
@@ -86,14 +96,15 @@ Config / tooling:
 
 - `packages/frontend/package.json`
 - `packages/frontend/next.config.mjs`
-- `packages/frontend/postcss.config.mjs`
-- `packages/frontend/tailwind.config.ts`
-- `packages/frontend/app/globals.css`
+- `packages/frontend/app/globals.css` (antd custom selectors and FullCalendar
+  CSS only; Tailwind directives stay as they are)
 - `packages/frontend/app/layout.tsx` (FullCalendar theme CSS imports)
 - `packages/frontend/app/components/AntdProvider.tsx`
+- **New:** `packages/frontend/app/utils/antdApp.ts` (context-aware
+  `message`/`notification`/`modal` store)
 - `packages/frontend/tsconfig.json` (only if `target`/`lib` need to move)
-- root `package.json` (`@next/eslint-plugin-next` 16.5.0,
-  `prettier-plugin-tailwindcss` 0.8.1, `eslint` 10, `typescript` 6.0.3)
+- root `package.json` (`@next/eslint-plugin-next` 16.5.0, `eslint` 10,
+  `typescript` 6.0.3). Leave `prettier-plugin-tailwindcss` at 0.5.14.
 
 Sentry:
 
@@ -116,6 +127,11 @@ FullCalendar:
 antd:
 
 - Every file with `<Alert message=` (44 occurrences; see the deprecation table).
+- **76 files** that use the static `message` import. Change
+  `import { message } from 'antd'` to
+  `import { message } from '@/app/utils/antdApp'` (see the message-wrapper
+  section). The same applies to the 9 `Modal.*` static calls and 3
+  `notification.*` static calls if you migrate those too.
 - `packages/frontend/app/components/CenteredSpinner.tsx` and direct `<Spin tip=`
   users.
 - `packages/frontend/app/components/ImageCarousel.module.css`
@@ -123,6 +139,8 @@ antd:
 - `packages/frontend/app/(dashboard)/course/[cid]/(settings)/settings/chatbot_settings/components/ChatbotSettingsModal.tsx`
 - `packages/frontend/app/components/ImageCarousel.tsx` (antd `CarouselRef` deep
   import and photoswipe types)
+- `packages/frontend/app/(dashboard)/organization/components/CustomizeCloneSettings.tsx`
+  (`notification.open({ message, btn })` → `title`, `actions`)
 
 Other majors:
 
@@ -148,78 +166,78 @@ moved.
 
 ### Runtime dependencies
 
-| Package | Current | Target | Notes |
-| --- | --- | --- | --- |
-| `next` | 16.4.6 | **16.5.0** | Keep `@next/eslint-plugin-next` at the same minor |
-| `react` / `react-dom` | 19.3.1 | **19.3.1** | Keep exact same version; the next-config test enforces this |
-| `@sentry/nextjs` | 9.14.0 | **11.23.0** | Source-map fix below |
-| `antd` | 5.26.2 | **6.7.2** | Requires React >= 18, CSS variables |
-| `@ant-design/icons` | 5.3.7 | **6.3.4** | Must be upgraded with antd |
-| `@ant-design/cssinjs` | 1.24.0 | **2.2.0** | antd 6 uses v2 internally |
-| `@ant-design/v5-patch-for-react-19` | 1.0.3 | **remove** | Unneeded with antd 6 |
-| `@ant-design/nextjs-registry` | 1.1.0 | **remove** | Unused; `StyleProvider` is used directly |
-| `@fullcalendar/react` | 6.1.15 | **7.1.5** | Also add `temporal-polyfill@1.0.9` |
-| `fullcalendar` | 6.1.15 | **remove** | v7 moves plugins to `@fullcalendar/react/*` |
-| `@fullcalendar/common` | 5.11.5 | **remove** | v5 leftover |
-| `tailwindcss` | 3.4.1 | **4.3.5** | Dev dependency |
-| `@tailwindcss/postcss` | — | **4.3.5** | New PostCSS plugin |
-| `tailwindcss-animate` | 1.0.7 | **remove** | Only config keyframes; no usage |
-| `lucide-react` | 0.503.0 | **1.87.0** | Major; icon names used here are stable |
-| `recharts` | 2.12.7 | **3.11.3** | Major; chart wrapper and types need review |
-| `react-markdown` | 9.0.1 | **10.1.0** | Major; `code` renderer no longer gets `inline` |
-| `react-syntax-highlighter` | 15.6.1 | **16.1.2** | Keep `@types/react-syntax-highlighter` |
-| `@visx/axis` | 3.10.1 | **4.0.0** | Also declare `@visx/group`, `@visx/scale`, `@visx/shape` |
-| `@visx/grid` | 3.5.0 | **4.0.0** | |
-| `@visx/responsive` | 3.10.2 | **4.0.0** | |
-| `@visx/tooltip` | 3.3.0 | **4.0.0** | |
-| `react-easy-crop` | 5.0.8 | **6.2.5** | v6 exports its CSS explicitly |
-| `react-highlight-words` | 0.21.0 | **1.0.0** | Ships types; remove `@types/react-highlight-words` |
-| `react-linkify-it` | 1.0.8 | **2.0.0** | |
-| `tailwind-merge` | 2.4.0 | **3.7.3** | |
-| `katex` | 0.16.22 | **0.19.1** | |
-| `json-to-csv-export` | 2.1.1 | **3.1.3** | Verify default export still works |
-| `axios` | 1.11.0 | **1.22.0** | |
-| `swr` | 2.2.5 | **2.5.1** | |
-| `sonner` | 2.0.6 | **2.0.8** | |
-| `@radix-ui/react-navigation-menu` | 1.2.0 | **1.4.1** | |
-| `@radix-ui/react-dialog` | 1.1.1 | **remove** | Unused |
-| `photoswipe` | 5.4.4 | **5.4.4** | Already latest |
-| `photoswipe-dynamic-caption-plugin` | 1.2.7 | **1.2.7** | Already latest |
-| `react-google-recaptcha` | 3.1.0 | **3.1.0** | Already latest |
-| `jdenticon` | 3.3.0 | **3.3.0** | Already latest |
-| `platform` | 1.3.6 | **1.3.6** | Already latest |
-| `tinycolor2` | 1.6.0 | **1.6.0** | Already latest |
-| `class-variance-authority` | 0.7.0 | **0.7.1** | |
-| `clsx` | 2.1.1 | **2.1.1** | Already latest |
-| `dayjs` | 1.11.13 | **1.11.x** | Keep |
-| `vaul` | 1.1.2 | **1.1.2** | Already latest |
-| `eventsource-client` | 1.2.0 | **1.2.0** | Already latest |
-| `nanoid` | 5.1.5 | **remove direct** | Only transitive via `postcss`; keep a safe resolution |
-| `prismjs` | 1.30.0 | **remove direct** | Only used through `react-syntax-highlighter`; keep a safe resolution |
-| `date-fns` | — | **add (current 4.x)** | Phantom dependency; used by 4 files |
-| `@ant-design/colors` | — | **add (8.x)** | Phantom; used by `ColorPickerWithPresets.tsx` |
-| `lodash` | — | **add (or replace)** | Phantom; 8 files use `chunk`, `pick`, `debounce`, etc. |
-| `@types/lodash` | — | **add if `lodash` is kept** | |
-| `temporal-polyfill` | — | **add 1.0.9** | Required peer of FullCalendar 7 |
+| Package                             | Current | Target                      | Notes                                                                |
+| ----------------------------------- | ------- | --------------------------- | -------------------------------------------------------------------- |
+| `next`                              | 16.4.6  | **16.5.0**                  | Keep `@next/eslint-plugin-next` at the same minor                    |
+| `react` / `react-dom`               | 19.3.1  | **19.3.1**                  | Keep exact same version; the next-config test enforces this          |
+| `@sentry/nextjs`                    | 9.14.0  | **11.23.0**                 | Source-map fix below                                                 |
+| `antd`                              | 5.26.2  | **6.7.2**                   | Requires React >= 18, CSS variables                                  |
+| `@ant-design/icons`                 | 5.3.7   | **6.3.4**                   | Must be upgraded with antd                                           |
+| `@ant-design/cssinjs`               | 1.24.0  | **2.2.0**                   | antd 6 uses v2 internally                                            |
+| `@ant-design/v5-patch-for-react-19` | 1.0.3   | **remove**                  | Unneeded with antd 6                                                 |
+| `@ant-design/nextjs-registry`       | 1.1.0   | **remove**                  | Unused; `StyleProvider` is used directly                             |
+| `@fullcalendar/react`               | 6.1.15  | **7.1.5**                   | Also add `temporal-polyfill@1.0.9`                                   |
+| `fullcalendar`                      | 6.1.15  | **remove**                  | v7 moves plugins to `@fullcalendar/react/*`                          |
+| `@fullcalendar/common`              | 5.11.5  | **remove**                  | v5 leftover                                                          |
+| `tailwindcss`                       | 3.4.1   | **keep 3.4.x**              | Tailwind 4 is `PLAN_TAILWIND_V4.md`                                  |
+| `@tailwindcss/postcss`              | —       | **do not add here**         | Added in `PLAN_TAILWIND_V4.md`                                       |
+| `tailwindcss-animate`               | 1.0.7   | **keep**                    | Remove in `PLAN_TAILWIND_V4.md`                                      |
+| `lucide-react`                      | 0.503.0 | **1.87.0**                  | Major; icon names used here are stable                               |
+| `recharts`                          | 2.12.7  | **3.11.3**                  | Major; chart wrapper and types need review                           |
+| `react-markdown`                    | 9.0.1   | **10.1.0**                  | Major; `code` renderer no longer gets `inline`                       |
+| `react-syntax-highlighter`          | 15.6.1  | **16.1.2**                  | Keep `@types/react-syntax-highlighter`                               |
+| `@visx/axis`                        | 3.10.1  | **4.0.0**                   | Also declare `@visx/group`, `@visx/scale`, `@visx/shape`             |
+| `@visx/grid`                        | 3.5.0   | **4.0.0**                   |                                                                      |
+| `@visx/responsive`                  | 3.10.2  | **4.0.0**                   |                                                                      |
+| `@visx/tooltip`                     | 3.3.0   | **4.0.0**                   |                                                                      |
+| `react-easy-crop`                   | 5.0.8   | **6.2.5**                   | v6 exports its CSS explicitly                                        |
+| `react-highlight-words`             | 0.21.0  | **1.0.0**                   | Ships types; remove `@types/react-highlight-words`                   |
+| `react-linkify-it`                  | 1.0.8   | **2.0.0**                   |                                                                      |
+| `tailwind-merge`                    | 2.4.0   | **2.6.0**                   | v3 requires Tailwind 4; v3 is in `PLAN_TAILWIND_V4.md`               |
+| `katex`                             | 0.16.22 | **0.19.1**                  |                                                                      |
+| `json-to-csv-export`                | 2.1.1   | **3.1.3**                   | Verify default export still works                                    |
+| `axios`                             | 1.11.0  | **1.22.0**                  |                                                                      |
+| `swr`                               | 2.2.5   | **2.5.1**                   |                                                                      |
+| `sonner`                            | 2.0.6   | **2.0.8**                   |                                                                      |
+| `@radix-ui/react-navigation-menu`   | 1.2.0   | **1.4.1**                   |                                                                      |
+| `@radix-ui/react-dialog`            | 1.1.1   | **remove**                  | Unused                                                               |
+| `photoswipe`                        | 5.4.4   | **5.4.4**                   | Already latest                                                       |
+| `photoswipe-dynamic-caption-plugin` | 1.2.7   | **1.2.7**                   | Already latest                                                       |
+| `react-google-recaptcha`            | 3.1.0   | **3.1.0**                   | Already latest                                                       |
+| `jdenticon`                         | 3.3.0   | **3.3.0**                   | Already latest                                                       |
+| `platform`                          | 1.3.6   | **1.3.6**                   | Already latest                                                       |
+| `tinycolor2`                        | 1.6.0   | **1.6.0**                   | Already latest                                                       |
+| `class-variance-authority`          | 0.7.0   | **0.7.1**                   |                                                                      |
+| `clsx`                              | 2.1.1   | **2.1.1**                   | Already latest                                                       |
+| `dayjs`                             | 1.11.13 | **1.11.x**                  | Keep                                                                 |
+| `vaul`                              | 1.1.2   | **1.1.2**                   | Already latest                                                       |
+| `eventsource-client`                | 1.2.0   | **1.2.0**                   | Already latest                                                       |
+| `nanoid`                            | 5.1.5   | **remove direct**           | Only transitive via `postcss`; keep a safe resolution                |
+| `prismjs`                           | 1.30.0  | **remove direct**           | Only used through `react-syntax-highlighter`; keep a safe resolution |
+| `date-fns`                          | —       | **add (current 4.x)**       | Phantom dependency; used by 4 files                                  |
+| `@ant-design/colors`                | —       | **add (8.x)**               | Phantom; used by `ColorPickerWithPresets.tsx`                        |
+| `lodash`                            | —       | **add (or replace)**        | Phantom; 8 files use `chunk`, `pick`, `debounce`, etc.               |
+| `@types/lodash`                     | —       | **add if `lodash` is kept** |                                                                      |
+| `temporal-polyfill`                 | —       | **add 1.0.9**               | Required peer of FullCalendar 7                                      |
 
 ### Dev dependencies
 
-| Package | Current | Target | Notes |
-| --- | --- | --- | --- |
-| `typescript` | ^5 | **6.0.3** | Phase 0 |
-| `eslint` | 9.39.5 | **10.16.0** | Phase 0 |
-| `@types/node` | 22.15.2 | **24.19.4** | Match Node 24 |
-| `@types/react` | 19.3.3 | **19.3.3** | Keep in sync with `react`; next-config test checks this |
-| `@types/react-dom` | 19.3.0 | **19.3.0** | Keep in sync |
-| `@types/photoswipe` | 5.2.5 | **remove** | `photoswipe` ships types |
-| `@types/react-highlight-words` | 0.20.0 | **remove** | v1 ships types |
-| `@types/react-syntax-highlighter` | 15.5.13 | **keep** | v16 does not ship its own types |
-| `@types/tinycolor2` | 1.4.6 | **keep** | |
-| `@types/platform` | 1.3.6 | **keep** | |
-| `@types/react-google-recaptcha` | 2.1.9 | **keep** | |
-| `postcss` | 8.5.6 | **8.5.x** | |
-| `@welldone-software/why-did-you-render` | 10.0.1 | **10.0.1** | Already latest |
-| `tailwindcss` | 3.4.1 | **4.3.5** | Also `@tailwindcss/postcss` |
+| Package                                 | Current | Target         | Notes                                                   |
+| --------------------------------------- | ------- | -------------- | ------------------------------------------------------- |
+| `typescript`                            | ^5      | **6.0.3**      | Phase 0                                                 |
+| `eslint`                                | 9.39.5  | **10.16.0**    | Phase 0                                                 |
+| `@types/node`                           | 22.15.2 | **24.19.4**    | Match Node 24                                           |
+| `@types/react`                          | 19.3.3  | **19.3.3**     | Keep in sync with `react`; next-config test checks this |
+| `@types/react-dom`                      | 19.3.0  | **19.3.0**     | Keep in sync                                            |
+| `@types/photoswipe`                     | 5.2.5   | **remove**     | `photoswipe` ships types                                |
+| `@types/react-highlight-words`          | 0.20.0  | **remove**     | v1 ships types                                          |
+| `@types/react-syntax-highlighter`       | 15.5.13 | **keep**       | v16 does not ship its own types                         |
+| `@types/tinycolor2`                     | 1.4.6   | **keep**       |                                                         |
+| `@types/platform`                       | 1.3.6   | **keep**       |                                                         |
+| `@types/react-google-recaptcha`         | 2.1.9   | **keep**       |                                                         |
+| `postcss`                               | 8.5.6   | **8.5.x**      |                                                         |
+| `@welldone-software/why-did-you-render` | 10.0.1  | **10.0.1**     | Already latest                                          |
+| `tailwindcss`                           | 3.4.1   | **keep 3.4.x** | Tailwind 4 is `PLAN_TAILWIND_V4.md`                     |
 
 > `nanoid`, `katex`, `prismjs` currently appear as both direct dependencies and
 > `resolutions`. Remove the direct entries only; keep the resolution while a
@@ -238,7 +256,9 @@ Remove from `packages/frontend/package.json`:
 - `nanoid` — no import; only transitive through `postcss`.
 - `prismjs` — no direct import; used through `react-syntax-highlighter`.
 - `tailwindcss-animate` — only referenced by `tailwind.config.ts`; there is no
-  `animate-accordion-*` usage anywhere.
+  `animate-accordion-*` usage anywhere. **Remove it in
+  `PLAN_TAILWIND_V4.md`**, not here, because the Tailwind 3 config still loads
+  it.
 - `@types/photoswipe` — deprecated stub; `photoswipe` ships types.
 - `@types/react-highlight-words` — v1 of the package ships types.
 
@@ -366,7 +386,7 @@ Notes:
     `Sentry.init`, and confirm the tunnel path still matches the proxy matcher.
     `serveTunnelIntegration` is exported from `@sentry/nextjs` (verified in
     `index.types.d.ts`).
-  If you migrate, test ad-blocker-style requests and the proxy exclusion.
+    If you migrate, test ad-blocker-style requests and the proxy exclusion.
 - `sourcemaps.delete: true` removes client source maps after upload, matching
   the intent of the old `hideSourceMaps`. Server maps stay for runtime stack
   traces.
@@ -406,46 +426,208 @@ Notes:
 
 ### `AntdProvider.tsx`
 
-- Remove `import '@ant-design/v5-patch-for-react-19'`.
-- Keep `StyleProvider` from `@ant-design/cssinjs` and both `ConfigProvider`s.
-- Update the stale comment that references Next 15 / the v5 patch.
-- Verify `ConfigProvider.config({ holderRender })` still exists in antd 6 (the
-  migration guide does not list it as removed). If it was renamed, update the
-  static `message`/`notification`/`Modal.confirm` theming accordingly.
-- `theme.components.Button.algorithm: true` and `hashed: false` are still valid
-  in v6; keep unless TypeScript says otherwise.
+Current state: it imports `@ant-design/v5-patch-for-react-19`, wraps children in
+`StyleProvider` + `ConfigProvider`, renders
+`<App component={false} notification={{ placement: 'bottomRight' }}>`, and
+calls `ConfigProvider.config({ holderRender })` at module scope.
+
+Target:
+
+1. Remove `import '@ant-design/v5-patch-for-react-19'` and update the stale
+   comment that references Next 15 / the v5 patch.
+2. Keep `StyleProvider` from `@ant-design/cssinjs` and the `ConfigProvider`.
+3. **Do not use `component={false}`.** antd 6 uses CSS variables by default and
+   needs a real DOM node for the `App` root class; `component={false}` now
+   triggers a dev warning and cannot apply `className`/`style`. Keep the default
+   `div`, but make it layout-neutral because `app/layout.tsx` places
+   `AntdProvider` directly inside a `flex flex-grow flex-col` `<body>`:
+
+   ```tsx
+   <App
+     style={{ display: 'contents' }}
+     notification={{ placement: 'bottomRight' }}
+   >
+     <AntdStaticApiBinder />
+     {children}
+   </App>
+   ```
+
+   Verify the page shell still fills the viewport. If `display: contents`
+   causes an accessibility or browser issue, use a real flex container class
+   that matches the layout. Do not fix it by reverting to `component={false}`.
+
+4. Keep `ConfigProvider.config({ holderRender })` as a fallback for any static
+   antd call that has not been migrated; the v6 migration guide does not list
+   it as removed. `theme.components.Button.algorithm: true` and `hashed: false`
+   remain valid.
+
+### Preserve the static `message` API with `App.useApp()`
+
+The static `message` / `notification` / `Modal.*` functions still exist in antd
+6, but the docs label them "Static method (deprecated)": they render into their
+own React root, so they cannot consume `ConfigProvider` context and may produce
+style errors with CSS layers. `ConfigProvider.config({ holderRender })`
+partially mitigates this, but `App.useApp()` is the forward-compatible API.
+
+The codebase has **76 files** importing `message` from `antd` and **478**
+`message.*` call sites. Rewriting every call to a hook would be noisy and would
+break calls made outside components. Use antd's documented "global scene
+(redux scene)" pattern to preserve the import ergonomics.
+
+`packages/frontend/app/utils/antdApp.ts` (new, `'use client'`):
+
+```tsx
+'use client'
+
+import {
+  App,
+  message as staticMessage,
+  notification as staticNotification,
+} from 'antd'
+
+type AppApi = ReturnType<typeof App.useApp>
+
+// Fall back to antd's static API during SSR or before the binder renders.
+// `notification`'s instance and static signatures match; `modal` does not
+// (see the note below), so this wrapper intentionally covers only these two.
+export let message: AppApi['message'] = staticMessage
+export let notification: AppApi['notification'] = staticNotification
+
+/**
+ * Renders nothing; binds the context-aware antd APIs into the module exports.
+ * Must be rendered inside <App>.
+ */
+export function AntdStaticApiBinder() {
+  const api = App.useApp()
+  // antd's documented pattern: idempotent assignment during render, so
+  // children's effect handlers already see the context-aware instances.
+  message = api.message
+  notification = api.notification
+  return null
+}
+```
+
+Notes and caveats:
+
+- The exports are live bindings, so consumers keep
+  `import { message } from '@/app/utils/antdApp'` and call
+  `message.error(...)` / `message.success(...)` exactly as before.
+- Render `<AntdStaticApiBinder />` as the first child of `<App>` in
+  `AntdProvider.tsx`. `App.useApp()` only works under `<App>`.
+- The static fallback keeps SSR and pre-mount calls working. If you prefer to
+  avoid module-level mutation during render, use `useLayoutEffect`; then a call
+  made during the first render still falls back to the static API. The
+  documented assignment-during-render pattern has no such gap.
+- `message.config` / `notification.config` are static-only and not part of the
+  instance. This codebase does not call them; keep using the static API if one
+  is added later.
+- The type is derived from `ReturnType<typeof App.useApp>`. The antd docs import
+  `MessageInstance` from `antd/es/message/interface`; antd has no `exports`
+  map, so that resolves too, but the derived type avoids a deep import.
+- The 3 `notification.*` static calls can be migrated to the store's
+  `notification` import in the same pass. Prefer doing so.
+- **Do not add `modal` to this store by assigning `Modal.confirm` to
+  `App.useApp().modal`.** They are not the same type: the hook returns
+  `ModalFuncWithPromise` (its result has a `then`), while static `Modal.confirm`
+  returns only `{ destroy, update }`. Either keep the 9 `Modal.*` static calls
+  (the `holderRender` fallback keeps their theme correct) or write a typed
+  adapter that returns a promise-like result. Do not paper over the mismatch
+  with `as`.
+- Keep named exports (no default export) so call sites only need the import
+  path changed.
+- Most consumers import `message` in a combined antd import, for example
+  `import { Button, message, Modal } from 'antd'`. Split it into
+  `import { Button, Modal } from 'antd'` plus
+  `import { message } from '@/app/utils/antdApp'`. Do not leave a duplicate
+  `message` binding.
+- `antdApp.ts` is a client module (`'use client'`). Every consumer must already
+  be a client component (they use `message` in event handlers). If a server
+  component needs a message, move the call into a small client child instead of
+  importing the store there.
+
+**Do not confuse this with the `Alert message` prop deprecation.** `Alert`'s
+`message` prop is renamed to `title`; it is unrelated to the static `message`
+API.
 
 ### Deprecated APIs used in this codebase
 
 The v6 migration guide marks these as deprecated (still functional, removed in
-v7). Update them where the replacement is behavior-preserving. Run these
-searches from the repo root:
+v7). Update them where the replacement is behavior-preserving.
+
+**Use the official CLI first.** `@ant-design/cli` ships antd v3–v6 metadata and
+works offline. It reports deprecated props with file/line locations and catches
+components this table can miss:
+
+```bash
+npx @ant-design/cli lint packages/frontend/app
+# or, after a global install (`npm i -g @ant-design/cli`):
+antd lint packages/frontend/app
+
+# Optional: the official v5 → v6 migration checklist/agent prompt
+npx @ant-design/cli migrate 5 6 --apply packages/frontend/app
+```
+
+The CLI requires Node >= 20. It is a development aid, not a runtime dependency;
+do not add it to `package.json`.
+
+Run these greps as a cross-check:
 
 ```bash
 grep -rEn "<Alert|message=" packages/frontend/app --include='*.tsx'
-grep -rEn "tip=|trailColor|overlayStyle|overlayClassName|maskClosable|bordered=|direction=|addonBefore|addonAfter|size=\"middle\"|size=\"default\"|visible=" packages/frontend/app --include='*.tsx'
+grep -rEn "tip=|trailColor|overlayStyle|overlayInnerStyle|overlayClassName|maskClosable|bordered=|direction=|split=|addonBefore|addonAfter|size=\"middle\"|size=\"default\"|visible=|destroyOnClose|destroyInactive|dotPosition|iconPosition|headStyle|bodyStyle|wrapperClassName|valueStyle|imageStyle|tabPosition|strokeWidth" packages/frontend/app --include='*.tsx'
 ```
 
-| Deprecated | Replacement | Notes |
-| --- | --- | --- |
-| `Alert message` | `Alert title` | 44 occurrences. Mechanical, high value. |
-| `Spin tip` | `Spin description` | Centralize in `CenteredSpinner.tsx`; then fix the few direct `Spin` users. |
-| `Progress trailColor` | `Progress railColor` | `ChatbotModelInfoTooltip.tsx`, `LegacyChatbotSettingsModal.tsx`. |
-| `Tooltip overlayStyle` | `Tooltip styles.root` | Includes `Form.Item tooltip={{ overlayStyle }}` objects. |
-| `Tooltip overlayClassName` | `Tooltip classNames.root` | `CourseRosterTable.tsx`, `StaffList.tsx`. |
-| `Modal/Drawer maskClosable` | `mask.closable` (v6.3) | `AddChatbotDocumentModal.tsx`, `JoinZoomNowModal.tsx`, `BatchCourseCloneModal.tsx`. |
-| `Space direction` | `Space orientation` | 4 real `Space` usages; `direction="left"` in `HeaderBar.tsx` is not a Space. |
-| `Card bordered` | `Card variant="borderless"` | |
-| `Tag bordered={false}` | `Tag variant="filled"` | |
-| `Collapse bordered` | verify v6 `Collapse` API | If still supported, keep; otherwise use the v6 variant. |
-| `Input/InputNumber bordered` | `variant` | |
-| `InputNumber addonBefore/addonAfter` | `Space.Compact` | The official replacement is a layout change, not a rename. If it risks visual regressions, leave a `TODO` and keep the deprecated props. |
-| `size="middle"` | `size="medium"` | `Table`, `Divider`, etc. |
-| `size="default"` | `size="medium"` (or `large` for `Descriptions`) | |
-| `Modal visible` | `Modal open` | Audit: some `visible` props here belong to custom modal components, not antd. |
+| Deprecated                                                                                             | Replacement                                                       | Notes                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `Alert message`                                                                                        | `Alert title`                                                     | 44 occurrences. Mechanical, high value.                                                                                                  |
+| `Alert onClose` / `afterClose` / `closeIcon` / `closeText`                                             | `closable.onClose` / `closable.afterClose` / `closable.closeIcon` | `EmbeddableQuestionFeedback.tsx` uses `onClose`.                                                                                         |
+| `Notification message`                                                                                 | `Notification title`                                              | `CustomizeCloneSettings.tsx`.                                                                                                            |
+| `Notification btn`                                                                                     | `Notification actions`                                            | `CustomizeCloneSettings.tsx`.                                                                                                            |
+| `Spin tip`                                                                                             | `Spin description`                                                | Centralize in `CenteredSpinner.tsx`; then fix the few direct `Spin` users.                                                               |
+| `Spin wrapperClassName`                                                                                | `Spin classNames.root`                                            | Audit.                                                                                                                                   |
+| `Progress trailColor`                                                                                  | `Progress railColor`                                              | `ChatbotModelInfoTooltip.tsx`, `LegacyChatbotSettingsModal.tsx`.                                                                         |
+| `Progress strokeWidth` / `width`                                                                       | `Progress size`                                                   | Audit.                                                                                                                                   |
+| `Tooltip overlayStyle`                                                                                 | `Tooltip styles.root`                                             | Includes `Form.Item tooltip={{ overlayStyle }}` objects.                                                                                 |
+| `Tooltip overlayInnerStyle`                                                                            | `Tooltip styles.container`                                        | Audit.                                                                                                                                   |
+| `Tooltip overlayClassName`                                                                             | `Tooltip classNames.root`                                         | `CourseRosterTable.tsx`, `StaffList.tsx`.                                                                                                |
+| `Tooltip destroyTooltipOnHide`                                                                         | `destroyOnHidden`                                                 | Audit.                                                                                                                                   |
+| `Modal/Drawer maskClosable`                                                                            | `mask.closable` (v6.3)                                            | `AddChatbotDocumentModal.tsx`, `JoinZoomNowModal.tsx`, `BatchCourseCloneModal.tsx`.                                                      |
+| `Modal/Drawer destroyOnClose`                                                                          | `destroyOnHidden`                                                 | Audit.                                                                                                                                   |
+| `Modal visible`                                                                                        | `Modal open`                                                      | Audit: some `visible` props here belong to custom modal components, not antd.                                                            |
+| `Drawer width` / `height`                                                                              | `Drawer size`                                                     | Audit; this is a behavioural mapping, not a pure rename.                                                                                 |
+| `Space direction`                                                                                      | `Space orientation`                                               | 4 real `Space` usages; `direction="left"` in `HeaderBar.tsx` is not a Space.                                                             |
+| `Space split`                                                                                          | `Space separator`                                                 | Audit.                                                                                                                                   |
+| `Space.Compact direction`                                                                              | `Space.Compact orientation`                                       | Audit.                                                                                                                                   |
+| `Card bordered`                                                                                        | `Card variant="borderless"`                                       |                                                                                                                                          |
+| `Card headStyle` / `bodyStyle`                                                                         | `styles.header` / `styles.body`                                   | Audit.                                                                                                                                   |
+| `Tag bordered={false}`                                                                                 | `Tag variant="filled"`                                            |                                                                                                                                          |
+| `Tag color="...-inverse"`                                                                              | `Tag variant="solid"`                                             | Audit.                                                                                                                                   |
+| `Collapse destroyInactivePanel`                                                                        | `destroyOnHidden`                                                 | Audit.                                                                                                                                   |
+| `Collapse expandIconPosition`                                                                          | `expandIconPlacement`                                             | Audit.                                                                                                                                   |
+| `Collapse.Panel disabled`                                                                              | `collapsible="disabled"`                                          | Audit.                                                                                                                                   |
+| `Input/InputNumber/Select/Cascader/TreeSelect/DatePicker bordered`                                     | `variant`                                                         |                                                                                                                                          |
+| `InputNumber addonBefore/addonAfter`                                                                   | `Space.Compact`                                                   | The official replacement is a layout change, not a rename. If it risks visual regressions, leave a `TODO` and keep the deprecated props. |
+| `Button iconPosition`                                                                                  | `iconPlacement`                                                   | Audit.                                                                                                                                   |
+| `Carousel dotPosition`                                                                                 | `dotPlacement`                                                    | Audit.                                                                                                                                   |
+| `Divider type`                                                                                         | `Divider orientation`                                             | Audit.                                                                                                                                   |
+| `Tabs tabPosition`                                                                                     | `tabPlacement`                                                    | Audit.                                                                                                                                   |
+| `Tabs destroyInactiveTabPane`                                                                          | `destroyOnHidden`                                                 | Audit.                                                                                                                                   |
+| `Steps direction`                                                                                      | `orientation`                                                     | Audit.                                                                                                                                   |
+| `Empty imageStyle`                                                                                     | `styles.image`                                                    | Audit.                                                                                                                                   |
+| `Statistic valueStyle`                                                                                 | `styles.content`                                                  | Audit.                                                                                                                                   |
+| `Select/AutoComplete dropdownClassName` / `overlayClassName`                                           | `classNames.popup.root`                                           | Audit.                                                                                                                                   |
+| `Select/AutoComplete dropdownStyle` / `overlayStyle`                                                   | `styles.popup.root`                                               | Audit.                                                                                                                                   |
+| `Select/AutoComplete dropdownRender`                                                                   | `popupRender`                                                     | Audit.                                                                                                                                   |
+| `Select/AutoComplete onDropdownVisibleChange`                                                          | `onOpenChange`                                                    | Audit.                                                                                                                                   |
+| `Select/AutoComplete dropdownMatchSelectWidth`                                                         | `popupMatchSelectWidth`                                           | Audit.                                                                                                                                   |
+| `size="middle"`                                                                                        | `size="medium"`                                                   | `Table`, `Divider`, etc.                                                                                                                 |
+| `size="default"`                                                                                       | `size="medium"` (or `large` for `Descriptions`)                   | `Avatar`, `Badge`, `Card`, `Progress`, `Steps`, `Switch`, `Spin`.                                                                        |
+| `children`-based APIs (`Menu`, `Descriptions`, `Tabs`, `Timeline`, `Anchor`, `Breadcrumb`, `Mentions`) | `items`                                                           | Large structural change; use `antd lint` to find real occurrences before starting.                                                       |
 
-Do **not** blindly replace `visible` or `direction`: check what component owns
-the prop.
+Do **not** blindly replace `visible`, `direction`, `width`, or `size`: check what
+component owns the prop and whether the replacement is a rename or a layout
+change. Components with deprecations that are not in this table are caught by
+`antd lint`.
 
 ### Custom CSS audit
 
@@ -471,126 +653,20 @@ Also smoke-test modals, drawers, dropdowns, forms, uploads, carousels, tables,
 and the color picker. antd 6 enables CSS variables by default and removes the
 React 19 patch; this is where visual regressions are most likely.
 
-## Tailwind CSS 4 migration
+## Tailwind CSS 4 migration — deferred
 
-### Recommended path
+Tailwind 4 is **not** part of this workstream. The migration has its own plan,
+[`PLAN_TAILWIND_V4.md`](./PLAN_TAILWIND_V4.md), and runs after this plan is
+merged and verified.
 
-Run the official upgrade tool on a dedicated branch:
+Keep the following on Tailwind 3.4 in this workstream:
 
-```bash
-cd packages/frontend
-npx @tailwindcss/upgrade
-```
+- `tailwindcss@3.4.x` and the current `postcss.config.mjs`.
+- `tailwind.config.ts` (including `tailwindcss-animate`).
+- `tailwind-merge@2.6.0` (v3 requires Tailwind 4).
+- `prettier-plugin-tailwindcss@0.5.14` (0.8.x targets Tailwind 4).
 
-It updates dependencies, migrates the config, rewrites `@tailwind` directives,
-renames utilities, and updates template classes. **Review the diff**; do not
-commit it blindly. The tool may pick newer versions than the table above.
-
-### Manual changes that are definitely needed
-
-1. **PostCSS plugin**
-   - `packages/frontend/postcss.config.mjs`:
-     ```js
-     const config = {
-       plugins: {
-         '@tailwindcss/postcss': {},
-       },
-     }
-     export default config
-     ```
-   - Add `@tailwindcss/postcss@4.3.5` to devDependencies.
-   - Keep `tailwindcss@4.3.5`.
-2. **CSS imports**
-   - Replace:
-     ```css
-     @tailwind base;
-     @tailwind components;
-     @tailwind utilities;
-     ```
-     with:
-     ```css
-     @import "tailwindcss";
-     ```
-   - v4 no longer auto-detects `tailwind.config.ts`. Either migrate the theme
-     into `@theme` / `@utility` CSS or load the existing config explicitly:
-     ```css
-     @config "../../tailwind.config.ts";
-     ```
-     The explicit `@config` route is the lowest-risk first step; migrate to CSS
-     theme variables in a follow-up if desired.
-3. **`theme()` call**
-   - `globals.css` line 8 uses
-     `border-color: theme('borderColor.DEFAULT', currentColor);`.
-     v4's `theme()` only accepts CSS variable names. Since the default border
-     color is now `currentColor`, replace the whole manual
-     `::before/::after` preflight block with `currentColor`, or delete it and
-     rely on v4 Preflight.
-4. **Container**
-   - v4 removed the JS `container` config (`center`, `padding`, `screens`).
-     The codebase uses `container` in `LoginPage.tsx`, `register/page.tsx`, and
-     `lti/(embed)/(pages)/page.tsx`. Recreate it:
-     ```css
-     @utility container {
-       margin-inline: auto;
-       padding-inline: 2rem;
-       @variant 2xl {
-         max-width: 1400px;
-       }
-     }
-     ```
-     Verify the 1400px behavior visually; remove `container` from
-     `tailwind.config.ts` so it does not conflict.
-5. **`important: '#html'`**
-   - v4's compatibility layer still accepts `important: boolean | string`
-     (verified in Tailwind's v4 compat config types), so `@config` should keep
-     the `#html` scoping. If the upgrade tool or build rejects it, do not
-     silently switch to global `!important`; investigate a scoped wrapper
-     instead.
-6. **`fontFamily.sans`**
-   - `tailwind.config.ts` builds `sans` from `var(--font-sans)` and
-     `tailwindcss/defaultTheme`. `app/layout.tsx` sets `--font-sans` via
-     `next/font`. In v4, `--font-sans` is itself a theme variable. Define it
-     with `@theme inline` so the utility resolves to the Next font variable
-     without a self-reference:
-     ```css
-     @theme inline {
-       --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-     }
-     ```
-     Confirm the rendered font in the browser.
-7. **Removed/renamed utilities**
-   - `shadow-sm` → `shadow-xs`, `shadow` → `shadow-sm`
-   - `rounded-sm` → `rounded-xs`, `rounded` → `rounded-sm`
-   - `blur-sm` → `blur-xs`, `blur` → `blur-sm`
-   - `outline-none` → `outline-hidden`
-   - `ring` → `ring-3`
-   - `flex-shrink-*` → `shrink-*`, `flex-grow-*` → `grow-*`
-   - `bg-opacity-*` / `text-opacity-*` / etc. → slash opacity
-   - The upgrade tool handles most of these; grep for leftovers.
-8. **Default border/ring color**
-   - v4 defaults `border-*`/`divide-*` to `currentColor` and `ring` to
-     `currentColor` at 1px. Add the v3 base styles if the app relies on
-     `gray-200` borders:
-     ```css
-     @layer base {
-       *, ::after, ::before, ::backdrop, ::file-selector-button {
-         border-color: var(--color-gray-200, currentColor);
-       }
-     }
-     ```
-9. **CSS modules / `@apply`**
-   - There is no `@apply` in this codebase today. If one is added later in a CSS
-     module, it needs `@reference "../../app/globals.css";` under v4.
-10. **`tailwindcss-animate`**
-    - Remove the plugin and the `accordion-down`/`accordion-up` keyframes and
-      animation entries from `tailwind.config.ts`. No component uses
-      `animate-accordion-*`.
-
-### Files to verify visually after Tailwind 4
-
-Login/register/LTI pages (container), dashboard, course page, queue page,
-insights charts, profile settings, schedule/check-in, chatbot settings, admin
-pages, and any page with `border`, `ring`, `shadow`, or `outline` utilities.
+Do not run `npx @tailwindcss/upgrade` while working on the frontend plan.
 
 ## FullCalendar 6 → 7
 
@@ -641,18 +717,18 @@ layout, import them in each of the three calendar components instead.
 
 ### API changes used here
 
-| v6 | v7 | Files |
-| --- | --- | --- |
-| `customButtons` | `buttons` (each entry gets `text`) | `TASchedulePanel.tsx` |
-| event/`eventInput` `backgroundColor` | `color` | `check_in/page.tsx`, `typings/types.ts`, `Event` |
-| event `borderColor` | no separate border; use `color` | same |
-| event `textColor` | `contrastColor` | same |
-| `EventContentArg` | `EventDisplayInfo` (from `@fullcalendar/react`) | `EventTooltip.tsx`, `check_in/page.tsx` |
-| `EventClickArg` | `EventClickInfo` | `TASchedulePanel.tsx` |
-| `DateSelectArg` | `DateSelectInfo` | `TASchedulePanel.tsx` |
-| `eventClassNames` | `eventClass` (single string) | none found |
-| `headerToolbar` default | disabled by default; all three components already set it | okay |
-| `eventContent` on background events | use `backgroundEventContent` | none of these events are background events |
+| v6                                   | v7                                                       | Files                                            |
+| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------ |
+| `customButtons`                      | `buttons` (each entry gets `text`)                       | `TASchedulePanel.tsx`                            |
+| event/`eventInput` `backgroundColor` | `color`                                                  | `check_in/page.tsx`, `typings/types.ts`, `Event` |
+| event `borderColor`                  | no separate border; use `color`                          | same                                             |
+| event `textColor`                    | `contrastColor`                                          | same                                             |
+| `EventContentArg`                    | `EventDisplayInfo` (from `@fullcalendar/react`)          | `EventTooltip.tsx`, `check_in/page.tsx`          |
+| `EventClickArg`                      | `EventClickInfo`                                         | `TASchedulePanel.tsx`                            |
+| `DateSelectArg`                      | `DateSelectInfo`                                         | `TASchedulePanel.tsx`                            |
+| `eventClassNames`                    | `eventClass` (single string)                             | none found                                       |
+| `headerToolbar` default              | disabled by default; all three components already set it | okay                                             |
+| `eventContent` on background events  | use `backgroundEventContent`                             | none of these events are background events       |
 
 `headerToolbar` is set in all three components, so the "toolbar disabled by
 default" change does not require new code. `initialEvents` + `events` is
@@ -705,7 +781,7 @@ The v7 classic theme condenses these to:
 ```css
 --fc-classic-button: white;
 --fc-classic-button-border: lightgray;
---fc-classic-button-strong: rgb(245, 245, 245);        /* hover + active */
+--fc-classic-button-strong: rgb(245, 245, 245); /* hover + active */
 --fc-classic-button-strong-border: rgb(211, 211, 211); /* hover + active */
 --fc-classic-button-foreground: rgb(51, 51, 51);
 ```
@@ -829,12 +905,13 @@ and settings search highlighting.
 
 Same API; verify links in async-question comments and notifications.
 
-### tailwind-merge 2 → 3
+### tailwind-merge 2.4 → 2.6
 
-`cn()` in `app/utils/generalUtils.ts` should keep working. v3 only changes the
-default config for new Tailwind versions; since Tailwind is also moving to 4,
-this is the right pairing. Verify conflicting classes resolve correctly on a
-few components that rely on `cn`.
+`cn()` in `app/utils/generalUtils.ts` should keep working. Stay on the v2 line:
+tailwind-merge v3 only supports Tailwind 4, and Tailwind 4 is deferred. Bump to
+`2.6.0` (the latest v2) and verify conflicting classes still resolve correctly
+on a few components that rely on `cn`. The v3 bump belongs to
+`PLAN_TAILWIND_V4.md`.
 
 ### json-to-csv-export 2 → 3
 
@@ -863,6 +940,29 @@ confirm icon sizes and alignment.
   explain why in a short comment.
 - **Document recharts/antd DOM uncertainties with `TODO`s** if a visual issue
   cannot be resolved during the upgrade.
+
+## Documentation updates
+
+Update these while the relevant code is fresh. Run `yarn docs:toc` afterwards.
+
+- `README.md` (`packages/app` → `packages/frontend`).
+- `docs/DEVELOPING.md`:
+  - `cd packages/app` → `cd packages/frontend` (pre-existing bug).
+  - Any frontend package/install note that still says `packages/app`.
+- `docs/ENVIRONMENT_VARIABLES.md`:
+  - "client .env (place in `packages/app`)" → `packages/frontend`.
+  - The frontend `SENTRY_AUTH_TOKEN` note "if empty it should be fine" is
+    false for source maps. Say it is required in the build environment.
+- `docs/NEWDEVS_STARTHERE.md`:
+  - antd section: describe the `App.useApp()` message store, the new
+    `app/utils/antdApp.ts`, and why `<App component={false}>` is gone.
+  - Sentry section: state that Next.js source maps require
+    `SENTRY_AUTH_TOKEN` at build time.
+  - FullCalendar section: update the v7 import/theme/CSS notes if the guide
+    mentions the old `fullcalendar` meta package or `fc-*` classes.
+- `docs/LLM_FINDINGS_AND_BEST_PRACTICES.md`: add a short finding for the antd
+  message store (why static `message` is deprecated and how the wrapper keeps
+  the call-site API) if it is not obvious after reading `antdApp.ts`.
 
 ## Verification commands
 
@@ -913,32 +1013,43 @@ Run `yarn dev` (or the production simulation) and check:
 
 ## Risks and fallbacks
 
-1. **Tailwind 4 is the highest-effort item.** If `important: '#html'` or the
-   container migration cannot be made visually safe, keep Tailwind on 3.4 for
-   this upgrade and document the exception. Do not mix Tailwind 4 with v3
-   utility assumptions.
-2. **antd 6 DOM changes can break custom CSS.** If a selector has no v6
+1. **antd 6 `<App>` needs a DOM node.** `component={false}` no longer applies
+   the CSS-variable root and warns. Use the default `div` with
+   `style={{ display: 'contents' }}` and visually verify the flex layout. If
+   `display: contents` is problematic, use an explicit flex container; do not
+   revert to `component={false}`.
+2. **antd message store initialization.** `<AntdStaticApiBinder />` must be
+   under `<App>`. The static fallback keeps SSR/pre-mount calls working, but
+   verify one message from a deep client component and one from the login page.
+   If a call can run before React mounts, keep the static fallback.
+3. **antd 6 DOM changes can break custom CSS.** If a selector has no v6
    equivalent, prefer adding a public `classNames`/`styles` prop over targeting
    internals. Keep the old CSS until the new selector is verified.
-3. **FullCalendar 7 removes `fc-*` classes.** Budget visual-regression time for
+4. **FullCalendar 7 removes `fc-*` classes.** Budget visual-regression time for
    the schedule and check-in pages, especially the 768–800px toolbar layout and
    the event tooltip.
-4. **recharts 3 type changes.** Fix the shadcn wrapper once; if a chart-specific
+5. **recharts 3 type changes.** Fix the shadcn wrapper once; if a chart-specific
    prop was removed, check the v3 migration notes rather than casting to `any`.
-5. **Sentry source maps require the token.** Configuration alone cannot fix
+6. **Sentry source maps require the token.** Configuration alone cannot fix
    minified traces. Verify the build environment before declaring the issue
    fixed.
-6. **Do not upgrade TypeScript to 7.** The lint/test toolchain does not support
+7. **Do not upgrade TypeScript to 7.** The lint/test toolchain does not support
    it yet (see the master plan).
+8. **Tailwind is intentionally untouched.** Do not mix Tailwind 3 and 4
+   assumptions here; everything Tailwind — including `tailwind-merge@3`,
+   `prettier-plugin-tailwindcss@0.8`, and `tailwindcss-animate` removal — is in
+   `PLAN_TAILWIND_V4.md`.
 
 ## Suggested commits
 
-1. `frontend: bumped Next/Sentry/antd/Tailwind/FullCalendar; fixed Next Sentry sourcemaps`
-2. `frontend antd: migrated to v6 deprecations and audited custom CSS`
-3. `frontend tailwind: migrated to v4 and removed tailwindcss-animate`
-4. `frontend fullcalendar: migrated to v7 and removed fc-* CSS`
-5. `frontend dependencies: upgraded recharts/markdown/visx and removed unused packages`
-6. `frontend cleanup: removed @ts-expect-error/any, replaced moment with dayjs`
+1. `frontend: bumped Next/Sentry/antd/FullCalendar; fixed Next Sentry sourcemaps`
+2. `frontend antd: migrated to v6, added context-aware message store, audited CSS`
+3. `frontend fullcalendar: migrated to v7 and removed fc-* CSS`
+4. `frontend dependencies: upgraded recharts/markdown/visx and removed unused packages`
+5. `frontend cleanup: removed @ts-expect-error/any, replaced moment with dayjs`
+
+The Tailwind 4 commit (`frontend tailwind: migrated to v4 and removed
+tailwindcss-animate`) belongs to `PLAN_TAILWIND_V4.md`, not this workstream.
 
 Keep the lockfile-only and Prettier-formatting churn in separate commits.
 
@@ -957,10 +1068,16 @@ Primary sources used for this plan:
   <https://docs.sentry.io/platforms/javascript/migration/v10-to-v11/>
 - Ant Design v5 → v6 migration:
   <https://ant.design/docs/react/migration-v6>
-- Tailwind CSS v3 → v4 upgrade guide:
-  <https://tailwindcss.com/docs/upgrade-guide>
-- Tailwind v4 theme variables / `@theme`:
-  <https://tailwindcss.com/docs/configuration>
+- Ant Design App component (`App.useApp`, global-scene pattern, and the
+  `component={false}` CSS-variable caveat):
+  <https://ant.design/components/app>
+- Ant Design Message component (static-method deprecation and
+  `message.useMessage`): <https://ant.design/components/message>
+- Ant Design CLI (`antd lint` / `antd migrate`):
+  <https://ant.design/docs/react/cli>
+- `tailwind-merge` README, which states v3 supports Tailwind v4 and Tailwind v3
+  users should use v2.6.0 (the reason this workstream stays on v2):
+  <https://github.com/dcastil/tailwind-merge>
 - FullCalendar v7 JavaScript migration:
   <https://fullcalendar.io/docs/upgrading-from-v6-js>
 - FullCalendar v7 CSS migration:
