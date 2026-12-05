@@ -1,7 +1,7 @@
 // Webpack config for building for production
 const path = require('path');
 const nodeExternals = require('webpack-node-externals');
-const SentryWebpackPlugin = require('@sentry/webpack-plugin');
+const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 
 module.exports = function (options) {
@@ -10,7 +10,7 @@ module.exports = function (options) {
   // Only add Sentry plugin if auth token is available
   if (process.env.SENTRY_AUTH_TOKEN) {
     plugins.push(
-      SentryWebpackPlugin.sentryWebpackPlugin({
+      sentryWebpackPlugin({
         authToken: process.env.SENTRY_AUTH_TOKEN,
         org: 'university-of-british-colum-p0',
         project: 'helpme-nestjs',

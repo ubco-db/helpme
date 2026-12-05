@@ -38,7 +38,7 @@ import { ChatTokenModel } from '../chatbot/chat-token.entity';
 import { UserModel } from '../profile/user.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { v4 } from 'uuid';
-import * as Sentry from '@sentry/browser';
+import * as Sentry from '@sentry/nestjs';
 import { convert } from 'html-to-text';
 import { ChatbotApiService } from '../chatbot/chatbot-api.service';
 import { Cache } from 'cache-manager';

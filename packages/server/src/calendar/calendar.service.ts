@@ -13,7 +13,7 @@ import { AlertModel } from '../alerts/alerts.entity';
 import { AlertDeliveryMode, AlertType, ERROR_MESSAGES } from '@koh/common';
 import { EventModel, EventType } from '../profile/event-model.entity';
 import { CronJob } from 'cron';
-import * as Sentry from '@sentry/browser';
+import * as Sentry from '@sentry/nestjs';
 import { QuestionService } from '../question/question.service';
 import { QueueStaffModel } from 'queue/queue-staff/queue-staff.entity';
 import { QueueStaffService } from 'queue/queue-staff/queue-staff.service';
