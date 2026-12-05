@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/nextjs'
+import { withSentryConfig } from '@sentry/nextjs/config'
 
 import injectWhyDidYouRender from './scripts/why-did-you-render/index.mjs'
 
@@ -77,17 +77,17 @@ const nextConfig = {
 
 export default withSentryConfig(nextConfig, {
   // For all available options, see:
-  // https://github.com/getsentry/sentry-webpack-plugin#options
+  // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
 
   org: 'university-of-british-colum-p0',
   project: 'helpme',
   sentryUrl: 'https://sentry.io/',
+  // Source maps are only uploaded when this is set in the build environment.
+  // Without it Sentry falls back to the minified bundles.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
 
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,
-
-  // For all available options, see:
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
 
   // Upload a larger set of source maps for prettier stack traces (increases build time)
   widenClientFileUpload: true,
@@ -97,21 +97,20 @@ export default withSentryConfig(nextConfig, {
     enabled: true,
   },
 
-  // Uncomment to route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
-  // This can increase your server load as well as your hosting bill.
-  // Note: Check that the configured route will not match with your Next.js proxy, otherwise reporting of client-
-  // side errors will fail.
+  // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
+  // Deprecated in v11 and removed in v12; the proxy already excludes this path.
   tunnelRoute: '/sentry-tunnel',
 
-  // Hides source maps from generated client bundles
-  hideSourceMaps: true,
+  // v11 replacement for `hideSourceMaps`: upload maps, inject debug IDs, then
+  // delete the client maps so they are not served publicly.
+  sourcemaps: {
+    upload: true,
+    injectDebugIds: true,
+    delete: true,
+  },
 
-  // Automatically tree-shake Sentry logger statements to reduce bundle size
-  disableLogger: true,
-
-  // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
-  // See the following for more information:
-  // https://docs.sentry.io/product/crons/
-  // https://vercel.com/docs/cron-jobs
-  automaticVercelMonitors: true,
+  // v11 replacement for `disableLogger`.
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+  },
 })
