@@ -1,6 +1,11 @@
 import { isProd } from '@koh/common';
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe, ConsoleLogger } from '@nestjs/common';
+// Pass these to ValidationPipe explicitly. Nest's lazy `import()` of them
+// fails under Jest's ESM loader (ERR_VM_MODULE_NOT_MODULE) and static imports
+// also keep the bundler from treating them as optional.
+import * as classValidator from 'class-validator';
+import * as classTransformer from 'class-transformer';
 import { NestFactory } from '@nestjs/core';
 // These CommonJS modules are called as functions, so use `import = require` to
 // keep them callable at runtime (a namespace import is not callable).
@@ -139,6 +144,8 @@ export function addGlobalsToApp(app: INestApplication, test = false): void {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      validatorPackage: classValidator,
+      transformerPackage: classTransformer,
     }),
   );
   app.useGlobalPipes(new StripUndefinedPipe());

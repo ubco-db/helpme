@@ -18,8 +18,8 @@ import {
   UnauthorizedException,
   UseGuards,
   UseInterceptors,
+  Get,
 } from '@nestjs/common';
-import { Get } from '@nestjs/common/decorators';
 import {
   ERROR_MESSAGES,
   LMSAnnouncement,

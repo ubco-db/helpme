@@ -154,6 +154,11 @@ export class CalendarService implements OnModuleInit {
       this.initializeAutoCheckout(userId, calendarId, courseId);
     });
     try {
+      // Nest 12's SchedulerRegistry throws when a cron name already exists.
+      // Re-creating an event should replace the previous job instead.
+      if (this.schedulerRegistry.doesExist('cron', jobName)) {
+        this.schedulerRegistry.deleteCronJob(jobName);
+      }
       this.schedulerRegistry.addCronJob(jobName, job);
       job.start();
     } catch (err) {
