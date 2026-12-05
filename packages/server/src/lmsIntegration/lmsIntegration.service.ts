@@ -37,7 +37,7 @@ import { LMSQuizModel } from './lmsQuiz.entity';
 import { ChatTokenModel } from '../chatbot/chat-token.entity';
 import { UserModel } from '../profile/user.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { v4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import * as Sentry from '@sentry/nestjs';
 import { convert } from 'html-to-text';
 import { ChatbotApiService } from '../chatbot/chatbot-api.service';
@@ -739,7 +739,7 @@ export class LMSIntegrationService {
       }).save();
       const token = await ChatTokenModel.create({
         user: tempUser,
-        token: v4(),
+        token: randomUUID(),
         max_uses: items.length,
       }).save();
 
@@ -941,7 +941,7 @@ export class LMSIntegrationService {
     }).save();
     const token = await ChatTokenModel.create({
       user: tempUser,
-      token: v4(),
+      token: randomUUID(),
       max_uses: items.length,
     }).save();
 
@@ -1011,7 +1011,7 @@ export class LMSIntegrationService {
     }).save();
     const token = await ChatTokenModel.create({
       user: tempUser,
-      token: v4(),
+      token: randomUUID(),
       max_uses: 1,
     }).save();
 
@@ -1053,7 +1053,7 @@ export class LMSIntegrationService {
     }).save();
     const token = await ChatTokenModel.create({
       user: tempUser,
-      token: v4(),
+      token: randomUUID(),
       max_uses: 1,
     }).save();
 

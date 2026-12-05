@@ -11,7 +11,7 @@ import { NestFactory } from '@nestjs/core';
 // keep them callable at runtime (a namespace import is not callable).
 import cookieParser = require('cookie-parser');
 import morgan = require('morgan');
-import bodyParser = require('body-parser');
+import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { StripUndefinedPipe } from './stripUndefined.pipe';
 // `express-session` is a CommonJS module that exports a callable function via
@@ -66,8 +66,9 @@ export async function bootstrap(hot: any): Promise<void> {
   app.setGlobalPrefix('api/v1');
 
   app.use(morgan('dev'));
-  app.use(bodyParser.json({ limit: '50mb' }));
-  app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+  // Use express's built-in body parsers instead of the phantom body-parser dep.
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ limit: '50mb', extended: true }));
 
   app.use(
     expressSession({

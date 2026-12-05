@@ -24,7 +24,7 @@ import {
 import { MailService } from 'mail/mail.service';
 import { MailServiceModel } from 'mail/mail-services.entity';
 import { ChatTokenModel } from 'chatbot/chat-token.entity';
-import { v4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { UserSubscriptionModel } from 'mail/user-subscriptions.entity';
 import { OrganizationService } from '../organization/organization.service';
 import { Request, Response } from 'express';
@@ -646,7 +646,7 @@ export class AuthService {
 
       await ChatTokenModel.create({
         user: newUser,
-        token: v4(),
+        token: randomUUID(),
       }).save();
 
       await this.organizationService.addRoleHistory(
@@ -744,7 +744,7 @@ export class AuthService {
 
       await ChatTokenModel.create({
         user: newUser,
-        token: v4(),
+        token: randomUUID(),
       }).save();
 
       await this.createStudentSubscriptions(userId);
@@ -830,7 +830,7 @@ export class AuthService {
 
       await ChatTokenModel.create({
         user: newUser,
-        token: v4(),
+        token: randomUUID(),
       }).save();
 
       return userId;

@@ -85,7 +85,6 @@
     "rxjs": "^7.1.0",
     "sharp": "^0.35.6",
     "superagent": "^8.1.2",
-    "uuid": "^9.0.1",
     "web-push": "4.0.0",
     "word-extractor": "^1.0.4",
     "zod": "^4.6.7"
@@ -99,6 +98,7 @@
     "@types/express-session": "^1.17.3",
     "@types/html-to-text": "^9.0.4",
     "@types/jest": "^30.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/lodash": "^4.14.157",
     "@types/multer": "^2.3.0",
     "@types/node": "^24.19.4",
@@ -110,6 +110,7 @@
     "fork-ts-checker-webpack-plugin": "^9.2.3",
     "jest": "^30.5.2",
     "json5": "^2.2.3",
+    "jsonwebtoken": "^9.0.3",
     "razzle-start-server-webpack-plugin": "4.2.18",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
