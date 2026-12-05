@@ -2,42 +2,42 @@
 
 <!-- toc (updates automatically on commit) -->
 - [Package Upgrade Plan — Backend](#package-upgrade-plan--backend) (L1)
-  - [What this workstream changes](#what-this-workstream-changes) (L50)
-  - [Files that will definitely change](#files-that-will-definitely-change) (L64)
-  - [1. NestJS 10 → 12](#1-nestjs-10--12) (L128)
-    - [Package edits](#package-edits) (L130)
-    - [Behaviour changes to check](#behaviour-changes-to-check) (L176)
-  - [2. TypeORM 0.3 → 1.1.4 (newest 1.1.x)](#2-typeorm-03--114-newest-11x) (L191)
-    - [Automated migration](#automated-migration) (L193)
-    - [Manual changes that are definitely needed](#manual-changes-that-are-definitely-needed) (L207)
-    - [Verification](#verification) (L289)
-  - [3. Replace `@liaoliaots/nestjs-redis`](#3-replace-liaoliaotsnestjs-redis) (L300)
-    - [New files](#new-files) (L305)
-    - [Files to update](#files-to-update) (L328)
-    - [Tests to add](#tests-to-add) (L342)
-    - [Do not change](#do-not-change) (L350)
-  - [4. Remove abandoned/unused packages](#4-remove-abandonedunused-packages) (L356)
-  - [5. Other server library upgrades](#5-other-server-library-upgrades) (L423)
-    - [`nodemailer` 6 → 10](#nodemailer-6--10) (L425)
-    - [`web-push` 3.4.4 → 4.0.0](#web-push-344--400) (L444)
-    - [`check-disk-space` 2 → 4](#check-disk-space-2--4) (L451)
-    - [`chromiumly` 4 → 7](#chromiumly-4--7) (L461)
-    - [`multer` 2.0.2 → 2.5.0](#multer-202--250) (L473)
-    - [`sharp` 0.33.5 → 0.35.6](#sharp-0335--0356) (L478)
-    - [`uuid` 9 → remove](#uuid-9--remove) (L484)
-    - [`html-to-text` 9 → 10](#html-to-text-9--10) (L498)
-    - [`class-validator` 0.14.4 → 0.15.1](#class-validator-0144--0151) (L505)
-    - [`zod` 4.4.3 → 4.6.7](#zod-443--467) (L510)
-    - [`lodash` → 4.18.1](#lodash--4181) (L515)
-    - [Sentry 9 → 11](#sentry-9--11) (L520)
-    - [`@nestjs/schedule` and BullMQ](#nestjsschedule-and-bullmq) (L546)
-  - [6. Phantom dependencies](#6-phantom-dependencies) (L553)
-  - [7. TypeScript / config changes](#7-typescript--config-changes) (L566)
-  - [8. Tests to add or update](#8-tests-to-add-or-update) (L578)
-  - [9. Verification checklist](#9-verification-checklist) (L600)
-    - [Documentation updates](#documentation-updates) (L602)
-  - [10. Known likely failures and fixes](#10-known-likely-failures-and-fixes) (L652)
-  - [11. Suggested commits](#11-suggested-commits) (L668)
+  - [What this workstream changes](#what-this-workstream-changes) (L59)
+  - [Files that will definitely change](#files-that-will-definitely-change) (L73)
+  - [1. NestJS 10 → 12](#1-nestjs-10--12) (L137)
+    - [Package edits](#package-edits) (L139)
+    - [Behaviour changes to check](#behaviour-changes-to-check) (L185)
+  - [2. TypeORM 0.3 → 1.1.4 (newest 1.1.x) ✅ implemented](#2-typeorm-03--114-newest-11x--implemented) (L200)
+    - [Automated migration](#automated-migration) (L202)
+    - [Manual changes that are definitely needed](#manual-changes-that-are-definitely-needed) (L216)
+    - [Verification](#verification) (L298)
+  - [3. Replace `@liaoliaots/nestjs-redis`](#3-replace-liaoliaotsnestjs-redis) (L309)
+    - [New files](#new-files) (L314)
+    - [Files to update](#files-to-update) (L337)
+    - [Tests to add](#tests-to-add) (L351)
+    - [Do not change](#do-not-change) (L359)
+  - [4. Remove abandoned/unused packages](#4-remove-abandonedunused-packages) (L365)
+  - [5. Other server library upgrades](#5-other-server-library-upgrades) (L432)
+    - [`nodemailer` 6 → 10](#nodemailer-6--10) (L434)
+    - [`web-push` 3.4.4 → 4.0.0](#web-push-344--400) (L453)
+    - [`check-disk-space` 2 → 4](#check-disk-space-2--4) (L460)
+    - [`chromiumly` 4 → 7](#chromiumly-4--7) (L470)
+    - [`multer` 2.0.2 → 2.5.0](#multer-202--250) (L482)
+    - [`sharp` 0.33.5 → 0.35.6](#sharp-0335--0356) (L487)
+    - [`uuid` 9 → remove](#uuid-9--remove) (L493)
+    - [`html-to-text` 9 → 10](#html-to-text-9--10) (L507)
+    - [`class-validator` 0.14.4 → 0.15.1](#class-validator-0144--0151) (L514)
+    - [`zod` 4.4.3 → 4.6.7](#zod-443--467) (L519)
+    - [`lodash` → 4.18.1](#lodash--4181) (L524)
+    - [Sentry 9 → 11](#sentry-9--11) (L529)
+    - [`@nestjs/schedule` and BullMQ](#nestjsschedule-and-bullmq) (L555)
+  - [6. Phantom dependencies](#6-phantom-dependencies) (L562)
+  - [7. TypeScript / config changes](#7-typescript--config-changes) (L575)
+  - [8. Tests to add or update](#8-tests-to-add-or-update) (L587)
+  - [9. Verification checklist](#9-verification-checklist) (L609)
+    - [Documentation updates](#documentation-updates) (L611)
+  - [10. Known likely failures and fixes](#10-known-likely-failures-and-fixes) (L661)
+  - [11. Suggested commits](#11-suggested-commits) (L677)
 <!-- toc:end -->
 
 > Companion to [`PLAN_PACKAGE_UPGRADES.md`](./PLAN_PACKAGE_UPGRADES.md).
@@ -46,6 +46,15 @@
 >
 > **Prerequisite:** Phase 0 in the master plan (Node 24, TypeScript 6.0.3,
 > ESLint 10, Husky 9, dependency cleanup) must be merged first.
+>
+> **Status (branch `adam/update-packages`): implemented.** Nest 12, TypeORM
+> 1.1.4, the local Redis module, unused-package removal, the security library
+> upgrades, Sentry 11, and the uuid/phantom-dependency cleanup are committed.
+> `tsc`, `lint:full`, unit + integration tests, and the server webpack build are
+> green. Remaining follow-ups: migrate the build to Rspack (Nest CLI 12
+> deprecates webpack), audit `yarn audit --level high`, and do the manual smoke
+> checklist below. `strictNullChecks` is still off and should stay a separate
+> project.
 
 ## What this workstream changes
 
@@ -188,7 +197,7 @@ Notes:
   `bootstrap.ts` overrides `getTimestamp()` only, so it should be fine, but
   verify log output.
 
-## 2. TypeORM 0.3 → 1.1.4 (newest 1.1.x)
+## 2. TypeORM 0.3 → 1.1.4 (newest 1.1.x) ✅ implemented
 
 ### Automated migration
 
