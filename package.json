@@ -92,6 +92,7 @@
   },
   "resolutions": {
     "**/typeorm": "1.1.4",
+    "**/zod": "^4.6.7",
     "**/cheerio": "^1.1.2",
     "**/cross-spawn": "^7.0.6",
     "**/degenerator": "^5.0.1",

@@ -21,9 +21,7 @@ import * as path from 'path';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 
-// These modules use `export =`, so the mock must export the callable function
-// itself rather than `{ __esModule, default }`.
-jest.mock('check-disk-space', () => jest.fn());
+jest.mock('utils/diskSpace', () => ({ checkDiskSpace: jest.fn() }));
 
 jest.mock('sharp', () =>
   jest.fn(() => ({
@@ -33,7 +31,7 @@ jest.mock('sharp', () =>
   })),
 );
 
-import checkDiskSpace = require('check-disk-space');
+import { checkDiskSpace } from 'utils/diskSpace';
 import sharp = require('sharp');
 import { AsyncQuestionService } from 'asyncQuestion/asyncQuestion.service';
 
@@ -93,6 +91,7 @@ describe('ProfileService', () => {
       process.env.UPLOAD_LOCATION = '/uploads';
 
       mockCheckDiskSpace.mockResolvedValue({
+        diskPath: '/',
         size: 5_000_000_000,
         free: 2_000_000_000,
       });
@@ -111,6 +110,7 @@ describe('ProfileService', () => {
       process.env.UPLOAD_LOCATION = '/uploads';
 
       mockCheckDiskSpace.mockResolvedValue({
+        diskPath: '/',
         size: 5_000_000_000,
         free: 500_000,
       });

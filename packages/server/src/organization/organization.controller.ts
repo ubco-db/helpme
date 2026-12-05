@@ -60,9 +60,7 @@ import {
   OrganizationService,
 } from './organization.service';
 import { OrganizationGuard } from 'guards/organization.guard';
-// These CommonJS modules use `export =`; namespace imports are not callable
-// under TypeScript 6, so use `import = require` to get callable values.
-import checkDiskSpace = require('check-disk-space');
+import { checkDiskSpace } from 'utils/diskSpace';
 import * as path from 'path';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';

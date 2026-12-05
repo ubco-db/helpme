@@ -19,9 +19,7 @@ import {
 import { UserModel } from './user.entity';
 import { pick } from 'lodash';
 import { OrganizationService } from '../organization/organization.service';
-// These CommonJS modules use `export =`; `import = require` yields callable
-// values under TypeScript 6 (namespace imports no longer are).
-import checkDiskSpace = require('check-disk-space');
+import { checkDiskSpace } from 'utils/diskSpace';
 import * as path from 'path';
 import * as fs from 'fs';
 import sharp = require('sharp');
