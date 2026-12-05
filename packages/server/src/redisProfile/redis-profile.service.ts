@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import * as zlib from 'zlib';
 import { GetProfileResponse } from '@koh/common';
-import { RedisService } from '@liaoliaots/nestjs-redis';
+import { RedisService } from 'redis/redis.service';
 
 @Injectable()
 export class RedisProfileService {

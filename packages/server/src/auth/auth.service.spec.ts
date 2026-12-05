@@ -37,7 +37,7 @@ import { FactoryService } from 'factory/factory.service';
 import { OrganizationModule } from '../organization/organization.module';
 import { OrganizationService } from '../organization/organization.service';
 import { RedisProfileModule } from '../redisProfile/redis-profile.module';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from 'redis/redis.module';
 import { LoginModule } from '../login/login.module';
 import { LoginService } from '../login/login.service';
 import { JwtModule, JwtService } from '@nestjs/jwt';

@@ -35,7 +35,7 @@ import {
   SuperCoursePurpose,
 } from '@koh/common';
 import { RedisProfileService } from '../redisProfile/redis-profile.service';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from 'redis/redis.module';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 import { MailModule } from 'mail/mail.module';

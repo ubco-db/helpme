@@ -15,7 +15,8 @@ import { BullModule } from '@nestjs/bullmq';
 import { RedisQueueService } from 'redisQueue/redis-queue.service';
 import { MailService } from 'mail/mail.service';
 import { Redis } from 'ioredis';
-import { RedisModule, RedisService } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from '../../src/redis/redis.module';
+import { RedisService } from '../../src/redis/redis.service';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 import {

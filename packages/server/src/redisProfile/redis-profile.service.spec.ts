@@ -10,7 +10,7 @@ import {
 import type { GetProfileResponse } from '@koh/common';
 import { AccountType, UserRole } from '@koh/common';
 import Redis from 'ioredis';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from 'redis/redis.module';
 import { DataSource } from 'typeorm';
 
 describe('RedisProfileService', () => {
