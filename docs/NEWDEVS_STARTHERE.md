@@ -27,48 +27,48 @@
       - [Tailwind and CSS](#tailwind-and-css) (L350)
     - [Backend](#backend) (L363)
       - [Nest.js files](#nestjs-files) (L365)
-      - [Redis](#redis) (L383)
-      - [Endpoints](#endpoints) (L391)
-        - [Guards and `@Roles`](#guards-and-roles) (L393)
-        - [`@User` and `@UserId` decorators](#user-and-userid-decorators) (L404)
-        - [File Uploads](#file-uploads) (L410)
-        - [Gotchas while naming your endpoint - Routing mismatches](#gotchas-while-naming-your-endpoint---routing-mismatches) (L449)
-        - [Endpoints that change their behavior based on role](#endpoints-that-change-their-behavior-based-on-role) (L462)
-        - [Why some endpoints have `@Res` and some don't](#why-some-endpoints-have-res-and-some-dont) (L492)
-          - [Ways to return errors/http status codes + messages](#ways-to-return-errorshttp-status-codes--messages) (L508)
-      - [Data Transfer Objects (DTOs), Serialization, and Sending Data from Frontend to Backend (and vise-versa)](#data-transfer-objects-dtos-serialization-and-sending-data-from-frontend-to-backend-and-vise-versa) (L521)
-        - [Backend Deserialization and Validation](#backend-deserialization-and-validation) (L531)
-        - [Frontend Deserialization (and Validation)](#frontend-deserialization-and-validation) (L598)
-      - [TypeORM](#typeorm) (L659)
-        - [Entities (Database Schema)](#entities-database-schema) (L665)
-          - [Editing Entities (& Migrations)](#editing-entities--migrations) (L671)
-        - [Queries](#queries) (L689)
-          - [Queries using Model methods](#queries-using-model-methods) (L695)
-          - [Queries using QueryBuilder](#queries-using-querybuilder) (L701)
-          - [Queries using QueryRunner](#queries-using-queryrunner) (L717)
-          - [Raw SQL queries](#raw-sql-queries) (L733)
-          - [Always include tiebreakers in your SELECT queries](#always-include-tiebreakers-in-your-select-queries) (L749)
-        - [Examples of typeorm runtime errors](#examples-of-typeorm-runtime-errors) (L754)
-          - [Missing relations](#missing-relations) (L756)
-          - [Querying with models and IsNull()](#querying-with-models-and-isnull) (L789)
-          - [.find() returns null not undefined if not found](#find-returns-null-not-undefined-if-not-found) (L818)
-        - [.save()](#save) (L824)
-        - [Transactions](#transactions) (L830)
-          - [Important edge case with transactions](#important-edge-case-with-transactions) (L869)
-      - [Testing](#testing) (L905)
-        - [What is mocking?](#what-is-mocking) (L909)
-        - [To mock or not to mock?](#to-mock-or-not-to-mock) (L913)
-        - [Parallel tests and determinism](#parallel-tests-and-determinism) (L921)
-      - [Event Subscribers](#event-subscribers) (L942)
-  - [Known Quirks when Developing](#known-quirks-when-developing) (L958)
-- [History](#history) (L973)
-  - [Contributors (by commit count, not including merges)](#contributors-by-commit-count-not-including-merges) (L1014)
-    - [Chatbot Repo](#chatbot-repo) (L1020)
-    - [Current HelpMe Repo](#current-helpme-repo) (L1032)
-    - [Old HelpMe Repo](#old-helpme-repo) (L1060)
-- [TODO](#todo) (L1108)
-  - [For the whole project](#for-the-whole-project) (L1110)
-  - [For this document](#for-this-document) (L1115)
+      - [Redis](#redis) (L385)
+      - [Endpoints](#endpoints) (L393)
+        - [Guards and `@Roles`](#guards-and-roles) (L395)
+        - [`@User` and `@UserId` decorators](#user-and-userid-decorators) (L406)
+        - [File Uploads](#file-uploads) (L412)
+        - [Gotchas while naming your endpoint - Routing mismatches](#gotchas-while-naming-your-endpoint---routing-mismatches) (L451)
+        - [Endpoints that change their behavior based on role](#endpoints-that-change-their-behavior-based-on-role) (L464)
+        - [Why some endpoints have `@Res` and some don't](#why-some-endpoints-have-res-and-some-dont) (L494)
+          - [Ways to return errors/http status codes + messages](#ways-to-return-errorshttp-status-codes--messages) (L510)
+      - [Data Transfer Objects (DTOs), Serialization, and Sending Data from Frontend to Backend (and vise-versa)](#data-transfer-objects-dtos-serialization-and-sending-data-from-frontend-to-backend-and-vise-versa) (L523)
+        - [Backend Deserialization and Validation](#backend-deserialization-and-validation) (L533)
+        - [Frontend Deserialization (and Validation)](#frontend-deserialization-and-validation) (L600)
+      - [TypeORM](#typeorm) (L661)
+        - [Entities (Database Schema)](#entities-database-schema) (L669)
+          - [Editing Entities (& Migrations)](#editing-entities--migrations) (L675)
+        - [Queries](#queries) (L693)
+          - [Queries using Model methods](#queries-using-model-methods) (L699)
+          - [Queries using QueryBuilder](#queries-using-querybuilder) (L705)
+          - [Queries using QueryRunner](#queries-using-queryrunner) (L721)
+          - [Raw SQL queries](#raw-sql-queries) (L737)
+          - [Always include tiebreakers in your SELECT queries](#always-include-tiebreakers-in-your-select-queries) (L753)
+        - [Examples of typeorm runtime errors](#examples-of-typeorm-runtime-errors) (L758)
+          - [Missing relations](#missing-relations) (L760)
+          - [Querying with models and IsNull()](#querying-with-models-and-isnull) (L793)
+          - [.find() returns null not undefined if not found](#find-returns-null-not-undefined-if-not-found) (L822)
+        - [.save()](#save) (L828)
+        - [Transactions](#transactions) (L834)
+          - [Important edge case with transactions](#important-edge-case-with-transactions) (L873)
+      - [Testing](#testing) (L909)
+        - [What is mocking?](#what-is-mocking) (L913)
+        - [To mock or not to mock?](#to-mock-or-not-to-mock) (L917)
+        - [Parallel tests and determinism](#parallel-tests-and-determinism) (L925)
+      - [Event Subscribers](#event-subscribers) (L946)
+  - [Known Quirks when Developing](#known-quirks-when-developing) (L962)
+- [History](#history) (L977)
+  - [Contributors (by commit count, not including merges)](#contributors-by-commit-count-not-including-merges) (L1019)
+    - [Chatbot Repo](#chatbot-repo) (L1025)
+    - [Current HelpMe Repo](#current-helpme-repo) (L1037)
+    - [Old HelpMe Repo](#old-helpme-repo) (L1065)
+- [TODO](#todo) (L1113)
+  - [For the whole project](#for-the-whole-project) (L1115)
+  - [For this document](#for-this-document) (L1120)
 <!-- toc:end -->
 
 # Preface
@@ -364,6 +364,8 @@ Some things to note about tailwind:
 
 #### Nest.js files
 
+The backend runs Nest 12. Nest 12 packages are ESM-only, but the server stays CommonJS and Node 24's `require(esm)` loads them; Jest needs `NODE_OPTIONS=--experimental-vm-modules` to do the same, which the test scripts already set. `@nestjs/cli` 12 deprecates the webpack builder (the build currently works through `webpack.config.js`); moving to Rspack is a follow-up.
+
 `module` - Used by nest.js to figure out what services each controller/service needs. You usually don't need to touch these unless you are making a new controller or service file.
 
 - **Advanced**: Inside the module, you can specify multiple things:
@@ -382,7 +384,7 @@ Some things to note about tailwind:
 
 #### Redis
 
-`redis` - A fast, in-memory database that we use for caching frequently accessed data. Sometimes, there can be issues where the redis database is not in sync with the actual database. If this happens, follow these steps to flush the redis cache:
+`redis` - A fast, in-memory database that we use for caching frequently accessed data. Access it through the local `RedisService` (`packages/server/src/redis`): `RedisModule.forRoot({ config: [{ namespace: 'db' }, { namespace: 'pub' }, { namespace: 'sub' }], commonOptions })` is registered once at the app root, and services call `redisService.getClient('db')`. Sometimes, there can be issues where the redis database is not in sync with the actual database. If this happens, follow these steps to flush the redis cache:
 
 1. Open the redis container in docker desktop and go to the "Exec" tab
 2. Run `redis-cli` to open the redis command line
@@ -661,6 +663,8 @@ _**NOTE**_: Like with the Backend, your DTO **MUST** be a _class_ and **MUST** u
 ORM stands for Object-Relational Mapping. It's used to transform database rows into javascript objects. There are many ORMs out there, but long ago the original devs chose TypeORM as their ORM of choice (probably because it's one of the first listed ORMs in the Nest.js docs).
 
 This section may be expanded upon in the future, but for now it might be best to just look at how other services/controllers do queries and kinda copy that.
+
+**TypeORM 1 notes:** `relations` and `select` use object syntax (`relations: { queue: true }`, `select: { userId: true }`); string arrays no longer work. `manager.connection` is `manager.dataSource`. The default `invalidWhereValuesBehavior` **throws** on `null`/`undefined` where values, so build optional filters conditionally (or use `IsNull()` when you mean SQL NULL). Do not set it to `ignore`. `nullable: false` relations are joined with INNER JOIN.
 
 ##### Entities (Database Schema)
 
@@ -1008,6 +1012,7 @@ During the 2024 Summer, a massive undertaking was done to refactor and re-write 
 
 [2026-11] Some dev upgrades. Including parallelized tests, a "dev-only SSO" to make logging into accounts easier, new eslint configs for better warnings and faster commits, and fixing some long-standing dev-only bugs.
 Upgraded Next.js v16.3.3 -> v16.4.6 (and React 19.2 -> 19.3). Notes:
+
 - The React Compiler is now **actually enabled** (`reactCompiler: true` + `experimental.turbopackRustReactCompiler`). The 2025-05 note above was a misconception: React 19 does not turn on the compiler by itself; it has to be opted into.
 - Cache Components / Partial Prefetching (the new 16.4 default model) was **not** adopted. This app is client-heavy and talks to a separate Nest.js backend, so the `'use cache'`/server-component model would be a large behavioral change with little benefit.
 

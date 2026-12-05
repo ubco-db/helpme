@@ -140,16 +140,18 @@ is also rendered as a child component, `useParams()` works in both places.
   `tsc` does not report them, and `eslint.fast.config.js` runs without type
   info. `eslint.full.config.js` therefore enables the type-aware
   `@typescript-eslint/no-deprecated` rule (warn) for each workspace; it flags
-  dependency deprecations (such as Zod 4's `.passthrough()` and `.finite()`).
-  Editors use the full config, so they show these too.
+  dependency deprecations. Editors use the full config, so they show these too.
+  Recent examples: Zod 4 deprecates `.passthrough()` (use `z.looseObject()`)
+  and `.finite()` (Zod numbers are finite by default).
 - **Use the shared utilities.** For server fetch errors,
   `getFetchErrorMessage()` already handles JSON, text, and status-text bodies;
   do not reimplement it.
-- **Adding a Postgres enum value can break TypeORM dev `synchronize`.** It may
-  fail with `operator does not exist: ..._enum = ..._enum_old` when it tries to
-  rebuild the enum. Run
-  `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` manually in dev (and
-  use the same statement in the migration).
+- **Adding a Postgres enum value may still need a manual `ALTER TYPE`.**
+  TypeORM 1 uses `ALTER TYPE ... ADD VALUE` where possible, but if dev
+  `synchronize` still fails with `operator does not exist: ..._enum =
+..._enum_old` while rebuilding the enum, run
+  `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` manually (and use the
+  same statement in the migration).
 - **Use `resetDatabase(dataSource)` in tests, not `synchronize(true)`.** The
   parallel test setup is designed around the fast table reset; dropping the
   schema is much slower and can break other workers.

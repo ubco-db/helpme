@@ -64,7 +64,7 @@ If you have any questions, feel free to reach out to a member of the team. If yo
 - [TypeORM](https://typeorm.io/) lets us query Postgres easily and with Typescript validating our schema.
 - [Docker](https://www.docker.com/products/docker-desktop) sets up a consistent Postgres + Redis environment on all developer's machines
 - [Redis](https://redis.io/) is used to enable 0 downtime deploy (what? who wrote this. It's used for caching frequently accessed data like questions)
-  - We are using @liaoliaots/nestjs-redis ([V8](https://github.com/liaoliaots/nestjs-redis/blob/f902b3dc904bf04e8b1f535789decfe11c1c5c37/docs/v8/redis.md)) and ioredis packages for allowing us to easily integrate it with our Nest.js backend
+  - We use `ioredis` through a small local module in `packages/server/src/redis`. Import `RedisModule` from `redis/redis.module`, call `RedisModule.forRoot({ config, commonOptions })` once at the app root, and inject `RedisService` to call `getClient('db' | 'pub' | 'sub')`. The abandoned `@liaoliaots/nestjs-redis` package was removed when the backend moved to Nest 12.
 
 ## File Structure
 
