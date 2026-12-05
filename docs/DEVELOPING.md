@@ -30,7 +30,7 @@
 
 1. [Get Docker](https://docs.docker.com/get-docker/) so we can automatically run and setup Postgres
 2. Make sure you have [node](https://nodejs.org/en/download/), [yarn](https://classic.yarnpkg.com/en/docs/install), and [psql](https://blog.timescale.com/tutorials/how-to-install-psql-on-mac-ubuntu-debian-windows/) (or another program that lets you connect and view the database like [Beekeeper Studio](https://www.beekeeperstudio.io/get-community)) installed.
-   - `yarn -v` should be `1.x.x`. Do not get Yarn 2. Node should also be version 20.x.x. If it's not, install [nvm](https://github.com/nvm-sh/nvm)
+   - `yarn -v` should be `1.x.x`. Do not get Yarn 2. Node should also be version 24.x.x (24.15 or newer). If it's not, install [nvm](https://github.com/nvm-sh/nvm)
 3. Run `yarn install` in this directory to get dependencies
 4. Change the environment variables to match your environment.
    - You can find the required environment variables in the `.env.development` file in the `packages/server` directory. If you're new to `.env` files, basically create a new `.env` file in the same directory as `.env.development` and copy-paste all of the variables over
@@ -210,7 +210,7 @@ If you're getting "deadlock detected", there is no known way of fixing that, oth
 ### Installing new packages
 
 Install packages from `cd` into the project you want to install the package for, then run `yarn add <PACKAGE>`. For instance, if you want to install a frontend
-package, `cd packages/app` and then `yarn add <FRONTEND PACKAGE>`
+package, `cd packages/frontend` and then `yarn add <FRONTEND PACKAGE>`
 
 ## Formatting and Linting
 

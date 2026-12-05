@@ -12,29 +12,29 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import * as fs from 'fs';
+// `import = require` keeps the real `fs` module object, whose properties are
+// configurable so `jest.spyOn` works (the `__importStar` namespace copy is not).
+import fs = require('fs');
 import { AccountType } from '@koh/common';
 import { TestConfigModule, TestTypeOrmModule } from '../../test/util/testUtils';
 import * as path from 'path';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 
-jest.mock('check-disk-space', () => ({
-  __esModule: true,
-  default: jest.fn(),
-}));
+// These modules use `export =`, so the mock must export the callable function
+// itself rather than `{ __esModule, default }`.
+jest.mock('check-disk-space', () => jest.fn());
 
-jest.mock('sharp', () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
+jest.mock('sharp', () =>
+  jest.fn(() => ({
     resize: jest.fn().mockReturnThis(),
     webp: jest.fn().mockReturnThis(),
     toFile: jest.fn().mockResolvedValue(undefined),
   })),
-}));
+);
 
-import checkDiskSpace from 'check-disk-space';
-import sharp from 'sharp';
+import checkDiskSpace = require('check-disk-space');
+import sharp = require('sharp');
 import { AsyncQuestionService } from 'asyncQuestion/asyncQuestion.service';
 
 const mockCheckDiskSpace = checkDiskSpace as jest.MockedFunction<

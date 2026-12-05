@@ -19,18 +19,16 @@ import {
 import { UserModel } from './user.entity';
 import { pick } from 'lodash';
 import { OrganizationService } from '../organization/organization.service';
-import * as checkDiskSpaceModule from 'check-disk-space';
+// These CommonJS modules use `export =`; `import = require` yields callable
+// values under TypeScript 6 (namespace imports no longer are).
+import checkDiskSpace = require('check-disk-space');
 import * as path from 'path';
 import * as fs from 'fs';
-import * as sharpModule from 'sharp';
+import sharp = require('sharp');
 import { AsyncQuestionModel } from 'asyncQuestion/asyncQuestion.entity';
 import { CourseSettingsModel } from 'course/course_settings.entity';
 import { AsyncQuestionCommentModel } from 'asyncQuestion/asyncQuestionComment.entity';
 import { AsyncQuestionService } from 'asyncQuestion/asyncQuestion.service';
-
-const checkDiskSpace =
-  (checkDiskSpaceModule as any).default || checkDiskSpaceModule;
-const sharp = (sharpModule as any).default || sharpModule;
 
 @Injectable()
 export class ProfileService {

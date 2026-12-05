@@ -235,7 +235,7 @@ describe('LtiService', () => {
       ).toBeNull();
     });
 
-    it.each(['create', 'update'])(
+    it.each(['create', 'update'] as const)(
       'should succeed, %s identity entry & rival entries',
       async (mode: 'create' | 'update') => {
         const tokenModel = await LtiIdentityTokenFactory.create();

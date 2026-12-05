@@ -2,11 +2,16 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L21)
-  - [Custom Eslint rules](#custom-eslint-rules) (L26)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L32)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L38)
-  - [Code style and review](#code-style-and-review) (L64)
+  - [Manual testing](#manual-testing) (L26)
+  - [Custom Eslint rules](#custom-eslint-rules) (L30)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L36)
+  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L42)
+  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L59)
+  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L77)
+  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L86)
+  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L99)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L106)
+  - [Code style and review](#code-style-and-review) (L132)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -22,7 +27,6 @@ Note: I have gone ahead and removed the contents of this file and converted it i
 
 If wanting to manually test the system, first check if the dev server is running. If it's not running, you can start it with `yarn dev`, but note that it runs continiously and the tools given to you might not give you an easy way to stop it without finding and killing the process manually. Then, use the chrome devtools MCP to access the site at `http://helpme.test:3100`.
 
-
 ## Custom Eslint rules
 
 When adding new custom eslint rules, you can add them to `/infrastructure/lint/helpme-plugin.cjs`.
@@ -34,6 +38,70 @@ From there, you can import and enable them inside `eslint.fast.config.js` (runs 
 Run `yarn docs:toc` after editing Markdown, or `yarn docs:toc:all` to add a ToC
 to a file that does not have one. The script includes heading line numbers and
 runs automatically on commit for staged Markdown files.
+
+## Node 24 toolchain and upgraded tooling
+
+The repo now targets Node 24 (`.nvmrc`, Docker, and CI all use 24). The
+upgraded tooling needs Node 24: TypeScript 6, ESLint 10, Jest 30, and some
+native packages do not work reliably on older runtimes.
+
+If the machine's default `node` is older, run commands with a Node 24 binary
+explicitly, for example:
+
+```sh
+.node24/bin/node /usr/lib/node_modules/yarn/bin/yarn.js install
+```
+
+The local `.node24/` directory is gitignored. Native addons such as `bcrypt`
+are ABI-stable via N-API, but if you reinstall with `--ignore-scripts` you must
+rebuild them (`npm rebuild bcrypt`) or tests will fail to load `bcrypt_lib.node`.
+
+## TypeScript 6 and CommonJS `export =` imports
+
+TypeScript 6 no longer allows calling a namespace import (`import * as x`) of a
+CommonJS module declared with `export =`. Runtime also breaks because the
+compiled `__importStar` wrapper is an object, not the callable export.
+
+Use the interop form for callable CommonJS modules (`sharp`,
+`express-session`, `check-disk-space`, `cookie-parser`, `morgan`, `supertest`):
+
+```ts
+import sharp = require('sharp')
+```
+
+`@typescript-eslint/no-require-imports` forbids `require()` style imports, so
+`eslint.fast.config.js` enables its `allowAsImport` option. This keeps the
+callable value while remaining lint-clean. Mocks of these modules must export
+the function itself, not `{ __esModule: true, default: fn }`.
+
+## ES2023 target and `useDefineForClassFields`
+
+The server and root tsconfigs target ES2023 but explicitly set
+`"useDefineForClassFields": false`. With the ES2022+ default (`true`), every
+declared field on a TypeORM entity or DTO becomes an own enumerable `undefined`
+property. That changes serialization and test snapshots (relations suddenly
+appear as `alerts: undefined`, etc.) without any functional benefit here.
+Keep it `false` unless every entity/DTO field is migrated deliberately.
+
+## TypeORM must stay hoisted at the repository root
+
+The server's CLI script already points at `../../node_modules/typeorm`. When
+`typeorm` is also a dependency of the `@koh/server` workspace, Yarn 1 nests a
+second copy under `packages/server/node_modules`. That duplicate makes TypeScript
+see two `DataSource`/`EntityTarget` types and, at runtime, `@nestjs/typeorm` and
+application code get different `DataSource` tokens, so Nest fails with
+`Nest can't resolve dependencies ... DataSource ... FactoryModule`.
+
+`typeorm` therefore lives in the root `package.json` dependencies only. Do not
+re-add it to `packages/server/package.json`; the workspace still imports it and
+resolves the single root copy.
+
+## Prettier formats `.tsx` without semicolons
+
+`.prettierrc.json` sets `semi: false` globally and only overrides `*.ts` back to
+`semi: true`. Staged `.tsx` files are therefore reformatted without semicolons
+on commit, which can produce a large style-only diff the first time a file is
+touched. This is expected; do not fight it.
 
 ## Prefer `useParams()` over `use(paramsPromise)` in client components
 

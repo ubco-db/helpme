@@ -61,6 +61,13 @@ module.exports = defineConfig([
       ],
       'no-duplicate-imports': ['warn', { allowSeparateTypeImports: true }],
       'no-only-tests/no-only-tests': 'error',
+      // `import x = require('y')` is the only interop form that is both callable
+      // and runtime-safe for CommonJS `export =` modules (e.g. `sharp`,
+      // `express-session`, `check-disk-space`) under TypeScript 6.
+      '@typescript-eslint/no-require-imports': [
+        'error',
+        { allowAsImport: true },
+      ],
     },
   },
   {

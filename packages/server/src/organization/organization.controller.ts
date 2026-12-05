@@ -60,7 +60,9 @@ import {
   OrganizationService,
 } from './organization.service';
 import { OrganizationGuard } from 'guards/organization.guard';
-import * as checkDiskSpace from 'check-disk-space';
+// These CommonJS modules use `export =`; namespace imports are not callable
+// under TypeScript 6, so use `import = require` to get callable values.
+import checkDiskSpace = require('check-disk-space');
 import * as path from 'path';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -70,7 +72,7 @@ import { UserCourseModel } from '../profile/user-course.entity';
 import { CourseSettingsModel } from '../course/course_settings.entity';
 import { EmailVerifiedGuard } from '../guards/email-verified.guard';
 import { ChatTokenModel } from '../chatbot/chat-token.entity';
-import * as sharp from 'sharp';
+import sharp = require('sharp');
 import { User } from 'decorators/user.decorator';
 import { OrgOrCourseRolesGuard } from 'guards/org-or-course-roles.guard';
 import { OrgRoles } from 'decorators/org-roles.decorator';

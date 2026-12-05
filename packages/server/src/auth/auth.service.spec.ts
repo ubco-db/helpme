@@ -750,181 +750,183 @@ describe('AuthService', () => {
   });
 
   describe('validateRegistrationParams', () => {
-    it.each([
-      [400, 'Invalid recaptcha token', { recaptchaToken: undefined }],
-      [400, 'Recaptcha token invalid', { recaptchaToken: 'fail' }],
+    it.each<[number | null, string | null, Partial<AccountRegistrationParams>]>(
       [
-        400,
-        'First and last name must be at least 1 character',
-        { recaptchaToken: 'succeed', firstName: '' },
+        [400, 'Invalid recaptcha token', { recaptchaToken: undefined }],
+        [400, 'Recaptcha token invalid', { recaptchaToken: 'fail' }],
+        [
+          400,
+          'First and last name must be at least 1 character',
+          { recaptchaToken: 'succeed', firstName: '' },
+        ],
+        [
+          400,
+          'First and last name must be at least 1 character',
+          { recaptchaToken: 'succeed', firstName: 'first', lastName: '' },
+        ],
+        [
+          400,
+          'First and last name must be at most 32 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first'.repeat(7),
+            lastName: 'last',
+          },
+        ],
+        [
+          400,
+          'First and last name must be at most 32 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last'.repeat(9),
+          },
+        ],
+        [
+          400,
+          'Email must be between 4 and 64 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: '',
+          },
+        ],
+        [
+          400,
+          'Email must be between 4 and 64 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'abcdefghi'.repeat(8),
+          },
+        ],
+        [
+          400,
+          'Password must be between 6 and 32 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: '',
+          },
+        ],
+        [
+          400,
+          'Password must be between 6 and 32 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef'.repeat(6),
+          },
+        ],
+        [
+          400,
+          'Passwords do not match',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef',
+            confirmPassword: '',
+          },
+        ],
+        [
+          400,
+          'Organization not found',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef',
+            confirmPassword: 'abcdef',
+            organizationId: 0,
+          },
+        ],
+        [
+          400,
+          'Email already exists',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'inuse@example.com',
+            password: 'abcdef',
+            confirmPassword: 'abcdef',
+            organizationId: 1,
+          },
+        ],
+        [
+          400,
+          'Student ID already exists',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef',
+            confirmPassword: 'abcdef',
+            organizationId: 1,
+            sid: 1,
+          },
+        ],
+        [
+          null,
+          null,
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef',
+            confirmPassword: 'abcdef',
+            organizationId: 1,
+            sid: 2,
+          },
+        ],
+        [
+          400,
+          'Name pronunciation must be at most 64 characters',
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef',
+            confirmPassword: 'abcdef',
+            organizationId: 1,
+            sid: 2,
+            namePronunciation: 'a'.repeat(65),
+          },
+        ],
+        [
+          null,
+          null,
+          {
+            recaptchaToken: 'succeed',
+            firstName: 'first',
+            lastName: 'last',
+            email: 'email@example.com',
+            password: 'abcdef',
+            confirmPassword: 'abcdef',
+            organizationId: 1,
+            sid: 2,
+            namePronunciation: 'uh-LEE-shuh',
+          },
+        ],
       ],
-      [
-        400,
-        'First and last name must be at least 1 character',
-        { recaptchaToken: 'succeed', firstName: 'first', lastName: '' },
-      ],
-      [
-        400,
-        'First and last name must be at most 32 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first'.repeat(7),
-          lastName: 'last',
-        },
-      ],
-      [
-        400,
-        'First and last name must be at most 32 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last'.repeat(9),
-        },
-      ],
-      [
-        400,
-        'Email must be between 4 and 64 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: '',
-        },
-      ],
-      [
-        400,
-        'Email must be between 4 and 64 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'abcdefghi'.repeat(8),
-        },
-      ],
-      [
-        400,
-        'Password must be between 6 and 32 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: '',
-        },
-      ],
-      [
-        400,
-        'Password must be between 6 and 32 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef'.repeat(6),
-        },
-      ],
-      [
-        400,
-        'Passwords do not match',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef',
-          confirmPassword: '',
-        },
-      ],
-      [
-        400,
-        'Organization not found',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef',
-          confirmPassword: 'abcdef',
-          organizationId: 0,
-        },
-      ],
-      [
-        400,
-        'Email already exists',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'inuse@example.com',
-          password: 'abcdef',
-          confirmPassword: 'abcdef',
-          organizationId: 1,
-        },
-      ],
-      [
-        400,
-        'Student ID already exists',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef',
-          confirmPassword: 'abcdef',
-          organizationId: 1,
-          sid: 1,
-        },
-      ],
-      [
-        null,
-        null,
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef',
-          confirmPassword: 'abcdef',
-          organizationId: 1,
-          sid: 2,
-        },
-      ],
-      [
-        400,
-        'Name pronunciation must be at most 64 characters',
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef',
-          confirmPassword: 'abcdef',
-          organizationId: 1,
-          sid: 2,
-          namePronunciation: 'a'.repeat(65),
-        },
-      ],
-      [
-        null,
-        null,
-        {
-          recaptchaToken: 'succeed',
-          firstName: 'first',
-          lastName: 'last',
-          email: 'email@example.com',
-          password: 'abcdef',
-          confirmPassword: 'abcdef',
-          organizationId: 1,
-          sid: 2,
-          namePronunciation: 'uh-LEE-shuh',
-        },
-      ],
-    ])(
+    )(
       'should return %d with %s if params %o',
       async (
         code: number | null,
         message: string | null,
-        body: AccountRegistrationParams,
+        body: Partial<AccountRegistrationParams>,
       ) => {
         (request.post as jest.Mock).mockResolvedValue({
           body: {
@@ -944,12 +946,14 @@ describe('AuthService', () => {
         });
 
         const res = new MockResponse() as any;
+        // The cases intentionally pass partial/invalid params to exercise the
+        // validator, so a partial body is expected here.
         await service.validateRegistrationParams(res, {
           ...body,
           organizationId: body.organizationId
             ? organization.id
             : body.organizationId,
-        });
+        } as AccountRegistrationParams);
 
         if (code == null || message == null) {
           expect(res.headersSent).toEqual(false);

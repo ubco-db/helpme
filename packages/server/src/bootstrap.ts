@@ -2,12 +2,17 @@ import { isProd } from '@koh/common';
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe, ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import * as cookieParser from 'cookie-parser';
-import * as morgan from 'morgan';
-import * as bodyParser from 'body-parser';
+// These CommonJS modules are called as functions, so use `import = require` to
+// keep them callable at runtime (a namespace import is not callable).
+import cookieParser = require('cookie-parser');
+import morgan = require('morgan');
+import bodyParser = require('body-parser');
 import { AppModule } from './app.module';
 import { StripUndefinedPipe } from './stripUndefined.pipe';
-import * as expressSession from 'express-session';
+// `express-session` is a CommonJS module that exports a callable function via
+// `export =`. A namespace import (`import * as`) is not callable under
+// TypeScript 6, so use the `import = require` form to get a callable value.
+import expressSession = require('express-session');
 import { ApplicationConfigService } from './config/application_config.service';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Chromiumly } from 'chromiumly';

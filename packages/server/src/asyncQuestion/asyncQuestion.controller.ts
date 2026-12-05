@@ -960,7 +960,7 @@ export class asyncQuestionController {
       ).length;
     }
 
-    questions = questions.map((question: AsyncQuestionModel) => {
+    questions = questions.map((question) => {
       const temp = pick(question, [
         'id',
         'courseId',

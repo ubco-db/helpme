@@ -94,14 +94,13 @@ import {
 } from '../interceptors/IgnoreableClassSerializerInterceptor';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import * as checkDiskSpaceModule from 'check-disk-space';
+// `check-disk-space` uses `export =`; `import = require` yields a callable value
+// under TypeScript 6 (a namespace import no longer is).
+import checkDiskSpace = require('check-disk-space');
 import * as fs from 'fs';
 import * as path from 'path';
 import { ChatbotDocumentUploadJobData } from './chatbot-document-upload.consumer';
 import { memoryStorage } from 'multer';
-
-const checkDiskSpace =
-  (checkDiskSpaceModule as any).default || checkDiskSpaceModule;
 
 @Controller('chatbot')
 @UseGuards(JwtAuthGuard, EmailVerifiedGuard)

@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule, TestingModuleBuilder } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationService } from 'notification/notification.service';
-import * as supertest from 'supertest';
+import supertest = require('supertest');
 import { DataSource } from 'typeorm';
 import { addGlobalsToApp } from '../../src/bootstrap';
 import { LoginModule } from '../../src/login/login.module';
@@ -49,6 +49,10 @@ export { getTestRedisDb };
 export interface SupertestOptions {
   userId?: number;
 }
+
+// Supertest's `agent()` returns a `TestAgent` (not a `SuperTest`), so use its
+// actual return type wherever a test helper hands one back.
+export type SupertestAgent = ReturnType<typeof supertest.agent>;
 export type ModuleModifier = (t: TestingModuleBuilder) => TestingModuleBuilder;
 export const TestTypeOrmConfig: PostgresConnectionOptions = {
   type: 'postgres',
@@ -405,7 +409,7 @@ export function setupIntegrationTest(
     next: express.NextFunction,
   ) => any)[] = [],
 ): {
-  supertest: (u?: SupertestOptions) => supertest.SuperTest<supertest.Test>;
+  supertest: (u?: SupertestOptions) => SupertestAgent;
   getTestModule: () => TestingModule;
 } {
   let app: INestApplication;
@@ -601,9 +605,7 @@ export function setupIntegrationTest(
 
   return {
     // Supertest agent
-    supertest: (
-      options?: SupertestOptions,
-    ): supertest.SuperTest<supertest.Test> => {
+    supertest: (options?: SupertestOptions): SupertestAgent => {
       const agent = supertest.agent(app.getHttpServer());
       if (options?.userId) {
         const token = jwtService.sign({ userId: options.userId });
@@ -777,9 +779,7 @@ export const failedPermsCheckForCourse = async (
   route: (courseId: number) => string,
   courseRole: Role,
   method: 'GET' | 'POST' | 'DELETE',
-  supertest: (
-    options?: SupertestOptions,
-  ) => supertest.SuperTest<supertest.Test>,
+  supertest: (options?: SupertestOptions) => SupertestAgent,
 ) => {
   const user = await UserFactory.create();
   const course = await CourseFactory.create();
@@ -815,9 +815,7 @@ export const failedPermsCheckForQueue = async (
   route: (queueId: number) => string,
   courseRole: Role,
   method: 'GET' | 'POST' | 'DELETE',
-  supertest: (
-    options?: SupertestOptions,
-  ) => supertest.SuperTest<supertest.Test>,
+  supertest: (options?: SupertestOptions) => SupertestAgent,
 ) => {
   const user = await UserFactory.create();
   const course = await CourseFactory.create();

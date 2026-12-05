@@ -36,7 +36,7 @@ jobs:
           cp packages/server/.env.development packages/server/.env
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: yarn
       - run: yarn install --frozen-lockfile
       - run: yarn test
