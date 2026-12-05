@@ -2,21 +2,22 @@
 const path = require('path');
 const nodeExternals = require('webpack-node-externals');
 const SentryWebpackPlugin = require('@sentry/webpack-plugin');
+const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 
 module.exports = function (options) {
   const plugins = options.plugins || [];
-  
+
   // Only add Sentry plugin if auth token is available
   if (process.env.SENTRY_AUTH_TOKEN) {
     plugins.push(
       SentryWebpackPlugin.sentryWebpackPlugin({
         authToken: process.env.SENTRY_AUTH_TOKEN,
-        org: "university-of-british-colum-p0",
-        project: "helpme-nestjs",
-      })
+        org: 'university-of-british-colum-p0',
+        project: 'helpme-nestjs',
+      }),
     );
   }
-  
+
   return {
     ...options,
     cache: {
@@ -24,6 +25,17 @@ module.exports = function (options) {
       buildDependencies: {
         config: [__filename],
       },
+    },
+    resolve: {
+      ...(options.resolve || {}),
+      plugins: [
+        ...((options.resolve && options.resolve.plugins) || []),
+        // Nest CLI 12 no longer adds this for custom webpack configs, but the
+        // server relies on `baseUrl: ./src` for non-relative imports.
+        new TsconfigPathsPlugin({
+          configFile: path.resolve(__dirname, 'tsconfig.json'),
+        }),
+      ],
     },
     externals: [
       nodeExternals({

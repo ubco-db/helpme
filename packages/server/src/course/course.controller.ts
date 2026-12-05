@@ -114,7 +114,9 @@ export class CourseController {
         organizationId: oid,
       },
       take: 200,
-      relations: ['course'],
+      relations: {
+        course: true,
+      },
     });
 
     if (!courses) {
@@ -144,7 +146,11 @@ export class CourseController {
         id: id,
         courseInviteCode: code,
       },
-      relations: ['organizationCourse', 'organizationCourse.organization'],
+      relations: {
+        organizationCourse: {
+          organization: true,
+        },
+      },
     });
 
     if (
@@ -183,7 +189,11 @@ export class CourseController {
         id: id,
         courseInviteCode: code,
       },
-      relations: ['organizationCourse', 'organizationCourse.organization'],
+      relations: {
+        organizationCourse: {
+          organization: true,
+        },
+      },
     });
 
     if (
@@ -701,7 +711,10 @@ export class CourseController {
         email: body.email,
         organizationUser: { organizationId: body.organizationId },
       },
-      relations: ['organizationUser', 'courses'],
+      relations: {
+        organizationUser: true,
+        courses: true,
+      },
     });
 
     if (!user) {
@@ -714,7 +727,9 @@ export class CourseController {
         organizationId: user.organizationUser.organizationId,
         courseId: body.selected_course,
       },
-      relations: ['course'],
+      relations: {
+        course: true,
+      },
     });
 
     if (!course) {
@@ -762,13 +777,18 @@ export class CourseController {
   ): Promise<Response<void>> {
     const user = await UserModel.findOne({
       where: { sid: studentId },
-      relations: ['organizationUser', 'courses'],
+      relations: {
+        organizationUser: true,
+        courses: true,
+      },
     });
 
     const professorId: number = (req.user as { userId: number }).userId;
     const { organizationUser } = await UserModel.findOne({
       where: { id: professorId },
-      relations: ['organizationUser'],
+      relations: {
+        organizationUser: true,
+      },
     });
 
     const organizationId = organizationUser.organizationId;

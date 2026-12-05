@@ -696,7 +696,9 @@ export class AuthService {
           organizationId: organizationId,
         },
       },
-      relations: ['organizationUser'],
+      relations: {
+        organizationUser: true,
+      },
     });
 
     // Remove non-SSO account password if the account was previously unverified (could have been a loose registration

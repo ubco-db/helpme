@@ -425,7 +425,11 @@ export class CalendarService implements OnModuleInit {
   async retroactivelyCreateAutoCheckoutJobs() {
     // get all calendar staff
     const calendarStaffList = await CalendarStaffModel.find({
-      relations: ['calendar', 'calendar.course'],
+      relations: {
+        calendar: {
+          course: true,
+        },
+      },
     });
     // for each calendar staff, create a cron job
     for (const calendarStaff of calendarStaffList) {

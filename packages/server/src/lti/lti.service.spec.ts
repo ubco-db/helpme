@@ -450,7 +450,9 @@ describe('LtiService', () => {
       expect(
         await LtiCourseInviteModel.find({
           where: {
-            course,
+            // TypeORM 1 rejects a full entity (and its null columns) in a where
+            // condition, so filter on the foreign key instead.
+            courseId: course.id,
             email: user.email,
           },
         }),

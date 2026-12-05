@@ -11,6 +11,11 @@ export const CourseRole = createParamDecorator(
       request.params.cid ??
       request.params.id ??
       null;
+    // TypeORM 1 throws on null where values; a missing course id means the
+    // user cannot have a role in this course.
+    if (courseId == null) {
+      throw new ForbiddenException('User is not enrolled in this course');
+    }
     const userCourse = await UserCourseModel.findOne({
       where: {
         userId: request.user.userId,

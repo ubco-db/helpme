@@ -34,7 +34,9 @@ export class UserCourseSubscriber implements EntitySubscriberInterface<UserCours
       // If user relationship is not loaded, we need to query for it
       const userCourse = await UserCourseModel.findOne({
         where: { id: event.entity.id },
-        relations: ['user'],
+        relations: {
+          user: true,
+        },
       });
       if (userCourse?.user?.id) {
         userId = userCourse.user.id;
@@ -62,7 +64,9 @@ export class UserCourseSubscriber implements EntitySubscriberInterface<UserCours
       // If user relationship is not loaded, we need to query for it
       const userCourse = await UserCourseModel.findOne({
         where: { id: event.entity.id },
-        relations: ['user'],
+        relations: {
+          user: true,
+        },
       });
       if (userCourse?.user?.id) {
         userId = userCourse.user.id;
@@ -85,7 +89,9 @@ export class UserCourseSubscriber implements EntitySubscriberInterface<UserCours
       // If user relationship is not loaded, we need to query for it
       const userCourse = await UserCourseModel.findOne({
         where: { id: event.entity.id },
-        relations: ['user'],
+        relations: {
+          user: true,
+        },
       });
       if (userCourse?.user?.id) {
         userId = userCourse.user.id;

@@ -1,7 +1,7 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { ChatbotDataSourceService } from './chatbot-datasource.service';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import * as options from '../../../chatbot_ormconfig';
+import type { DataSourceOptions } from 'typeorm';
 
 @Module({
   providers: [
@@ -9,7 +9,7 @@ import * as options from '../../../chatbot_ormconfig';
       provide: ChatbotDataSourceService,
       useFactory: () => {
         return new ChatbotDataSourceService(
-          options as PostgresConnectionOptions,
+          options as Extract<DataSourceOptions, { type: 'postgres' }>,
         );
       },
     },
@@ -17,7 +17,9 @@ import * as options from '../../../chatbot_ormconfig';
   exports: [ChatbotDataSourceService],
 })
 export class ChatbotDataSourceModule {
-  static forRoot(connectionOptions: PostgresConnectionOptions): DynamicModule {
+  static forRoot(
+    connectionOptions: Extract<DataSourceOptions, { type: 'postgres' }>,
+  ): DynamicModule {
     return {
       module: ChatbotDataSourceModule,
       providers: [

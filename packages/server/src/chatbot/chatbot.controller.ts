@@ -1064,9 +1064,12 @@ export class ChatbotController {
   @Roles(OrganizationRole.ADMIN)
   async createLLMType(@Body() body: CreateLLMTypeBody): Promise<LLMType> {
     const { providerId } = body;
-    const existingProvider = await ChatbotProviderModel.findOne({
-      where: { id: providerId },
-    });
+    const existingProvider =
+      providerId == null
+        ? null
+        : await ChatbotProviderModel.findOne({
+            where: { id: providerId },
+          });
     if (!existingProvider) {
       throw new NotFoundException(
         ERROR_MESSAGES.chatbotController.chatbotProviderNotFound,

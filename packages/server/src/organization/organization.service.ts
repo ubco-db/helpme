@@ -239,11 +239,13 @@ export class OrganizationService {
       where: {
         userId,
       },
-      relations: [
-        'organizationUser',
-        'organizationUser.courses',
-        'organizationUser.courses.course',
-      ],
+      relations: {
+        organizationUser: {
+          courses: {
+            course: true,
+          },
+        },
+      },
     });
 
     if (!organizationUserResponse) {
@@ -294,7 +296,11 @@ export class OrganizationService {
         courseId,
         organizationId,
       },
-      relations: ['course', 'course.semester'],
+      relations: {
+        course: {
+          semester: true,
+        },
+      },
     });
 
     if (!organizationCourse) {

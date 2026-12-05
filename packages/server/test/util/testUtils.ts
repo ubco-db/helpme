@@ -16,7 +16,6 @@ import { RedisQueueService } from 'redisQueue/redis-queue.service';
 import { MailService } from 'mail/mail.service';
 import { Redis } from 'ioredis';
 import { RedisModule, RedisService } from '@liaoliaots/nestjs-redis';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 import {
@@ -42,6 +41,7 @@ import {
   getTestDatabaseName,
   getTestRedisDb,
 } from '../setup/testEnvironment';
+import type { DataSourceOptions } from 'typeorm';
 
 // Re-exported for specs that build their own Redis modules/clients.
 export { getTestRedisDb };
@@ -54,7 +54,10 @@ export interface SupertestOptions {
 // actual return type wherever a test helper hands one back.
 export type SupertestAgent = ReturnType<typeof supertest.agent>;
 export type ModuleModifier = (t: TestingModuleBuilder) => TestingModuleBuilder;
-export const TestTypeOrmConfig: PostgresConnectionOptions = {
+export const TestTypeOrmConfig: Extract<
+  DataSourceOptions,
+  { type: 'postgres' }
+> = {
   type: 'postgres',
   host: process.env.POSTGRES_HOST || 'localhost',
   port: Number.parseInt(process.env.POSTGRES_PORT || '5432', 10),
@@ -69,7 +72,10 @@ export const TestTypeOrmConfig: PostgresConnectionOptions = {
 };
 export const TestTypeOrmModule = TypeOrmModule.forRoot(TestTypeOrmConfig);
 
-export const TestChatbotConnectionOptions: PostgresConnectionOptions = {
+export const TestChatbotConnectionOptions: Extract<
+  DataSourceOptions,
+  { type: 'postgres' }
+> = {
   ...TestTypeOrmConfig,
   database: getTestDatabaseName('chatbot_test'),
   entities: undefined,

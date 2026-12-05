@@ -139,6 +139,7 @@
     "@types/supertest": "^7.2.1",
     "@types/web-push": "3.6.4",
     "cross-env": "^10.1.0",
+    "fork-ts-checker-webpack-plugin": "^9.2.3",
     "jest": "^30.5.2",
     "json5": "^2.2.3",
     "razzle-start-server-webpack-plugin": "4.2.18",
@@ -147,8 +148,10 @@
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
+    "tsconfig-paths-webpack-plugin": "^4.2.0",
     "typeorm-factory": "github:AdamFipke/typeorm-factory",
     "typescript": "~6.0.3",
+    "webpack": "^5.113.0",
     "webpack-node-externals": "^3.0.0"
   },
   "resolutions": {

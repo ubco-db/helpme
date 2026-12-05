@@ -193,11 +193,15 @@ describe('QuestionService', () => {
 
       const updatedGroup = await QuestionGroupModel.findOne({
         where: { id: group.id },
-        relations: ['questions'],
+        relations: {
+          questions: true,
+        },
       });
       const updatedQ2 = await QuestionModel.findOne({
         where: { id: g1q2.id },
-        relations: ['group'],
+        relations: {
+          group: true,
+        },
       });
       expect(updatedGroup.questions.length).toEqual(1);
       expect(updatedGroup.questions[0].id).toEqual(g1q1.id);

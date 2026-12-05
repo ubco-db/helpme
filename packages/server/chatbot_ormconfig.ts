@@ -1,7 +1,7 @@
 import { config } from 'dotenv';
 import { isProd } from '@koh/common';
 import * as fs from 'fs';
-import type { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
+import type { DataSourceOptions } from 'typeorm';
 
 // set .envs to their default values if the developer hasn't yet set them
 if (fs.existsSync('.env')) {
@@ -23,7 +23,7 @@ if (fs.existsSync('postgres.env')) {
 const usr = !isProd() ? 'POSTGRES_USER' : 'POSTGRES_NONROOT_USER';
 const pwd = !isProd() ? 'POSTGRES_PASSWORD' : 'POSTGRES_NONROOT_PASSWORD';
 
-const typeorm: PostgresConnectionOptions = {
+const typeorm: DataSourceOptions = {
   type: 'postgres',
   url: `postgres://${process.env[usr]}:${process.env[pwd]}@${process.env.POSTGRES_HOST}:${process.env.POSTGRES_PORT}/${process.env.POSTGRES_CHATBOT_DB}`,
   synchronize: false,

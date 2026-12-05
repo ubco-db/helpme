@@ -33,8 +33,18 @@ export class OrganizationUserSubscriber implements EntitySubscriberInterface<Org
     if (event.entity instanceof OrganizationUserModel) {
       await this.invalidateUserProfile(event.entity);
     } else {
+      // Update-by-criteria events only carry the changed columns, so the
+      // primary key may be absent. TypeORM 1 throws on an undefined where
+      // value; prefer the loaded entity when available and otherwise skip.
+      const id = event.entity?.id ?? event.databaseEntity?.id;
+      if (id == null) {
+        console.warn(
+          'OrganizationUser update event has no id; skipping profile cache invalidation',
+        );
+        return;
+      }
       const orgUser = await OrganizationUserModel.findOne({
-        where: { id: event.entity.id },
+        where: { id },
       });
       if (orgUser) {
         await this.invalidateUserProfile(orgUser);

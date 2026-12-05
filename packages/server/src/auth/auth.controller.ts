@@ -167,7 +167,9 @@ export class AuthController {
         token_type: TokenType.PASSWORD_RESET,
         token_action: TokenAction.ACTION_PENDING,
       },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     if (!passwordToken) {

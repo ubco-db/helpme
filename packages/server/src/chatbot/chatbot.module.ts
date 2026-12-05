@@ -6,9 +6,9 @@ import { ChatbotSettingsSubscriber } from './chatbot-infrastructure-models/chatb
 import { CacheModule } from '@nestjs/cache-manager';
 import { ChatbotDataSourceService } from './chatbot-datasource/chatbot-datasource.service';
 import { ChatbotDataSourceModule } from './chatbot-datasource/chatbot-datasource.module';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { BullModule } from '@nestjs/bullmq';
 import { ChatbotDocumentUploadConsumer } from './chatbot-document-upload.consumer';
+import type { DataSourceOptions } from 'typeorm';
 
 @Module({
   controllers: [ChatbotController],
@@ -26,7 +26,9 @@ import { ChatbotDocumentUploadConsumer } from './chatbot-document-upload.consume
   exports: [ChatbotApiService],
 })
 export class ChatbotModule {
-  static forRoot(connectionOptions: PostgresConnectionOptions) {
+  static forRoot(
+    connectionOptions: Extract<DataSourceOptions, { type: 'postgres' }>,
+  ) {
     return {
       module: ChatbotModule,
       imports: [
