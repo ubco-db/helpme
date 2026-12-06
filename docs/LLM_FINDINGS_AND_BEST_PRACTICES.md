@@ -177,6 +177,11 @@ is also rendered as a child component, `useParams()` works in both places.
   TypeORM 0.3). They are still on the supported side of the APIs we use and the
   CLI/test suites pass; replace them with maintained equivalents if they ever
   fail at runtime.
+- **Next.js Sentry source maps require `SENTRY_AUTH_TOKEN` at build time.**
+  `next.config.mjs` warns and keeps the maps when the token is absent; it will
+  not delete them, but traces stay minified until a build runs with the token
+  (and with `sentry-cli` available, which the server build also needs). Verify
+  in Sentry that the release has artifacts before assuming symbolication works.
 - **bcrypt 6 uses prebuilt bindings.** If `yarn install` drops the native
   binding and tests fail with `Cannot find module .../bcrypt_lib.node`, run
   `.node24/bin/node .node24/lib/node_modules/npm/bin/npm-cli.js rebuild bcrypt`.
