@@ -1,4 +1,5 @@
-import { Button, message } from 'antd'
+import { Button } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { useRouter } from 'next/navigation'
 import { LoginOutlined, LogoutOutlined } from '@ant-design/icons'
 import { useCourse } from '@/app/hooks/useCourse'
@@ -8,9 +9,7 @@ import { getErrorMessage } from '@/app/utils/generalUtils'
 import { useState } from 'react'
 
 type CheckInButtonState =
-  | 'CheckedIn'
-  | 'CheckedOut'
-  | 'CheckedIntoOtherQueueAlready'
+  'CheckedIn' | 'CheckedOut' | 'CheckedIntoOtherQueueAlready'
 
 interface TACheckinButtonProps {
   courseId: number

@@ -45,7 +45,7 @@ const ProfileSettings: React.FC = () => {
       </Col>
       <div className="mr-8 hidden border-r border-gray-300 md:mr-8 md:block md:border-r md:border-gray-300" />
       <Space
-        direction="vertical"
+        orientation="vertical"
         size={40}
         className="hidden h-fit flex-grow md:flex"
       >

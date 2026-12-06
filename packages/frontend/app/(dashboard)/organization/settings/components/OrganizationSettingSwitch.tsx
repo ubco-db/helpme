@@ -1,6 +1,7 @@
 import { API } from '@/app/api'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { message, Switch, Tooltip } from 'antd'
+import { Switch, Tooltip } from 'antd'
+import { message } from '@/app/utils/antdApp'
 
 type OrganizationSettingSwitchProps = {
   settingName: string

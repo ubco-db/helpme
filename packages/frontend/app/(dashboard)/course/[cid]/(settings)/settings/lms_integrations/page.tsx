@@ -9,7 +9,6 @@ import {
   Col,
   Divider,
   List,
-  message,
   Modal,
   Row,
   Skeleton,
@@ -17,6 +16,7 @@ import {
   Tabs,
   Tooltip,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type {

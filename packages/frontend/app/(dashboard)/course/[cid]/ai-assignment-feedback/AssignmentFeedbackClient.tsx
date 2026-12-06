@@ -6,7 +6,8 @@ import { useCourseFeatures } from '@/app/hooks/useCourseFeatures'
 import { cn } from '@/app/utils/generalUtils'
 import { getErrorMessage } from '@/app/utils/generalUtils'
 import { InboxOutlined, UploadOutlined } from '@ant-design/icons'
-import { Alert, Button, Input, Typography, Upload, message } from 'antd'
+import { Alert, Button, Input, Typography, Upload } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { useCallback, useMemo, useState, use } from 'react'
 import { FUNCTION_LABELS, LEVEL_LABELS } from './assignmentFeedbackConstants'
 import {
@@ -124,7 +125,7 @@ export default function AssignmentFeedbackClient(props: {
         <Alert
           type="warning"
           showIcon
-          message="AI Assignment Evaluation is not enabled for this course."
+          title="AI Assignment Evaluation is not enabled for this course."
           description="Ask your instructor to enable it under Course Settings → Scroll down to Advanced -> LLED AI Assignment Evaluation"
         />
       </div>
@@ -353,7 +354,7 @@ export default function AssignmentFeedbackClient(props: {
       {statusErr && (
         <Alert
           type="error"
-          message="Error generating feedback. Please try again."
+          title="Error generating feedback. Please try again."
           description={'Full Error Message: ' + statusErr}
           className="mb-4"
           showIcon

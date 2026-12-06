@@ -2,7 +2,7 @@ import { API } from '@/app/api';
 import { getErrorMessage } from '@/app/utils/generalUtils';
 import type { QuestionType } from '@koh/common';
 import { asyncQuestionStatus, Role } from '@koh/common';
-import { message } from 'antd';
+import { message } from '@/app/utils/antdApp';
 import type { CommentAuthorType } from './types';
 
 /**

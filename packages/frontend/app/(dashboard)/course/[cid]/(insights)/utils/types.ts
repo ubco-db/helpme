@@ -4,6 +4,7 @@ import type {
   NameType,
   Payload as TooltipPayload,
   Formatter as TooltipFormatter,
+  ValueType,
 } from 'recharts/types/component/DefaultTooltipContent';
 import type { Formatter } from 'recharts/types/component/DefaultLegendContent';
 import { numToWeekday } from '@koh/common';
@@ -65,7 +66,7 @@ export interface DefaultChartProps {
   size?: ChartSize;
   labelFormatter?: (
     label: any,
-    payload: TooltipPayload<string, NameType>[],
+    payload: readonly TooltipPayload<ValueType, NameType>[],
   ) => React.ReactNode;
   valueFormatter?: TooltipFormatter<any, NameType>;
   legendFormatter?: Formatter;
@@ -113,7 +114,7 @@ export interface GanttChartProps {
   numCategories: number;
   labelFormatter?: (
     label: any,
-    payload: TooltipPayload<string, NameType>[],
+    payload: readonly TooltipPayload<ValueType, NameType>[],
   ) => React.ReactNode;
   valueFormatter?: TooltipFormatter<any, NameType>;
   xTickFormatter?: (label: string) => string;
@@ -323,10 +324,10 @@ export const gantt_charts: {
       size: '4xl',
       labelFormatter: (
         label: string,
-        payload: TooltipPayload<string, NameType>[],
+        payload: readonly TooltipPayload<ValueType, NameType>[],
       ) => {
         if (payload != undefined) {
-          const p = (payload as any[])[0]?.payload;
+          const p = payload[0]?.payload;
           return (
             numToWeekday(p.Weekday) + `  (${getMinutesToTime(p.key as number)})`
           );
@@ -365,10 +366,10 @@ export const gantt_charts: {
       size: '4xl',
       labelFormatter: (
         label: string,
-        payload: TooltipPayload<string, NameType>[],
+        payload: readonly TooltipPayload<ValueType, NameType>[],
       ) => {
         if (payload != undefined) {
-          const p = (payload as any[])[0]?.payload;
+          const p = payload[0]?.payload;
           return `${p['Staff_Member']} @ ${getMinutesToTime(p.key as number)}`;
         } else {
           return label;
@@ -418,10 +419,10 @@ export const gantt_charts: {
       size: '4xl',
       labelFormatter: (
         label: string,
-        payload: TooltipPayload<string, NameType>[],
+        payload: readonly TooltipPayload<ValueType, NameType>[],
       ) => {
         if (payload != undefined) {
-          const p = (payload as any[])[0]?.payload;
+          const p = payload[0]?.payload;
           return `${p['Staff_Member']} @ ${getMinutesToTime(p.key as number)}`;
         } else {
           return label;

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Alert, Button, Input, message } from 'antd'
+import { Alert, Button, Input } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import type { EmbeddableQuestionFeedback } from '@koh/common'
 import { API } from '@/app/api'
 import { getErrorMessage } from '@/app/utils/generalUtils'
@@ -82,11 +83,10 @@ export default function EmbeddableQuestionFeedback({
       {error && (
         <Alert
           type="error"
-          message="Error"
+          title="Error"
           description={error}
           showIcon
-          closable
-          onClose={() => setError(null)}
+          closable={{ onClose: () => setError(null) }}
         />
       )}
 

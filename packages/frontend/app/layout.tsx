@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+// FullCalendar 7 no longer bundles its stylesheets.
+import '@fullcalendar/react/skeleton.css'
+import '@fullcalendar/react/themes/classic/theme.css'
+import '@fullcalendar/react/themes/classic/palette.css'
 import { cn } from '@/app/utils/generalUtils'
 import AntdProvider from './components/AntdProvider'
 import CenteredSpinner from '@/app/components/CenteredSpinner'

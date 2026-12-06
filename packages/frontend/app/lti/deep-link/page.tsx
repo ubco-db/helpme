@@ -35,7 +35,7 @@ export default function DeepLinkPage() {
       <div className="flex w-full justify-center px-2 py-6">
         <Alert
           type="error"
-          message="Could not open the question picker"
+          title="Could not open the question picker"
           description={errorMessage}
           showIcon
         />
@@ -52,7 +52,7 @@ export default function DeepLinkPage() {
       <div className="flex w-full justify-center px-2 py-6">
         <Alert
           type="info"
-          message="No questions to insert"
+          title="No questions to insert"
           description="This course has no embeddable questions yet. Create one in the HelpMe course settings first."
           showIcon
         />

@@ -1,16 +1,18 @@
-import { Card, Space, Button } from 'antd';
-import Meta from 'antd/es/card/Meta';
-import type { ReactElement } from 'react';
+import { Card, Space, Button } from 'antd'
+
+import type { ReactElement } from 'react'
+
+const { Meta } = Card
 
 type InviteCardProps = {
-  title: string;
-  buttonLabel: string;
-  buttonAction: () => void;
-  description?: { title?: string; text?: string };
-  cover?: ReactElement;
-  secondaryButtonLabel?: string;
-  secondaryButtonAction?: () => void;
-};
+  title: string
+  buttonLabel: string
+  buttonAction: () => void
+  description?: { title?: string; text?: string }
+  cover?: ReactElement
+  secondaryButtonLabel?: string
+  secondaryButtonAction?: () => void
+}
 
 const InviteCard: React.FC<InviteCardProps> = ({
   title,
@@ -24,7 +26,7 @@ const InviteCard: React.FC<InviteCardProps> = ({
   return (
     <Card style={{ maxWidth: '38rem', textAlign: 'center' }} cover={cover}>
       <h1>{title}</h1>
-      <Space direction="vertical" style={{ width: '100%' }} size="large">
+      <Space orientation="vertical" style={{ width: '100%' }} size="large">
         <Meta
           title={description ? description.title : undefined}
           description={description ? description.text : undefined}
@@ -43,7 +45,7 @@ const InviteCard: React.FC<InviteCardProps> = ({
         )}
       </Space>
     </Card>
-  );
-};
+  )
+}
 
-export default InviteCard;
+export default InviteCard

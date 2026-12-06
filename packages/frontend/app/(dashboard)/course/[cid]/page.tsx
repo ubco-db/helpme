@@ -131,7 +131,7 @@ export default function CoursePage(props: CoursePageProps): ReactElement {
                 <Row>
                   {queryParamNotice && (
                     <Alert
-                      message={(() => {
+                      title={(() => {
                         switch (queryParamNotice) {
                           case QUERY_PARAMS.profInvite.notice
                             .adminAlreadyInCourse:

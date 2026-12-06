@@ -10,7 +10,8 @@ import {
   UpOutlined,
   EnvironmentOutlined,
 } from '@ant-design/icons'
-import { Button, Popconfirm, Row, Switch, Tooltip, message } from 'antd'
+import { Button, Popconfirm, Row, Switch, Tooltip } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import type { ReactNode } from 'react'

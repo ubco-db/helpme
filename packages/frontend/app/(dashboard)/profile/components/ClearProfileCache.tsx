@@ -2,7 +2,8 @@ import { API } from '@/app/api'
 import { useUserInfo } from '@/app/contexts/userContext'
 import { getErrorMessage } from '@/app/utils/generalUtils'
 import { DeleteOutlined, QuestionCircleOutlined } from '@ant-design/icons'
-import { Button, Card, message, Tooltip } from 'antd'
+import { Button, Card, Tooltip } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { useState } from 'react'
 
 const ClearProfileCache: React.FC = () => {

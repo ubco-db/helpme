@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Button,
-  Checkbox,
-  Input,
-  List,
-  message,
-  Popconfirm,
-  Tooltip,
-} from 'antd'
+import { Button, Checkbox, Input, List, Popconfirm, Tooltip } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import Comment from './Comment'
 import dayjs from 'dayjs'
 import { API } from '@/app/api'

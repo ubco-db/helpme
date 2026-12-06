@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import * as RechartsPrimitive from 'recharts'
+import type { DefaultLegendContentProps, TooltipContentProps } from 'recharts'
 import { cn } from '@/app/utils/generalUtils'
 
 /*
@@ -109,7 +110,7 @@ const ChartTooltip = RechartsPrimitive.Tooltip
 
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
+  Partial<TooltipContentProps> &
     React.ComponentProps<'div'> & {
       hideLabel?: boolean
       hideIndicator?: boolean
@@ -207,7 +208,7 @@ const ChartTooltipContent = React.forwardRef<
 
             return (
               <div
-                key={item.dataKey}
+                key={String(item.dataKey ?? item.name ?? index)}
                 className={cn(
                   'flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-zinc-500 dark:[&>svg]:text-zinc-400',
                   indicator === 'dot' && 'items-center',
@@ -302,9 +303,15 @@ const ChartLegend = RechartsPrimitive.Legend
 const ChartLegendContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<'div'> &
-    Pick<RechartsPrimitive.LegendProps, 'payload' | 'verticalAlign'> & {
+    Pick<DefaultLegendContentProps, 'payload'> & {
       hideIcon?: boolean
       nameKey?: string
+      /**
+       * Recharts still passes the (now deprecated) `verticalAlign` prop to
+       * custom legend content. We type it locally instead of reading the
+       * deprecated field from `DefaultLegendContentProps`.
+       */
+      verticalAlign?: 'top' | 'bottom' | 'middle'
     }
 >(
   (
