@@ -114,6 +114,9 @@ export class ChatbotDocumentUploadConsumer extends WorkerHost {
         mimetype,
         size: fileBuffer.length,
         fieldname: 'file',
+        // Required by the Express.Multer.File shape even though browsers no
+        // longer send Content-Transfer-Encoding (the type is deprecated).
+         
         encoding: '7bit',
         stream: Readable.from(fileBuffer),
         destination: '',

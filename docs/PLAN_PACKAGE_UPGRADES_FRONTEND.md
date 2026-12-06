@@ -2,51 +2,51 @@
 
 <!-- toc (updates automatically on commit) -->
 - [Package Upgrade Plan — Frontend](#package-upgrade-plan--frontend) (L1)
-  - [What this workstream changes](#what-this-workstream-changes) (L67)
-  - [Files that will definitely change](#files-that-will-definitely-change) (L100)
-  - [Target dependency table](#target-dependency-table) (L168)
-    - [Runtime dependencies](#runtime-dependencies) (L174)
-    - [Dev dependencies](#dev-dependencies) (L230)
-  - [Removals and rationale](#removals-and-rationale) (L253)
-  - [Phantom dependencies to declare](#phantom-dependencies-to-declare) (L275)
-  - [Next.js 16.5](#nextjs-165) (L311)
-  - [Sentry 11 and the source-map fix ✅ implemented (token still required in CI)](#sentry-11-and-the-source-map-fix--implemented-token-still-required-in-ci) (L327)
-    - [Why Sentry shows minified code](#why-sentry-shows-minified-code) (L329)
-    - [Required manual step](#required-manual-step) (L344)
-    - [`next.config.mjs` target shape](#nextconfigmjs-target-shape) (L351)
-    - [Init files](#init-files) (L404)
-    - [Verification (do not skip)](#verification-do-not-skip) (L414)
-  - [antd 6 migration](#antd-6-migration) (L425)
-    - [Install](#install) (L427)
-    - [`AntdProvider.tsx`](#antdprovidertsx) (L434)
-    - [Preserve the static `message` API with `App.useApp()`](#preserve-the-static-message-api-with-appuseapp) (L471)
-    - [Deprecated APIs used in this codebase](#deprecated-apis-used-in-this-codebase) (L559)
-    - [Custom CSS audit](#custom-css-audit) (L639)
-  - [Tailwind CSS 4 migration — deferred](#tailwind-css-4-migration--deferred) (L663)
-  - [FullCalendar 6 → 7](#fullcalendar-6--7) (L678)
-    - [Packages and imports](#packages-and-imports) (L680)
-    - [Stylesheets](#stylesheets) (L711)
-    - [API changes used here](#api-changes-used-here) (L725)
-    - [Custom CSS](#custom-css) (L772)
-    - [Type cleanup](#type-cleanup) (L818)
-    - [FullCalendar smoke tests](#fullcalendar-smoke-tests) (L837)
-  - [Other frontend majors](#other-frontend-majors) (L848)
-    - [recharts 2 → 3](#recharts-2--3) (L850)
-    - [react-markdown 9 → 10 + react-syntax-highlighter 16](#react-markdown-9--10--react-syntax-highlighter-16) (L868)
-    - [@visx 3 → 4](#visx-3--4) (L885)
-    - [react-easy-crop 5 → 6](#react-easy-crop-5--6) (L892)
-    - [react-highlight-words 0.21 → 1](#react-highlight-words-021--1) (L905)
-    - [react-linkify-it 1 → 2](#react-linkify-it-1--2) (L911)
-    - [tailwind-merge 2.4 → 2.6](#tailwind-merge-24--26) (L915)
-    - [json-to-csv-export 2 → 3](#json-to-csv-export-2--3) (L923)
-    - [lucide-react 1](#lucide-react-1) (L929)
-  - [Code-quality fixes to make while touching these files](#code-quality-fixes-to-make-while-touching-these-files) (L935)
-  - [Documentation updates](#documentation-updates) (L951)
-  - [Verification commands](#verification-commands) (L974)
-  - [Manual smoke-test checklist](#manual-smoke-test-checklist) (L1003)
-  - [Risks and fallbacks](#risks-and-fallbacks) (L1021)
-  - [Suggested commits](#suggested-commits) (L1050)
-  - [Sources researched](#sources-researched) (L1063)
+  - [What this workstream changes](#what-this-workstream-changes) (L68)
+  - [Files that will definitely change](#files-that-will-definitely-change) (L101)
+  - [Target dependency table](#target-dependency-table) (L169)
+    - [Runtime dependencies](#runtime-dependencies) (L175)
+    - [Dev dependencies](#dev-dependencies) (L231)
+  - [Removals and rationale](#removals-and-rationale) (L254)
+  - [Phantom dependencies to declare](#phantom-dependencies-to-declare) (L276)
+  - [Next.js 16.5](#nextjs-165) (L312)
+  - [Sentry 11 and the source-map fix ✅ implemented (token still required in CI)](#sentry-11-and-the-source-map-fix--implemented-token-still-required-in-ci) (L328)
+    - [Why Sentry shows minified code](#why-sentry-shows-minified-code) (L330)
+    - [Required manual step](#required-manual-step) (L345)
+    - [`next.config.mjs` target shape](#nextconfigmjs-target-shape) (L352)
+    - [Init files](#init-files) (L405)
+    - [Verification (do not skip)](#verification-do-not-skip) (L415)
+  - [antd 6 migration](#antd-6-migration) (L426)
+    - [Install](#install) (L428)
+    - [`AntdProvider.tsx`](#antdprovidertsx) (L435)
+    - [Preserve the static `message` API with `App.useApp()`](#preserve-the-static-message-api-with-appuseapp) (L472)
+    - [Deprecated APIs used in this codebase](#deprecated-apis-used-in-this-codebase) (L560)
+    - [Custom CSS audit](#custom-css-audit) (L640)
+  - [Tailwind CSS 4 migration — deferred](#tailwind-css-4-migration--deferred) (L664)
+  - [FullCalendar 6 → 7](#fullcalendar-6--7) (L679)
+    - [Packages and imports](#packages-and-imports) (L681)
+    - [Stylesheets](#stylesheets) (L712)
+    - [API changes used here](#api-changes-used-here) (L726)
+    - [Custom CSS](#custom-css) (L773)
+    - [Type cleanup](#type-cleanup) (L819)
+    - [FullCalendar smoke tests](#fullcalendar-smoke-tests) (L838)
+  - [Other frontend majors](#other-frontend-majors) (L849)
+    - [recharts 2 → 3](#recharts-2--3) (L851)
+    - [react-markdown 9 → 10 + react-syntax-highlighter 16](#react-markdown-9--10--react-syntax-highlighter-16) (L869)
+    - [@visx 3 → 4](#visx-3--4) (L886)
+    - [react-easy-crop 5 → 6](#react-easy-crop-5--6) (L893)
+    - [react-highlight-words 0.21 → 1](#react-highlight-words-021--1) (L906)
+    - [react-linkify-it 1 → 2](#react-linkify-it-1--2) (L912)
+    - [tailwind-merge 2.4 → 2.6](#tailwind-merge-24--26) (L916)
+    - [json-to-csv-export 2 → 3](#json-to-csv-export-2--3) (L924)
+    - [lucide-react 1](#lucide-react-1) (L930)
+  - [Code-quality fixes to make while touching these files](#code-quality-fixes-to-make-while-touching-these-files) (L936)
+  - [Documentation updates](#documentation-updates) (L952)
+  - [Verification commands](#verification-commands) (L975)
+  - [Manual smoke-test checklist](#manual-smoke-test-checklist) (L1004)
+  - [Risks and fallbacks](#risks-and-fallbacks) (L1022)
+  - [Suggested commits](#suggested-commits) (L1051)
+  - [Sources researched](#sources-researched) (L1064)
 <!-- toc:end -->
 
 > Companion to [`PLAN_PACKAGE_UPGRADES.md`](./PLAN_PACKAGE_UPGRADES.md).
@@ -57,12 +57,13 @@
 > ESLint 10, Husky 9, dependency cleanup) must be merged first. The frontend
 > workspace's `tsc`, `build`, and `lint` scripts depend on those versions.
 >
-> **Status (branch `adam/update-packages`): Sentry portion implemented.**
+> **Status (branch `adam/update-packages`): implemented except Tailwind 4.**
 > `@sentry/nextjs` is on 11.23.0 and `next.config.mjs` uses the v11 source-map
 > options with `authToken: process.env.SENTRY_AUTH_TOKEN`; the production build
-> passes. The token still has to exist in the build environment. The antd 6,
-> FullCalendar 7, Tailwind 4, and other major upgrades below are **not** done
-> yet and should be handled by the next agent.
+> passes. The token still has to exist in the build environment. antd 6,
+> FullCalendar 7, Next 16.5 and recharts 3 are done; Tailwind 4 remains in
+> `PLAN_TAILWIND_V4.md`, and the manual smoke checklist below is still worth
+> running before release.
 
 ## What this workstream changes
 

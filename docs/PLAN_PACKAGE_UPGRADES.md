@@ -2,27 +2,29 @@
 
 <!-- toc (updates automatically on commit) -->
 - [Package Upgrade Plan (Master)](#package-upgrade-plan-master) (L1)
-  - [Goals](#goals) (L40)
-  - [Decision log (review 2026-12-03)](#decision-log-review-2026-12-03) (L57)
-  - [Research baseline (2026-12-03)](#research-baseline-2026-12-03) (L73)
-    - [Important version-selection findings](#important-version-selection-findings) (L87)
-  - [Target dependency tables](#target-dependency-tables) (L153)
-    - [Root / tooling](#root--tooling) (L159)
-    - [Server](#server) (L191)
-    - [Common](#common) (L276)
-    - [Frontend](#frontend) (L285)
-  - [Confirmed unused packages (remove)](#confirmed-unused-packages-remove) (L298)
-  - [Phantom dependencies to declare explicitly](#phantom-dependencies-to-declare-explicitly) (L352)
-  - [Phase 0 — shared prerequisites (do this first, merge separately)](#phase-0--shared-prerequisites-do-this-first-merge-separately) (L382)
-  - [Workstream split](#workstream-split) (L443)
-  - [Manual steps and secrets](#manual-steps-and-secrets) (L480)
-  - [Verification matrix](#verification-matrix) (L497)
-  - [Risks and decision gates](#risks-and-decision-gates) (L518)
-  - [Sources researched](#sources-researched) (L558)
-  - [Review decisions and remaining questions](#review-decisions-and-remaining-questions) (L601)
+  - [Goals](#goals) (L42)
+  - [Decision log (review 2026-12-03)](#decision-log-review-2026-12-03) (L59)
+  - [Research baseline (2026-12-03)](#research-baseline-2026-12-03) (L75)
+    - [Important version-selection findings](#important-version-selection-findings) (L89)
+  - [Target dependency tables](#target-dependency-tables) (L155)
+    - [Root / tooling](#root--tooling) (L161)
+    - [Server](#server) (L193)
+    - [Common](#common) (L278)
+    - [Frontend](#frontend) (L287)
+  - [Confirmed unused packages (remove)](#confirmed-unused-packages-remove) (L300)
+  - [Phantom dependencies to declare explicitly](#phantom-dependencies-to-declare-explicitly) (L354)
+  - [Phase 0 — shared prerequisites (do this first, merge separately)](#phase-0--shared-prerequisites-do-this-first-merge-separately) (L384)
+  - [Workstream split](#workstream-split) (L445)
+  - [Manual steps and secrets](#manual-steps-and-secrets) (L482)
+  - [Verification matrix](#verification-matrix) (L499)
+  - [Risks and decision gates](#risks-and-decision-gates) (L520)
+  - [Sources researched](#sources-researched) (L560)
+  - [Review decisions and remaining questions](#review-decisions-and-remaining-questions) (L603)
 <!-- toc:end -->
 
-> Status: research complete, implementation not started.
+> Status: **implemented** on `adam/update-packages` (backend + frontend).
+> `yarn audit` reports 0 vulnerabilities. Tailwind 4 remains deferred to
+> `PLAN_TAILWIND_V4.md`; the manual smoke checklist is the remaining follow-up.
 > Scope: the HelpMe monorepo at `/home/adamf/Projects/helpme new repo/helpme`.
 > The chatbot repo has its own plan in `chatbot/docs/PLAN_PACKAGE_UPGRADES.md`.
 >

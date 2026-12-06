@@ -84,7 +84,7 @@
   "dependencies": {
     "ajv": "^8.17.1",
     "axios": "^1.22.0",
-    "pm2": "^7.1.3",
+    "pm2": "^7.1.4",
     "reflect-metadata": "^0.2.2",
     "rimraf": "^6.1.4",
     "tsx": "^4.23.15",
@@ -93,8 +93,8 @@
   "resolutions": {
     "**/typeorm": "1.1.4",
     "**/zod": "^4.6.7",
-    "**/cheerio": "^1.1.2",
-    "**/cross-spawn": "^7.0.6",
+    "**/cheerio": "^1.2.0",
+    "**/cross-spawn": "^8.0.0",
     "**/degenerator": "^5.0.1",
     "**/form-data": "^4.0.4",
     "**/inline-css": "^4.0.3",
@@ -104,10 +104,22 @@
     "**/pac-resolver": "^7.0.1",
     "**/xml-crypto": "^2.1.6",
     "**/nanoid": "^5.1.5",
-    "**/katex": "^0.16.22",
+    "**/katex": "^0.19.1",
     "**/prismjs": "^1.30.0",
     "**/pug": "^3.0.3",
-    "**/js-yaml": "^4.3.1"
+    "**/js-yaml": "^4.3.3",
+    "**/proxy-addr": "^2.0.8",
+    "**/qs": "^6.17.1",
+    "**/fast-uri": "^3.1.9",
+    "**/undici": "^7.30.1",
+    "**/axios": "^1.22.0",
+    "**/source-map-js": "^1.3.0",
+    "**/moment": "^2.31.0",
+    "**/follow-redirects": "^1.16.3",
+    "**/ws": "^8.23.1",
+    "**/@xmldom/xmldom": "^0.8.15",
+    "**/body-parser": "^2.4.0",
+    "**/@bhunt02/lti-typescript/body-parser": "^1.20.9"
   },
   "percy": {
     "snapshot": {

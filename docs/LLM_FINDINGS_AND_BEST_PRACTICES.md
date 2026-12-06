@@ -2,16 +2,17 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L26)
-  - [Custom Eslint rules](#custom-eslint-rules) (L30)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L36)
-  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L42)
-  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L59)
-  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L77)
-  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L86)
-  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L99)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L106)
-  - [Code style and review](#code-style-and-review) (L132)
+  - [Manual testing](#manual-testing) (L27)
+  - [Custom Eslint rules](#custom-eslint-rules) (L31)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L37)
+  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L43)
+  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L60)
+  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L78)
+  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L87)
+  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L100)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L107)
+  - [Code style and review](#code-style-and-review) (L133)
+  - [Dependencies and security](#dependencies-and-security) (L163)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -158,3 +159,24 @@ is also rendered as a child component, `useParams()` works in both places.
 - **Prefer fewer, broader tests with specific assertion messages.** One test that
   checks several related behaviors avoids repeated database/module startup cost.
   When a test fails, the assertion should say what part of the contract broke.
+
+## Dependencies and security
+
+- **`yarn audit` is clean because root `resolutions` pin transitive fixes.** Do
+  not remove them casually: they update express/body-parser/qs/proxy-addr,
+  axios, undici, fast-uri, xmldom, js-yaml, ws and friends. Re-run
+  `yarn audit` after changing a dependency; the pinned versions were chosen to
+  satisfy the patched ranges reported by the advisory database.
+- **`@bhunt02/lti-typescript` still declares express 4 / TypeORM 0.3 /
+  body-parser 1.x.** The root resolutions keep its transitive copies patched
+  and dedupe TypeORM with the rest of the server; all server tests exercise it.
+  If a future TypeORM or Express major breaks it, fork the library (the author
+  is known to the project) and bump its manifest instead of dropping the
+  resolutions.
+- **`nestjs-command` and `typeorm-factory` have stale peer ranges** (Nest <=11 /
+  TypeORM 0.3). They are still on the supported side of the APIs we use and the
+  CLI/test suites pass; replace them with maintained equivalents if they ever
+  fail at runtime.
+- **bcrypt 6 uses prebuilt bindings.** If `yarn install` drops the native
+  binding and tests fail with `Cannot find module .../bcrypt_lib.node`, run
+  `.node24/bin/node .node24/lib/node_modules/npm/bin/npm-cli.js rebuild bcrypt`.

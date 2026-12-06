@@ -1190,6 +1190,9 @@ export class LMSIntegrationService {
               fieldname: 'file',
               mimetype: f.contentType,
               size: f.size,
+              // Required by the Express.Multer.File shape even though browsers no
+              // longer send Content-Transfer-Encoding (the type is deprecated).
+               
               encoding: '7bit',
               destination: '',
               filename: f.name,

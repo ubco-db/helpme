@@ -193,7 +193,7 @@ export class CourseChatbotSettingsModel extends BaseEntity {
   static getTypeORMMetadata(manager?: EntityManager) {
     return manager
       ? manager.dataSource.getMetadata(CourseChatbotSettingsModel)
-      : CourseChatbotSettingsModel.getRepository()?.manager?.connection?.getMetadata(
+      : CourseChatbotSettingsModel.getRepository()?.manager?.dataSource?.getMetadata(
           CourseChatbotSettingsModel,
         );
   }
