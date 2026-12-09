@@ -185,3 +185,16 @@ is also rendered as a child component, `useParams()` works in both places.
 - **bcrypt 6 uses prebuilt bindings.** If `yarn install` drops the native
   binding and tests fail with `Cannot find module .../bcrypt_lib.node`, run
   `.node24/bin/node .node24/lib/node_modules/npm/bin/npm-cli.js rebuild bcrypt`.
+- **Always spread `jest.requireActual('superagent')` in a `superagent` mock.**
+  `supertest` does `class Test extends require('superagent').Request`. A factory
+  that returns only `{ post }` makes that import throw
+  `Class extends value undefined` as soon as a test also imports `testUtils`.
+  This only surfaced when root `superagent` 10 deduped with supertest's copy;
+  before that supertest had a nested copy the mock did not touch. Override just
+  the methods you need:
+  `jest.mock('superagent', () => ({ ...jest.requireActual('superagent'), post: jest.fn() }))`.
+- **ioredis 6 defaults to RESP3 but keeps RESP2 reply shapes.** The default
+  `replyMapping: "legacy"` returns maps as flat arrays and its built-in
+  `hgetall` transformer still yields an object, so the existing `db`/`pub`/`sub`
+  clients need no changes. Do not set `replyMapping: "resp3"` unless you audit
+  every `config GET`/map-shaped reply.

@@ -54,7 +54,11 @@ import * as request from 'superagent';
 import { AuthStateModel } from './auth-state.entity';
 import { pick } from 'lodash';
 
+// Keep the real module shape (supertest extends `superagent.Request`, and a
+// factory that only exposes `post` makes that import throw) but stub the
+// recaptcha POSTs issued by AuthService.
 jest.mock('superagent', () => ({
+  ...jest.requireActual('superagent'),
   post: jest.fn(),
 }));
 
