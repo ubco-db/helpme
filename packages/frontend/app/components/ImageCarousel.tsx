@@ -225,15 +225,15 @@ export default function ImageCarousel({ images }: ImageCarouselProps) {
         prevArrow={<PrevArrow />}
         nextArrow={<NextArrow />}
         infinite={true}
-        className="text-helpmeblue rounded-sm border-2 border-[#f8f9fb]"
+        className="rounded-xs border-2 border-[#f8f9fb] text-helpmeblue"
         draggable={true}
       >
         {images.map((img, index) => {
           const slideData = getSlideData(img)
           return (
-            <div key={`${index}-${img.src}`} className="outline-none">
+            <div key={`${index}-${img.src}`} className="outline-hidden">
               <figure
-                className="relative m-0 flex w-full cursor-pointer select-none flex-col items-center justify-center bg-white p-0"
+                className="relative m-0 flex w-full cursor-pointer flex-col items-center justify-center bg-white p-0 select-none"
                 style={{ aspectRatio: tallestAspectRatio }}
                 onClick={(e) => openLightbox(index, e.currentTarget)}
               >

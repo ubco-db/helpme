@@ -110,16 +110,16 @@ const ListItem = React.forwardRef<
         ref={ref}
         href={href}
         className={cn(
-          'hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors',
+          'block space-y-1 rounded-md p-3 leading-none no-underline outline-hidden transition-colors select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground',
           className,
         )}
         isSubMenuLink={true}
         {...props}
       >
-        <div className="text-sm font-medium leading-none">
+        <div className="text-sm leading-none font-medium">
           {titleElement ?? title}
         </div>
-        <p className="text-muted-foreground line-clamp-2 text-sm leading-snug">
+        <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
           {children}
         </p>
       </Link>
@@ -144,6 +144,7 @@ const NavBar = ({
   isProfilePage = false,
   orientation = 'horizontal',
   isLti = false,
+  showNotifications = false,
 }: {
   userInfo?: User
   courseId?: number
@@ -156,6 +157,8 @@ const NavBar = ({
   isProfilePage?: boolean
   orientation?: 'horizontal' | 'vertical'
   isLti?: boolean
+  /** Only pages inside AlertsProvider (dashboard/LTI) can render the bell. */
+  showNotifications?: boolean
 }) => {
   const organizationSettings = useOrganizationSettings(
     userInfo?.organization?.orgId ?? -1,
@@ -224,7 +227,7 @@ const NavBar = ({
               </NextLink>
               <NavigationMenuItem>
                 <Link
-                  className="pl-12 !font-bold md:pl-8"
+                  className="pl-12 font-bold! md:pl-8"
                   href={`/`}
                   onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                 >
@@ -234,7 +237,7 @@ const NavBar = ({
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <Link
-                  className="pl-12 !font-bold md:pl-8"
+                  className="pl-12 font-bold! md:pl-8"
                   href={`/about`}
                   onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                 >
@@ -243,13 +246,13 @@ const NavBar = ({
                 </Link>
               </NavigationMenuItem>
 
-              <NavigationMenuItem className="mb-2 md:mb-0 md:ml-auto ">
+              <NavigationMenuItem className="mb-2 md:mb-0 md:ml-auto">
                 <Link
                   href={'/login'}
-                  className="!font-bold "
+                  className="font-bold!"
                   onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                 >
-                  <LogIn strokeWidth={1.5} className="mr-3 " />
+                  <LogIn strokeWidth={1.5} className="mr-3" />
                   Log In
                 </Link>
               </NavigationMenuItem>
@@ -285,7 +288,7 @@ const NavBar = ({
                 <>
                   <NavigationMenuItem>
                     <Link
-                      className="!font-bold "
+                      className="font-bold!"
                       href={`${coursePrefix}/${courseId}`}
                       onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                     >
@@ -315,7 +318,7 @@ const NavBar = ({
                           <NavigationMenuTrigger
                             className={
                               isAQueuePage
-                                ? 'md:border-helpmeblue bg-zinc-300/80 md:border-b-2 md:bg-white'
+                                ? 'bg-zinc-300/80 md:border-b-2 md:border-helpmeblue md:bg-white'
                                 : ''
                             }
                             onFocus={setNavigationSubMenuLeftSide}
@@ -418,7 +421,7 @@ const NavBar = ({
                           className={
                             isACourseSettingsPage
                               ? // the hover:border-none is because the inner link has a hover effect that adds another border
-                                'md:border-helpmeblue bg-zinc-300/80 md:border-b-2 md:bg-white md:hover:border-none md:focus:border-none'
+                                'bg-zinc-300/80 md:border-b-2 md:border-helpmeblue md:bg-white md:hover:border-none md:focus:border-none'
                               : ''
                           }
                         >
@@ -494,7 +497,7 @@ const NavBar = ({
                           className={cn(
                             '!md:pl-8',
                             isAnOrganizationSettingsPage
-                              ? 'md:border-helpmeblue md:border-b-2'
+                              ? 'md:border-b-2 md:border-helpmeblue'
                               : '',
                           )}
                           href={
@@ -521,7 +524,7 @@ const NavBar = ({
                         className={cn(
                           'md:pl-8',
                           isAnAdminPanelPage
-                            ? 'md:border-helpmeblue md:border-b-2'
+                            ? 'md:border-b-2 md:border-helpmeblue'
                             : '',
                         )}
                         onClick={() =>
@@ -535,14 +538,16 @@ const NavBar = ({
                 </>
               ) : null}
               {/* DESKTOP ONLY PART OF NAVBAR */}
-              <NavigationMenuItem className="!ml-auto hidden md:block">
-                <NotificationBell />
-              </NavigationMenuItem>
+              {showNotifications && (
+                <NavigationMenuItem className="ml-auto! hidden md:block">
+                  <NotificationBell />
+                </NavigationMenuItem>
+              )}
               <NavigationMenuItem className="hidden md:block">
                 <NavigationMenuTrigger
                   className={cn(
-                    '!pl-4',
-                    isProfilePage ? 'md:border-helpmeblue md:border-b-2' : '',
+                    'pl-4!',
+                    isProfilePage ? 'md:border-b-2 md:border-helpmeblue' : '',
                   )}
                   onFocus={setNavigationSubMenuRightSide}
                   onClick={setNavigationSubMenuRightSide}
@@ -562,7 +567,7 @@ const NavBar = ({
                     {isLti && (
                       <>
                         <NavigationMenuItem className="hidden w-full md:block">
-                          <div className="!ml-2 flex flex-col px-2 text-xs text-gray-500">
+                          <div className="ml-2! flex flex-col px-2 text-xs text-gray-500">
                             <span className={'flex items-center'}>
                               <MailOutlined className={'mr-2'} />
                               {userInfo.email}
@@ -584,12 +589,12 @@ const NavBar = ({
                 </NavigationMenuContent>
               </NavigationMenuItem>
               {/* MOBILE ONLY PART OF NAVBAR */}
-              <div className="!mb-2 !mt-auto -mr-5 block w-[calc(100%+1.25rem)] border-b border-b-zinc-200 md:hidden" />
+              <div className="mt-auto! -mr-5 mb-2! block w-[calc(100%+1.25rem)] border-b border-b-zinc-200 md:hidden" />
               {!isLti && (
                 <NavigationMenuItem className="md:hidden">
                   <Link
                     href="/profile"
-                    className="!pl-0"
+                    className="pl-0!"
                     onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                   >
                     <SelfAvatar size={40} className="mr-2" />
@@ -600,7 +605,7 @@ const NavBar = ({
               {isLti && (
                 <>
                   <NavigationMenuItem className="w-full md:hidden">
-                    <div className="!ml-2 flex flex-col gap-2 px-2 text-xs text-gray-500">
+                    <div className="ml-2! flex flex-col gap-2 px-2 text-xs text-gray-500">
                       <div className="flex items-center">
                         <SelfAvatar size={20} className="mr-2" />
                         <span>
@@ -716,6 +721,7 @@ const HeaderBar: React.FC = () => {
       isAnAdminPanelPage={isAnAdminPanelPage}
       isProfilePage={isProfilePage}
       isLti={isLti}
+      showNotifications={Boolean(alertsContextValue)}
     />
   ) : (
     // MOBILE HEADER AND NAV DRAWER
@@ -811,13 +817,13 @@ const HeaderBar: React.FC = () => {
                     src={`/api/v1/organization/${userInfo.organization?.orgId}/get_logo`}
                   />
                 )}
-                <span className="text-2xl font-semibold leading-none">
+                <span className="text-2xl leading-none font-semibold">
                   {!userInfo
                     ? 'HelpMe'
                     : userInfo.organization?.organizationName}
                 </span>
               </div>
-              {userInfo && (
+              {userInfo && alertsContextValue && (
                 <div className="">
                   <NotificationBell />
                 </div>
@@ -835,6 +841,7 @@ const HeaderBar: React.FC = () => {
               isProfilePage={isProfilePage}
               setIsDrawerOpen={setIsDrawerOpen}
               isLti={isLti}
+              showNotifications={Boolean(alertsContextValue)}
             />
           </div>
         </DrawerContent>

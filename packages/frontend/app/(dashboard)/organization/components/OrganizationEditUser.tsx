@@ -77,7 +77,7 @@ const OrganizationEditUser: React.FC<OrganizationEditUserProps> = ({
       <Card
         variant="outlined"
         title="Danger Zone"
-        className="border-2 border-rose-500/[.35]"
+        className="border-2 border-rose-500/35"
       >
         <OrganizationEditUserDangerZoneForm
           userData={userData}

@@ -59,7 +59,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     <AlertsProvider>
       <UserInfoProvider profile={profile}>
         <header className={`border-b border-b-zinc-200 bg-white`}>
-          <StandardPageContainer className="!pl-0">
+          <StandardPageContainer className="pl-0!">
             <HeaderBar />
           </StandardPageContainer>
         </header>
@@ -67,7 +67,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <ChatbotContextProvider>
             <div
               className={
-                'mx-auto flex w-full flex-grow flex-col px-1 sm:px-5 md:px-8 xl:max-w-[1500px]'
+                'mx-auto flex w-full grow flex-col px-1 sm:px-5 md:px-8 xl:max-w-[1500px]'
               }
             >
               {children}
@@ -129,7 +129,7 @@ function IFrameWrapper({
       style={{
         transform,
       }}
-      className={'flex flex-grow flex-col'}
+      className={'flex grow flex-col'}
     >
       {children}
     </main>

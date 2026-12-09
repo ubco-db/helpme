@@ -180,12 +180,12 @@ const StatusCard: React.FC<StatusCardProps> = ({
       >
         <UserAvatar
           size={48}
-          className="flex-shrink-0"
+          className="shrink-0"
           username={ta.name}
           photoURL={ta.photoURL}
           userId={ta.id}
         />
-        <div className="ml-2 flex-grow">
+        <div className="ml-2 grow">
           <Row justify="space-between">
             <div className="font-bold text-gray-900">{ta.name}</div>
             <span>

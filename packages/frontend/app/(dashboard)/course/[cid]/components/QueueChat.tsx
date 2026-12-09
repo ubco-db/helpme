@@ -7,7 +7,7 @@ import UserAvatar from '@/app/components/UserAvatar'
 import { API } from '@/app/api'
 import { useQueueChat } from '@/app/hooks/useQueueChat'
 import { CloseOutlined } from '@ant-design/icons'
-import { cn } from '@/app/utils/generalUtils'
+import { cn, getErrorMessage } from '@/app/utils/generalUtils'
 
 const { TextArea } = Input
 import type { MessageCount } from './QueueChats'
@@ -117,7 +117,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
           setInput('')
         })
         .catch((e) => {
-          message.error(e)
+          message.error(getErrorMessage(e))
         })
         .finally(() => {
           setIsLoading(false)
@@ -146,14 +146,14 @@ const QueueChat: React.FC<QueueChatProps> = ({
           header: 'pr-3',
           body: 'px-4 pb-4 pt-1 flex flex-col flex-auto',
         }}
-        className="grow-1 flex min-h-[20vh] w-full flex-auto flex-col"
+        className="flex min-h-[20vh] w-full flex-auto grow flex-col"
         extra={
           <Button onClick={closeChat} type="text" icon={<CloseOutlined />} />
         }
       >
         <div className="flex flex-auto flex-col justify-between md:h-full">
           <div className="no-scrollbar max-h-[50vh] overflow-y-auto">
-            <div className="mb-2 w-full pt-1 text-center text-xs italic text-gray-500">
+            <div className="mb-2 w-full pt-1 text-center text-xs text-gray-500 italic">
               Your chat messages will not be recorded for your privacy but
               please remain respectful. Chat messages will remain until your
               question is resolved.
@@ -166,7 +166,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
                     {message.isStaff == isStaff ? (
                       <div className="mb-2 flex flex-row items-start justify-end gap-2">
                         <div className="flex max-w-[70%] flex-col rounded-xl bg-blue-900 p-2 text-white">
-                          <span className="break-words text-sm">
+                          <span className="text-sm wrap-break-word">
                             {message.message}
                           </span>
                           <span className="text-xs">
@@ -222,7 +222,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
                           }
                         />
                         <div className="flex max-w-[70%] flex-col rounded-xl bg-slate-100 p-2 text-slate-900">
-                          <span className="break-words text-sm">
+                          <span className="text-sm wrap-break-word">
                             {message.message}
                           </span>
                           <span className="text-xs">
@@ -281,7 +281,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
     // if not open, show the pfp of the other person as the button
     <div
       className={cn(
-        hidden ? 'hidden ' : '',
+        hidden ? 'hidden' : '',
         // isChatbotOpen ? 'md:right-[408px]' : 'md:right-40',
         // 'relative bottom-0 md:bottom-4 ',
         'md:mb-7',
@@ -314,13 +314,13 @@ const QueueChat: React.FC<QueueChatProps> = ({
             className={cn(
               disableTheButton
                 ? 'pointer-events-none'
-                : 'ring-helpmeblue-light ring-offset-2 hover:ring focus:ring',
+                : 'ring-helpmeblue-light ring-offset-2 hover:ring-3 focus:ring-3',
               'shadow-lg shadow-slate-400',
-              'md:outline-3 outline-helpmeblue/50 outline outline-4',
-              'rounded-full p-5 md:p-6 ',
+              'outline outline-4 outline-helpmeblue/50 md:outline-3',
+              'rounded-full p-5 md:p-6',
             )}
             // className={cn(
-            //   disableTheButton ? '' : 'hover:ring focus:ring',
+            //   disableTheButton ? '' : 'hover:ring-3 focus:ring-3',
             //   'ring-helpmeblue-light ring-offset-2',
             //   'shadow-lg shadow-slate-400',
             //   'outline-3 outline-helpmeblue/50 outline md:outline-2',

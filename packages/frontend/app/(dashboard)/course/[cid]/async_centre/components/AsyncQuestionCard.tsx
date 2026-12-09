@@ -200,7 +200,7 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
     <div
       id={`async-question-${question.id}`}
       className={cn(
-        'mb-2 mt-2 flex flex-col rounded-lg bg-white px-2 pt-2 shadow-lg',
+        'mt-2 mb-2 flex flex-col rounded-lg bg-white px-2 pt-2 shadow-lg',
         isStaff &&
           (question.status === asyncQuestionStatus.AIAnswered ||
             question.status === asyncQuestionStatus.AIAnsweredNeedsAttention ||
@@ -256,7 +256,7 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
         <Col flex="auto" className="w-full">
           <div className="mb-1 flex flex-col md:mb-4">
             <div className="mb-1 flex justify-between">
-              <div className="flex flex-grow">
+              <div className="flex grow">
                 <Tooltip title={avatarTooltipTitle}>
                   <UserAvatar
                     className={
@@ -305,9 +305,9 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
                     }}
                   />
                 </Tooltip>
-                <div className="flex flex-grow flex-col justify-between md:flex-row">
+                <div className="flex grow flex-col justify-between md:flex-row">
                   <div
-                    className={`flex-grow text-sm italic text-gray-500 md:pt-2.5`}
+                    className={`grow text-sm text-gray-500 italic md:pt-2.5`}
                   >
                     <span className="mr-2 font-semibold">
                       {isUserShown ? (
@@ -315,7 +315,7 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
                       ) : (
                         <>Anonymous {getAnonAnimal(anonId)}</>
                       )}
-                      <span className="font-normal not-italic text-green-500">
+                      <span className="font-normal text-green-500 not-italic">
                         {userId === question.creatorId ? ' (You)' : ''}{' '}
                       </span>
                     </span>
@@ -394,7 +394,7 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
                 ) : null}
               </div>
             </div>
-            <div className="flex-grow">
+            <div className="grow">
               <h4 className="font-bold">{question.questionAbstract}</h4>
               <div className="flex flex-wrap">
                 {question.questionTypes?.map((questionType, index) => (
@@ -509,7 +509,7 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
       {uiState.expandedState !== 'expandedWithCommentsLocked' && (
         <Row className="justify-around">
           <Button
-            className={`text-sm `}
+            className={`text-sm`}
             type="link"
             onClick={(e) => {
               e.stopPropagation()
@@ -522,7 +522,7 @@ const AsyncQuestionCard: React.FC<AsyncQuestionCardProps> = ({
                 ? `Comments (${question.comments.length})`
                 : `Post Comment`}
           </Button>
-          <div className="mr-16 flex flex-grow justify-center">
+          <div className="mr-16 flex grow justify-center">
             {uiState.expandedState ===
             'expandedWithComments' ? null : uiState.expandedState ===
               'expandedNoComments' ? (

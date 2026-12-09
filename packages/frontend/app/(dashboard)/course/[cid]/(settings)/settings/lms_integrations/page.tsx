@@ -472,7 +472,7 @@ export default function CourseLMSIntegrationPage() {
                 This course is currently not integrated with a learning
                 management system (LMS).
               </p>
-              <p className="mb-[-0.25rem]">
+              <p className="-mb-1">
                 Advantages of connecting your HelpMe course with your LMS
                 include:
               </p>

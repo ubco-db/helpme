@@ -479,7 +479,7 @@ export default function ChatbotQuestions(
             View and manage the questions being asked of your chatbot
           </h4>
         </div>
-        <div className="flex flex-grow flex-col items-center gap-2 md:flex-row">
+        <div className="flex grow flex-col items-center gap-2 md:flex-row">
           <ChatbotHelpTooltip forPage="edit_chatbot_questions" />
           <Input
             className="flex-1"
@@ -513,7 +513,7 @@ export default function ChatbotQuestions(
             return !record.children ? null : !record.children[0].children ? (
               expanded ? (
                 <button
-                  className=" ant-table-row-expand-icon ant-table-row-expand-icon-expanded bg-sky-100"
+                  className="ant-table-row-expand-icon ant-table-row-expand-icon-expanded bg-sky-100"
                   onClick={(e) => {
                     e.stopPropagation()
                     handleRowExpand(record)

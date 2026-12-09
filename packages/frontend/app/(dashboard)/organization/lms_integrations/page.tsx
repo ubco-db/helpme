@@ -314,7 +314,7 @@ export default function LMSIntegrationsPage(): ReactElement {
                 <div className={'grid grid-cols-1 gap-4'}>
                   <Button
                     className={
-                      'border-helpmeblue text-helpmeblue md:hover:bg-helpmeblue md:hover:border-helpmeblue border-2 bg-white p-4 transition-all md:hover:text-white'
+                      'border-2 border-helpmeblue bg-white p-4 text-helpmeblue transition-all md:hover:border-helpmeblue md:hover:bg-helpmeblue md:hover:text-white'
                     }
                     onClick={() => {
                       modalCleanup()
@@ -342,7 +342,7 @@ export default function LMSIntegrationsPage(): ReactElement {
           <div>
             <Button
               className={
-                'border-helpmeblue text-helpmeblue md:hover:bg-helpmeblue md:hover:border-helpmeblue border-2 bg-white p-4 transition-all md:hover:text-white'
+                'border-2 border-helpmeblue bg-white p-4 text-helpmeblue transition-all md:hover:border-helpmeblue md:hover:bg-helpmeblue md:hover:text-white'
               }
               onClick={() => {
                 modalCleanup()
@@ -366,7 +366,7 @@ export default function LMSIntegrationsPage(): ReactElement {
               .filter((v) => v.accessTokenId == token.id).length
             return (
               <List.Item
-                className={'rounded-lg border-2 border-gray-100 shadow-sm'}
+                className={'rounded-lg border-2 border-gray-100 shadow-xs'}
               >
                 <div className={'flex w-full items-center justify-between'}>
                   <span className={'w-1/4'}>

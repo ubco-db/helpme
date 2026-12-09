@@ -202,7 +202,7 @@ const PostResponseModal: React.FC<PostResponseModalProps> = ({
               checked={saveToChatbot}
               onChange={(e) => setSaveToChatbot(e.target.checked)}
               // Antd checkboxes will automatically put its children into a span with some padding, so this targets it to get rid of the padding
-              className="[&>span]:!px-0 [&>span]:text-center"
+              className="[&>span]:px-0! [&>span]:text-center"
             >
               <Tooltip
                 placement="bottom"

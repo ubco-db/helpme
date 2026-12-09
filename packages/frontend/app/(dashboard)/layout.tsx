@@ -111,15 +111,15 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
     <UserInfoProvider profile={profile}>
       <AlertsProvider>
         <header className={`border-b border-b-zinc-200 bg-white`}>
-          <StandardPageContainer className="!pl-0">
+          <StandardPageContainer className="pl-0!">
             <Link href={'#skip-link-target'} className="skip-link">
               Skip to main content
             </Link>
             <HeaderBar />
           </StandardPageContainer>
         </header>
-        {/* This flex flex-grow is needed so that the scroll bar doesn't show up on every page */}
-        <main className="flex flex-grow flex-col">
+        {/* This flex grow is needed so that the scroll bar doesn't show up on every page */}
+        <main className="flex grow flex-col">
           <ChatbotContextProvider>
             {pathname === '/courses' && (
               <Image
@@ -135,7 +135,7 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
             URLSegments[4] === 'chatbot_questions' ? (
               <div className="p-1">{children}</div>
             ) : (
-              <StandardPageContainer className="flex-grow">
+              <StandardPageContainer className="grow">
                 {children}
               </StandardPageContainer>
             )}

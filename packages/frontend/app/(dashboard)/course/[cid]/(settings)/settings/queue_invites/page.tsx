@@ -119,7 +119,7 @@ export default function QueueInvitesPage(
         <title>{`HelpMe | Editing ${course.name} Queue Invites`}</title>
         <div className="flex flex-col items-center justify-between md:flex-row">
           <h1>Queue Invites</h1>
-          <div className="flex flex-col items-center justify-center gap-2 rounded bg-white p-3 shadow-sm md:flex-row">
+          <div className="flex flex-col items-center justify-center gap-2 rounded bg-white p-3 shadow-xs md:flex-row">
             {course.queues && course.queues.length > 0 && (
               <>
                 <Select
@@ -226,7 +226,7 @@ export default function QueueInvitesPage(
           </div>
         </div>
         <Divider className="my-2" />
-        <div className="mt-2 rounded bg-white shadow-sm">
+        <div className="mt-2 rounded bg-white shadow-xs">
           {/* Not sure if I want to display something if none are found */}
           <ConfigProvider
             renderEmpty={() => (

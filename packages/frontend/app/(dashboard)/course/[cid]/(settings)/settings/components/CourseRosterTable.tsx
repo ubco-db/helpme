@@ -239,17 +239,17 @@ const RosterItem: React.FC<{
               )}
             </span>
           }
-          className="flex min-w-0 flex-grow items-center"
+          className="flex min-w-0 grow items-center"
         />
         {isSensitiveInfoHidden ? (
-          <div className="max-w-[45%] break-all text-right text-gray-600">
+          <div className="max-w-[45%] text-right break-all text-gray-600">
             {item.email
               ?.substring(0, item.email?.indexOf('@'))
               .replace(/./g, '*')}
             {item.email?.substring(item.email?.indexOf('@'))}
           </div>
         ) : (
-          <div className="max-w-[45%] break-all text-right text-gray-600">
+          <div className="max-w-[45%] text-right break-all text-gray-600">
             {item.email}
           </div>
         )}
@@ -306,7 +306,7 @@ const RosterItem: React.FC<{
                 })
               },
             }}
-            className="flex-grow-0"
+            className="grow-0"
           >
             <a
               className="ant-dropdown-link"

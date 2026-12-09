@@ -216,7 +216,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ className }) => {
               <Spin size="small" />
             </div>
           ) : (
-            <ul className="flex max-h-[28.5rem] w-full flex-col gap-y-2 overflow-y-auto">
+            <ul className="flex max-h-114 w-full flex-col gap-y-2 overflow-y-auto">
               {pagesOfFeedAlerts.length === 0 ? (
                 <Empty
                   description="You're all caught up!"
@@ -226,7 +226,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ className }) => {
                 pagesOfFeedAlerts[currentPageIdx].map((item) => (
                   <li
                     key={item.alertId}
-                    className={`flex w-full flex-col items-center rounded-md bg-slate-50 p-2 shadow ${item.readAt ? 'bg-opacity-50' : 'border border-blue-200 bg-opacity-80'}`}
+                    className={`flex w-full flex-col items-center rounded-md bg-slate-50 p-2 shadow ${item.readAt ? 'bg-slate-50/50' : 'border border-blue-200 bg-slate-50/80'}`}
                   >
                     <p
                       className={`w-full text-sm ${item.readAt ? 'text-zinc-800' : ''}`}

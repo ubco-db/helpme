@@ -523,7 +523,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                     />
                   </Form.Item>
                   <CloseOutlined
-                    className="text-md mb-[1.5rem] text-gray-600"
+                    className="text-md mb-6 text-gray-600"
                     onClick={() => remove(name)}
                   />
                 </Space>
@@ -670,7 +670,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                               'Task names must be less than 20 characters',
                           },
                         ]}
-                        className="w-16 md:w-[8.5rem]"
+                        className="w-16 md:w-34"
                       >
                         <Input placeholder="Task 1" maxLength={20} />
                       </Form.Item>
@@ -678,7 +678,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                         {...restField}
                         name={[name, 'short_display_name']}
                         label={index === 0 ? 'Short Name' : ''}
-                        className="w-12 md:min-w-[7.5rem]"
+                        className="w-12 md:min-w-30"
                         tooltip={`The short display name of the task (e.g. "1", "2", etc.) used in certain parts of the UI. Try to keep this no more than 1 or 2 characters.`}
                         rules={[
                           {
@@ -752,7 +752,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                         />
                       </Form.Item>
                       <CloseOutlined
-                        className={`text-md mb-[1.5rem] ml-6 text-gray-600 ${index === 0 ? 'mt-7' : ''}`}
+                        className={`text-md mb-6 ml-6 text-gray-600 ${index === 0 ? 'mt-7' : ''}`}
                         onClick={() => remove(name)}
                       />
                     </Space>
@@ -839,7 +839,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
             ),
             children: (
               <Form.Item
-                className="!mb-0 !pb-0"
+                className="mb-0! pb-0!"
                 name="queue_config"
                 rules={[
                   {
@@ -999,7 +999,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                   </>
                 }
               >
-                <TextArea className="!h-[30rem] w-full" spellCheck="false" />
+                <TextArea className="h-120! w-full" spellCheck="false" />
               </Form.Item>
             ),
           },

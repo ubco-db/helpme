@@ -9,6 +9,7 @@ import { Button, Form, Input, Modal, Select, Switch, Tooltip } from 'antd'
 import { message } from '@/app/utils/antdApp'
 import { InfoCircleOutlined, UndoOutlined } from '@ant-design/icons'
 import { useEffect, useState } from 'react'
+import { getErrorMessage } from '@/app/utils/generalUtils'
 
 type UpsertLtiPlatformModalProps = {
   focus?: LtiPlatform
@@ -90,7 +91,7 @@ const UpsertLtiPlatformModal: React.FC<UpsertLtiPlatformModalProps> = ({
         }
       })
       .catch((err) => {
-        message.error(err)
+        message.error(getErrorMessage(err))
       })
   }
 

@@ -174,7 +174,7 @@ const LMSRosterTable: React.FC<LMSRosterTableProps> = ({
               {hasTwin && item.email != undefined && `(${item.email})`}
             </span>
           }
-          className="flex flex-grow items-center"
+          className="flex grow items-center"
         />
         {userInfo.id !== item.id && item.id != -1 && (
           <Button

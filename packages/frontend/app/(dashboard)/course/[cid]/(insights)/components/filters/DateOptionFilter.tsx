@@ -102,7 +102,7 @@ const DateOptionFilter: React.FC<DateOptionFilterProps> = ({
       <div className="flex flex-row gap-4">
         {!customOnly && (
           <Select
-            className="min-w-32 flex-grow"
+            className="min-w-32 grow"
             value={selectedOption}
             onChange={(value) => {
               setSelectedOption(value)

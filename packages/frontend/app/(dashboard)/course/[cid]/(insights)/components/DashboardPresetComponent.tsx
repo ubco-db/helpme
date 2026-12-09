@@ -132,7 +132,7 @@ const DashboardPresetComponent: React.FC<DashboardPresetComponentProps> = ({
   }
 
   const isOpenClass =
-    'flex flex-col gap-4 rounded-lg border-2 border-zinc-300 border-opacity-50 bg-white p-4 shadow-lg'
+    'flex flex-col gap-4 rounded-lg border-2 border-zinc-300/50 bg-white p-4 shadow-lg'
   const pillContainerClass = 'flex flex-row flex-wrap gap-2 justify-end'
   const pillLabelClass =
     'rounded-md py-1 px-2 border-2 border-blue-400 bg-blue-50 text-center flex justify-center items-center'
@@ -258,7 +258,7 @@ const DashboardPresetComponent: React.FC<DashboardPresetComponentProps> = ({
         </Modal>
       )}
       <div className={'sticky top-2 z-10 float-right h-0 overflow-visible'}>
-        <div className="relative top-[-100%] flex flex-row">
+        <div className="relative -top-full flex flex-row">
           <div className={isOpen ? isOpenClass : ''}>
             <div className={'flex flex-row justify-between gap-3'}>
               {isOpen && (
@@ -268,7 +268,7 @@ const DashboardPresetComponent: React.FC<DashboardPresetComponentProps> = ({
               )}
               <Button
                 className={
-                  'text-helpmeblue border-helpmeblue hover:bg-helpmeblue aspect-square h-min w-min border-0 p-1 hover:border-white hover:text-white'
+                  'aspect-square h-min w-min border-0 border-helpmeblue p-1 text-helpmeblue hover:border-white hover:bg-helpmeblue hover:text-white'
                 }
                 onClick={() => setIsOpen(!isOpen)}
               >
@@ -317,7 +317,7 @@ const DashboardPresetComponent: React.FC<DashboardPresetComponentProps> = ({
                   <div className={'flex flex-row gap-2'}>
                     <Button
                       className={
-                        'text-helpmeblue border-helpmeblue hover:bg-helpmeblue transition-all hover:border-white hover:text-white'
+                        'border-helpmeblue text-helpmeblue transition-all hover:border-white hover:bg-helpmeblue hover:text-white'
                       }
                       onClick={() => {
                         setSelectedInsights(

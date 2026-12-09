@@ -69,7 +69,7 @@ const UserAccessTokens: React.FC = () => {
           dataSource={lmsTokens}
           renderItem={(token) => (
             <List.Item
-              className={'rounded-lg border-2 border-gray-100 shadow-sm'}
+              className={'rounded-lg border-2 border-gray-100 shadow-xs'}
             >
               <div className={'flex w-full items-center justify-between'}>
                 <span>

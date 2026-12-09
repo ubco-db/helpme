@@ -33,7 +33,7 @@ const CheckInModal: React.FC<CheckInModalProps> = ({
       onOk={() => onSubmit(queueToCheckInto)}
     >
       <div className="flex flex-row flex-wrap items-end justify-between">
-        <div className="flex flex-grow flex-col justify-start">
+        <div className="flex grow flex-col justify-start">
           <h3>Select a Queue to check in to</h3>
           <Select
             style={{ width: 300 }}

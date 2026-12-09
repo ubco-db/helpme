@@ -335,7 +335,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       <div
         className={cn(
           variant === 'small'
-            ? 'fixed bottom-0 z-40 max-h-[90vh] w-screen md:bottom-1 md:right-1 md:max-w-[400px]'
+            ? 'fixed bottom-0 z-40 max-h-[90vh] w-screen md:right-1 md:bottom-1 md:max-w-[400px]'
             : variant === 'big'
               ? 'flex h-[80vh] w-screen flex-col overflow-auto md:w-[90%]'
               : variant === 'huge'
@@ -443,7 +443,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 <Button
                   danger
                   type="link"
-                  className="ml-3 mr-3 px-0 md:ml-0 md:px-2"
+                  className="mr-3 ml-3 px-0 md:ml-0 md:px-2"
                 >
                   Reset Chat
                 </Button>
@@ -468,7 +468,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             <div
               className={cn(
                 'overflow-y-auto',
-                variant === 'small' ? 'max-h-[70vh]' : 'grow-1',
+                variant === 'small' ? 'max-h-[70vh]' : 'grow',
               )}
             >
               {messages &&
@@ -495,7 +495,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                         />
                       </div>
                     ) : (
-                      <div className="group mb-3 flex flex-grow items-start">
+                      <div className="group mb-3 flex grow items-start">
                         {item.thinkText ? (
                           <Tooltip
                             title={'Chatbot thoughts: ' + item.thinkText}
@@ -509,7 +509,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                                 className="min-w-6"
                                 icon={<RobotOutlined />}
                               />
-                              <div className="absolute right-0 top-0 -translate-y-1/4 translate-x-1/4 transform text-xs">
+                              <div className="absolute top-0 right-0 translate-x-1/4 -translate-y-1/4 transform text-xs">
                                 🧠
                               </div>
                             </div>
@@ -724,14 +724,14 @@ const Chatbot: React.FC<ChatbotProps> = ({
       </div>
     ) : (
       <div
-        className="fixed bottom-5 md:bottom-8 md:right-1 md:flex md:justify-end"
+        className="fixed bottom-5 md:right-1 md:bottom-8 md:flex md:justify-end"
         style={{ zIndex: 1050 }}
       >
         <Button
           type="primary"
           icon={<Bot className="mt-0.5" />}
           size="large"
-          className="z-50 mr-5 hidden rounded-sm shadow-md shadow-slate-400 md:flex"
+          className="z-50 mr-5 hidden rounded-xs shadow-md shadow-slate-400 md:flex"
           onClick={() => setIsOpen(true)}
         >
           Chatbot

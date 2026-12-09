@@ -139,7 +139,7 @@ const LoginPage: React.FC = () => {
         smartlySetOrganization(organizations)
         setHasRetrievedOrganizations(true)
       } catch (error: any) {
-        message.error(error)
+        message.error(getErrorMessage(error))
         setErrorGettingOrgs(true)
         return
       }
@@ -440,7 +440,7 @@ const LoginPage: React.FC = () => {
               )}
 
               {organization && organization.legacyAuthEnabled && (
-                <p className="my-5 font-medium uppercase text-stone-400">
+                <p className="my-5 font-medium text-stone-400 uppercase">
                   Or login with email
                 </p>
               )}
@@ -511,7 +511,7 @@ const LoginPage: React.FC = () => {
                   <Form.Item>
                     <Button
                       htmlType="submit"
-                      className="h-auto w-full items-center justify-center rounded-lg border px-2 py-2 "
+                      className="h-auto w-full items-center justify-center rounded-lg border px-2 py-2"
                     >
                       <span className="font-semibold">Log in</span>
                     </Button>

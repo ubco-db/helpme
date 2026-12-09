@@ -7,7 +7,7 @@ export default function Login() {
   return (
     <>
       <header className={`border-b border-b-zinc-200 bg-white`}>
-        <StandardPageContainer className="!pl-0">
+        <StandardPageContainer className="pl-0!">
           <HeaderBar />
         </StandardPageContainer>
       </header>

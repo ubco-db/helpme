@@ -136,8 +136,8 @@ const QueueCard: React.FC<QueueCardProps> = ({
         }
       >
         <div className="flex flex-row items-center justify-start">
-          <div className=" mr-3 text-sm">
-            <span className=" text-base">{queue.staffList.length} </span>
+          <div className="mr-3 text-sm">
+            <span className="text-base">{queue.staffList.length} </span>
             staff checked in{queue.staffList.length > 0 ? ':' : ''}
           </div>
           <div>
@@ -156,13 +156,13 @@ const QueueCard: React.FC<QueueCardProps> = ({
         </div>
 
         <Row justify="space-between" align="middle">
-          <Divider className="mb-0 mt-3" />
+          <Divider className="mt-3 mb-0" />
           {/* If notes being edited, show input box.
             Else if there are notes, show the notes.
             Else if you're a TA, show placeholder.
             Else show nothing */}
           {editingNotes ? (
-            <div className="mr-2.5 mt-2.5 flex flex-grow flex-row">
+            <div className="mt-2.5 mr-2.5 flex grow flex-row">
               <Input.TextArea
                 className="my-auto ml-2.5 rounded-md border border-[#b8c4ce]"
                 defaultValue={queue.notes}
@@ -171,7 +171,7 @@ const QueueCard: React.FC<QueueCardProps> = ({
               />
             </div>
           ) : queue.notes ? (
-            <div className="whitespace-pre-wrap break-words text-[rgb(125,125,125)]">
+            <div className="wrap-break-word whitespace-pre-wrap text-[rgb(125,125,125)]">
               <NotificationOutlined /> <i>{queue.notes}</i>
             </div>
           ) : isStaff ? (

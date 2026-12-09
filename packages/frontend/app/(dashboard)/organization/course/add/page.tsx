@@ -386,7 +386,7 @@ export default function AddCoursePage(): ReactElement {
                   </Col>
                   <Col xs={{ span: 24 }} sm={{ span: 24 }}>
                     <h3 className="text-lg font-semibold">Features</h3>
-                    <div className="flex min-w-full flex-col gap-2 md:min-w-[34rem]">
+                    <div className="flex min-w-full flex-col gap-2 md:min-w-136">
                       <div className="w-full">
                         <Form.Item
                           labelCol={{ xs: 20, md: 18, lg: 12, xl: 6 }}
@@ -400,7 +400,7 @@ export default function AddCoursePage(): ReactElement {
                           <Checkbox />
                         </Form.Item>
                         <Divider
-                          className="mx-auto w-1/2 min-w-40 border-gray-300 "
+                          className="mx-auto w-1/2 min-w-40 border-gray-300"
                           size="small"
                           variant="dashed"
                         />
@@ -434,7 +434,7 @@ export default function AddCoursePage(): ReactElement {
                           <Checkbox />
                         </Form.Item>
                         <Divider
-                          className="mx-auto w-1/2 min-w-40 border-gray-300 "
+                          className="mx-auto w-1/2 min-w-40 border-gray-300"
                           size="small"
                           variant="dashed"
                         />
@@ -516,7 +516,7 @@ export default function AddCoursePage(): ReactElement {
                           />
                         </Form.Item>
                         <Divider
-                          className="mx-auto w-1/2 min-w-40 border-gray-300 "
+                          className="mx-auto w-1/2 min-w-40 border-gray-300"
                           size="small"
                           variant="dashed"
                         />
@@ -526,7 +526,7 @@ export default function AddCoursePage(): ReactElement {
                 </Row>
                 <Row>
                   <Col xs={{ span: 24 }} sm={{ span: 24 }}>
-                    <Form.Item className="mb-0 mt-2 justify-self-center">
+                    <Form.Item className="mt-2 mb-0 justify-self-center">
                       <Button type="primary" htmlType="submit" size="large">
                         Add Course
                       </Button>

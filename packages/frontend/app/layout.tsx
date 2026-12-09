@@ -12,7 +12,7 @@ import { Suspense } from 'react'
 
 const interFontSans = Inter({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-inter',
 })
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ export default function RootLayout({
     <html lang="en" id="html">
       <body
         className={cn(
-          'bg-background flex flex-grow flex-col font-sans antialiased',
+          'bg-background flex grow flex-col font-sans antialiased',
           interFontSans.variable,
         )}
       >

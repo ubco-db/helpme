@@ -174,11 +174,11 @@ const JoinTagGroupButton: React.FC<JoinTagGroupButtonProps> = ({
       className={cn(
         'mr-1 flex w-16 flex-nowrap items-center justify-center gap-1 rounded-md border border-gray-200 md:mr-0',
         isDone
-          ? '!border-green-600/60 text-[#3D9B3B]'
+          ? 'border-green-600/60! text-[#3D9B3B]'
           : isJoined
-            ? '!border-red-500 text-red-500 hover:!border-red-300 hover:text-red-400 focus:!border-red-300 focus:text-red-400'
-            : '!border-blue-500 text-[#1480e4] hover:!border-sky-400 hover:text-sky-400 focus:!border-sky-400 focus:text-sky-400',
-        isDone ? '' : 'disabled:!border-gray-300 disabled:text-gray-400',
+            ? 'border-red-500! text-red-500 hover:border-red-300! hover:text-red-400 focus:border-red-300! focus:text-red-400'
+            : 'border-blue-500! text-[#1480e4] hover:border-sky-400! hover:text-sky-400 focus:border-sky-400! focus:text-sky-400',
+        isDone ? '' : 'disabled:border-gray-300! disabled:text-gray-400',
         beingHelped || isDone || disabled
           ? ''
           : isJoined

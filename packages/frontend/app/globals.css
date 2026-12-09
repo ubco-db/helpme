@@ -1,21 +1,50 @@
-@import 'antd/dist/reset.css';
+@import 'antd/dist/reset.css' layer(base);
 
-::before,
-::after {
-  box-sizing: border-box; /* 1 */
-  border-width: 0; /* 2 */
-  border-style: solid; /* 2 */
-  border-color: theme('borderColor.DEFAULT', currentColor); /* 2 */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@config '../tailwind.config.ts';
+
+/* Next's font variable is `--font-inter`; v4 uses `--font-sans` for the utility. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-::before,
-::after {
-  --tw-content: '';
+/* v4 removed the JS `container` config; keep the previous centered/1400px look. */
+@utility container {
+  /* v4 ships a built-in container with per-breakpoint max widths; reset them
+     so the old behavior (full width until 2xl) is preserved. */
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: 2rem;
+
+  @media (min-width: 96rem) {
+    max-width: 1400px;
+  }
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@layer base {
+  /* v4 defaults borders to currentcolor; keep the v3 gray-200 default. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  ::before,
+  ::after {
+    box-sizing: border-box; /* 1 */
+    border-width: 0; /* 2 */
+    border-style: solid; /* 2 */
+  }
+
+  ::before,
+  ::after {
+    --tw-content: '';
+  }
+}
 
 :root {
   /* styles used by some shadcn components but can also be used elsewhere.

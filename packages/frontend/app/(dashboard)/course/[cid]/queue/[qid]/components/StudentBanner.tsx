@@ -88,8 +88,8 @@ const StudentBanner: React.FC<StudentBannerProps> = ({
   }
 
   return (
-    <div className="mb-1 w-full md:mb-2 md:mt-4">
-      <div className="bg-helpmeblue  relative flex min-h-[3rem] items-center justify-between rounded-t-md pl-4 pr-1.5 shadow-md md:min-h-14 md:pl-6">
+    <div className="mb-1 w-full md:mt-4 md:mb-2">
+      <div className="relative flex min-h-12 items-center justify-between rounded-t-md bg-helpmeblue pr-1.5 pl-4 shadow-md md:min-h-14 md:pl-6">
         <div className="text-xl text-white md:text-2xl">
           {getTitle(studentQuestion?.status, studentDemo?.status)}
         </div>
@@ -268,7 +268,7 @@ const QuestionDetailCard: React.FC<QuestionDetailCardProps> = ({
           {spot !== undefined && (
             <div className="flex w-[50px] flex-col items-center justify-center">
               <div
-                className="text-2xl font-bold leading-none"
+                className="text-2xl leading-none font-bold"
                 aria-live="polite"
                 aria-label={`Your ${
                   question.isTaskQuestion ? 'demo' : 'question'
@@ -290,7 +290,7 @@ const QuestionDetailCard: React.FC<QuestionDetailCardProps> = ({
                     <div className="relative ml-2 inline-flex items-center justify-center">
                       <div className="absolute inset-0 animate-ping rounded-full bg-white opacity-50 before:content-['']"></div>
                       <CircleButton
-                        className="!ml-0"
+                        className="ml-0!"
                         icon={<EditOutlined />}
                         onClick={edit}
                       />
@@ -304,7 +304,7 @@ const QuestionDetailCard: React.FC<QuestionDetailCardProps> = ({
                       <div className="absolute inset-0 animate-ping rounded-full bg-white opacity-50 before:content-['']"></div>
                       <CircleButton
                         customVariant="primary"
-                        className="!ml-0"
+                        className="ml-0!"
                         icon={<UndoOutlined />}
                         loading={isRejoinLoading}
                         onClick={async () => {

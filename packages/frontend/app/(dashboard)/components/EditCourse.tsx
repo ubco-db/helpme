@@ -249,7 +249,7 @@ const EditCourse: React.FC<EditCourseProps> = ({
         <Card
           variant="outlined"
           title="Danger Zone"
-          className="border-2 border-rose-500/[.35]"
+          className="border-2 border-rose-500/35"
         >
           <ArchiveCourse
             courseData={courseData}

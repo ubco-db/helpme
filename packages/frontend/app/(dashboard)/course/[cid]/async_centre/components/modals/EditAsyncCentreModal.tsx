@@ -206,7 +206,7 @@ const EditAsyncCentreModal: React.FC<EditAsyncCentreModalProps> = ({
                     />
                   </Form.Item>
                   <CloseOutlined
-                    className="text-md mb-[1.5rem] text-gray-600"
+                    className="text-md mb-6 text-gray-600"
                     onClick={() => remove(name)}
                   />
                 </Space>

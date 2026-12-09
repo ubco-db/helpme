@@ -223,7 +223,7 @@ const CreateQueueModal: React.FC<CreateQueueModalProps> = ({
         ]}
       >
         <TextArea
-          className="!h-[30rem] w-full"
+          className="h-120! w-full"
           spellCheck="false"
           allowClear
           placeholder={JSON.stringify(

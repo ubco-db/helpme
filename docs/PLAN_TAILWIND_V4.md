@@ -24,9 +24,9 @@
   - [Sources researched](#sources-researched) (L417)
 <!-- toc:end -->
 
-> Status: deferred. Do not start until
-> [`PLAN_PACKAGE_UPGRADES_FRONTEND.md`](./PLAN_PACKAGE_UPGRADES_FRONTEND.md) is
-> merged and the frontend builds cleanly.
+> Status: **implemented** on `adam/update-packages`. The JS config is loaded
+> through `@config`, `container`/font theme live in CSS, and the utility renames
+> from this plan are applied. Visual checks are the remaining follow-up.
 >
 > Scope: `packages/frontend` Tailwind configuration, PostCSS, `globals.css`,
 > class names, `tailwind-merge`, and `prettier-plugin-tailwindcss`. The root

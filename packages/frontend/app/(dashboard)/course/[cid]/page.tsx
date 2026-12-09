@@ -122,9 +122,9 @@ export default function CoursePage(props: CoursePageProps): ReactElement {
         <title>{`HelpMe | ${course.name}`}</title>
         {(!onlyChatBotEnabled && (
           <div className="mt-1 md:mt-8">
-            <Row gutter={64} className="!mx-0 md:!mx-2 lg:!mx-4 xl:!mx-8">
+            <Row gutter={64} className="mx-0! md:mx-2! lg:mx-4! xl:mx-8!">
               <Col
-                className="mb-4 !px-0 md:!px-2 lg:!px-4 xl:!px-8"
+                className="mb-4 px-0! md:px-2! lg:px-4! xl:px-8!"
                 md={12}
                 xs={24}
               >
@@ -183,7 +183,7 @@ export default function CoursePage(props: CoursePageProps): ReactElement {
                   )}
                 </Row>
                 <Row justify="space-between">
-                  <h1 className="overflow-hidden whitespace-nowrap text-2xl font-semibold text-[#212934] md:text-3xl">
+                  <h1 className="overflow-hidden text-2xl font-semibold whitespace-nowrap text-[#212934] md:text-3xl">
                     {course?.name} Help Centre
                   </h1>
                   {courseFeatures.queueEnabled && (
@@ -194,7 +194,7 @@ export default function CoursePage(props: CoursePageProps): ReactElement {
                   <div>
                     <i>
                       You are a{' '}
-                      <span className="text-helpmeblue font-bold">
+                      <span className="font-bold text-helpmeblue">
                         {role.charAt(0).toUpperCase() + role.slice(1)}
                       </span>{' '}
                       for this course
@@ -268,7 +268,7 @@ export default function CoursePage(props: CoursePageProps): ReactElement {
                 }
               </Col>
               <Col
-                className="mb-4 h-[100vh] !px-0 md:!px-2 lg:!px-4 xl:!px-8"
+                className="mb-4 h-screen px-0! md:px-2! lg:px-4! xl:px-8!"
                 md={12}
                 sm={24}
               >
@@ -310,7 +310,7 @@ export default function CoursePage(props: CoursePageProps): ReactElement {
           </div>
         )) || (
           // only show if only the chatbot is enabled
-          <div className="mt-3 flex h-[100vh] flex-col items-center justify-items-end">
+          <div className="mt-3 flex h-screen flex-col items-center justify-items-end">
             <Chatbot
               key={cid}
               cid={cid}

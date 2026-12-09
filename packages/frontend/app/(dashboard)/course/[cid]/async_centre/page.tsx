@@ -305,7 +305,7 @@ export default function AsyncCentrePage(
             questionTypes.filter((tag) => value.includes(tag.id)),
           )
         }}
-        className="min-w-40 flex-grow"
+        className="min-w-40 grow"
         allowClear
         tagRender={(props) => {
           const tag = questionTypes.find((tag) => tag.id === props.value)
@@ -432,7 +432,7 @@ export default function AsyncCentrePage(
                     Settings
                   </EditQueueButton>
                   <Checkbox
-                    className="text-lg md:mb-4 md:mt-2"
+                    className="text-lg md:mt-2 md:mb-4"
                     checked={showStudents}
                     onChange={(e) => setShowStudents(e.target.checked)}
                   >
@@ -464,13 +464,13 @@ export default function AsyncCentrePage(
           }
         />
         <VerticalDivider />
-        <div className="flex flex-grow flex-col md:mt-4">
+        <div className="flex grow flex-col md:mt-4">
           {/* Filters on DESKTOP ONLY */}
           <div className="mb-4 hidden items-center gap-x-4 md:flex">
-            <h3 className="hidden flex-shrink-0 text-lg font-bold md:block">
+            <h3 className="hidden shrink-0 text-lg font-bold md:block">
               Filter Questions
             </h3>
-            <div className="hidden flex-grow items-center gap-x-4 md:flex">
+            <div className="hidden grow items-center gap-x-4 md:flex">
               <RenderQuestionStatusFilter />
               {isStaff && <RenderVisibleFilter />}
               {!isStaff && <RenderCreatorFilter />}
@@ -478,7 +478,7 @@ export default function AsyncCentrePage(
             </div>
           </div>
           <div className="mb-1 flex items-center gap-x-2">
-            <h3 className="flex-shrink-0 text-lg font-bold">Sort By</h3>
+            <h3 className="shrink-0 text-lg font-bold">Sort By</h3>
             <Select
               value={sortBy}
               className="w-28"
@@ -508,8 +508,8 @@ export default function AsyncCentrePage(
             </Popover>
           </div>
 
-          <div className="flex flex-grow flex-col justify-between">
-            <div className="flex flex-grow flex-col">
+          <div className="flex grow flex-col justify-between">
+            <div className="flex grow flex-col">
               {paginatedQuestions.map((question) => (
                 <AsyncQuestionCard
                   key={question.id}
@@ -530,13 +530,13 @@ export default function AsyncCentrePage(
 
               {asyncQuestions.length === 0 &&
               hiddenPrivateQuestionsCount === 0 ? (
-                <div className="flex flex-grow items-center justify-center">
+                <div className="flex grow items-center justify-center">
                   <Empty description="No questions have been posted here yet" />
                 </div>
               ) : (
                 asyncQuestions.length === 0 &&
                 hiddenPrivateQuestionsCount > 0 && (
-                  <div className="flex flex-grow items-center justify-center">
+                  <div className="flex grow items-center justify-center">
                     <Empty
                       description={
                         <div className="text-center">
@@ -594,7 +594,7 @@ export default function AsyncCentrePage(
                 showTotal={(total, range) =>
                   `${range[0]}-${range[1]} of ${total} questions`
                 }
-                className="mb-2 mt-4 text-center"
+                className="mt-4 mb-2 text-center"
               />
             )}
           </div>

@@ -298,7 +298,7 @@ export default function LtiAdminPage(): ReactElement {
   ]
   return (
     <>
-      <div className={'flex w-full flex-grow flex-col gap-4'}>
+      <div className={'flex w-full grow flex-col gap-4'}>
         <h1>LTI Platforms</h1>
         <div className={'flex w-full items-center gap-2'}>
           <Input

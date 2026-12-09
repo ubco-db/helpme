@@ -45,7 +45,7 @@ const EnlargeHint: React.FC<{
   noDetails?: boolean
 }> = ({ noDetails = false }): ReactElement => {
   return (
-    <p className="flex select-none items-center justify-center gap-1.5 pt-2.5 text-xs text-[#999]">
+    <p className="flex items-center justify-center gap-1.5 pt-2.5 text-xs text-[#999] select-none">
       <Search className="h-[13px] w-[13px] opacity-70" />
       <span>
         <span className="hidden md:inline">Click</span>
@@ -65,22 +65,22 @@ export default function Home(): ReactElement {
   return (
     <>
       <header className={`border-b border-b-zinc-200 bg-white`}>
-        <StandardPageContainer className="!pl-0">
+        <StandardPageContainer className="pl-0!">
           <HeaderBar />
         </StandardPageContainer>
       </header>
       <main className="pb-6 md:pb-8">
         {/* ─── Hero ─── */}
-        <section className="pb-6 pt-10 text-center md:pb-8 md:pt-14">
+        <section className="pt-10 pb-6 text-center md:pt-14 md:pb-8">
           <h1 className="text-4xl tracking-tight md:text-5xl">
             Welcome to{' '}
-            <span className="text-helpmeblue font-extrabold">HelpMe</span>
+            <span className="font-extrabold text-helpmeblue">HelpMe</span>
           </h1>
           <p className="mt-1 text-lg text-[#555]">A Course Help System</p>
           <Link href="/login">
             <Button
               type="primary"
-              className="mb-2 mt-6 h-12 rounded-lg px-8"
+              className="mt-6 mb-2 h-12 rounded-lg px-8"
               size="large"
               icon={<LogIn strokeWidth={1.5} className="mt-1" />}
             >
@@ -110,7 +110,7 @@ export default function Home(): ReactElement {
 
           <div className="flex w-full flex-col gap-4 md:gap-6">
             {/* ── Chatbot ── */}
-            <div className="border-l-helpmeblue rounded-lg border-l-[3px] bg-white px-4 py-5 shadow ring-1 ring-black/[0.03] md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
+            <div className="rounded-lg border-l-[3px] border-l-helpmeblue bg-white px-4 py-5 shadow ring-1 ring-black/3 md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
               <div className="flex w-full flex-col items-center gap-5 md:flex-row">
                 <div className="flex w-full flex-col items-center justify-center md:w-2/5">
                   <div className="mb-2 flex items-center gap-2">
@@ -119,7 +119,7 @@ export default function Home(): ReactElement {
                     </div>
                     <h3
                       id="course-chatbot"
-                      className=" text-2xl font-bold text-[#1a1a1a]"
+                      className="text-2xl font-bold text-[#1a1a1a]"
                     >
                       Course Chatbot
                     </h3>
@@ -131,21 +131,21 @@ export default function Home(): ReactElement {
                   </p>
                   <ul className="mt-3.5 space-y-2.5 pl-5 text-left text-sm text-[#444]">
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-blue-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                       <span>
                         Accessed by students via <HL>Invite Link</HL> or{' '}
                         <HL>embeddable within Canvas</HL>.
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-blue-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                       <span>
                         Hosted entirely on UBCO infrastructure -{' '}
                         <HL>Safe for student data.</HL>
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-blue-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                       <span>
                         Students can convert to{' '}
                         <a href="#anytime-questions">Anytime Question</a> for{' '}
@@ -153,11 +153,11 @@ export default function Home(): ReactElement {
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-blue-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                       <span>Prompt is professor-customizable.</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-blue-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                       <span>
                         Supports drag-n-drop and automatic Canvas course
                         document upload.
@@ -288,7 +288,7 @@ export default function Home(): ReactElement {
             </div>
 
             {/* ── Queuing ── */}
-            <div className="border-l-helpmeblue rounded-lg border-l-[3px] bg-white px-4 py-5 shadow ring-1 ring-black/[0.03] md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
+            <div className="rounded-lg border-l-[3px] border-l-helpmeblue bg-white px-4 py-5 shadow ring-1 ring-black/3 md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
               <div className="flex w-full flex-col-reverse items-center gap-5 md:flex-row">
                 <div className="w-full min-w-0 md:w-3/5">
                   <ImageCarousel
@@ -439,7 +439,7 @@ export default function Home(): ReactElement {
                   </p>
                   <ul className="mt-3.5 space-y-2.5 pl-5 text-left text-sm text-[#444]">
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
                       <span>
                         Especially useful for{' '}
                         <HL>busy Hybrid or Online sessions</HL>, but also
@@ -447,7 +447,7 @@ export default function Home(): ReactElement {
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
                       <span>
                         Scales well for <HL>large courses</HL>! Supports
                         multiple queues with multiple staff at the same time,
@@ -455,14 +455,14 @@ export default function Home(): ReactElement {
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
                       <span>
                         <HL>Tracks what questions were asked</HL> - Used in{' '}
                         <a href="#insights">Insights</a>!
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-indigo-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
                       <span>
                         Don&apos;t have any busy office hours or labs?{' '}
                         <HL>
@@ -477,7 +477,7 @@ export default function Home(): ReactElement {
             </div>
 
             {/* ── Anytime Questions ── */}
-            <div className="border-l-helpmeblue rounded-lg border-l-[3px] bg-white px-4 py-5 shadow ring-1 ring-black/[0.03] md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
+            <div className="rounded-lg border-l-[3px] border-l-helpmeblue bg-white px-4 py-5 shadow ring-1 ring-black/3 md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
               <div className="flex w-full flex-col items-center gap-5 md:flex-row">
                 <div className="flex w-full flex-col items-center justify-center md:w-2/5">
                   <div className="mb-2 flex items-center gap-2">
@@ -496,7 +496,7 @@ export default function Home(): ReactElement {
                   </p>
                   <ul className="mt-3.5 space-y-2.5 pl-5 text-left text-sm text-[#444]">
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-sky-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
                       <span>
                         Students first get a chatbot answer. If they still need
                         help, they can click a button which notifies course
@@ -504,14 +504,14 @@ export default function Home(): ReactElement {
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-sky-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
                       <span>
                         Any Course Staff member can help - great for large
                         courses!
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-sky-500" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
                       <span>
                         Students are fully anonymized to one another by default,
                         allowing for <HL>anxiety-free participation</HL>.
@@ -621,7 +621,7 @@ export default function Home(): ReactElement {
             </div>
 
             {/* ── Insights ── */}
-            <div className="border-l-helpmeblue rounded-lg border-l-[3px] bg-white px-4 py-5 shadow ring-1 ring-black/[0.03] md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
+            <div className="rounded-lg border-l-[3px] border-l-helpmeblue bg-white px-4 py-5 shadow ring-1 ring-black/3 md:rounded-2xl md:border-l-4 md:px-10 md:py-8">
               <div className="flex w-full flex-col-reverse items-center gap-5 md:flex-row">
                 <div className="w-full min-w-0 md:w-3/5">
                   <ImageCarousel
@@ -695,7 +695,7 @@ export default function Home(): ReactElement {
 
         {/* ─── Tutorial Videos ─── */}
         <section className="mx-auto flex max-w-2xl flex-col items-center justify-center">
-          <h2 className="mb-1 mt-6 text-base">Additional Tutorial Videos</h2>
+          <h2 className="mt-6 mb-1 text-base">Additional Tutorial Videos</h2>
           <p className="mb-2 text-xs text-gray-600">
             (Just one right now, more coming soon)
           </p>

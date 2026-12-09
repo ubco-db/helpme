@@ -90,7 +90,7 @@ const QueueInfoColumn: React.FC<QueueInfoColumnProps> = ({
     }
   }
   return (
-    <div className="relative flex flex-shrink-0 flex-col pb-1 md:mt-8 md:w-72 md:pb-7">
+    <div className="relative flex shrink-0 flex-col pb-1 md:mt-8 md:w-72 md:pb-7">
       {/* only show the queue title and warning here on desktop, it's moved further down on mobile (and placed in queue page.tsx) */}
       <div className="justify-left mb-0 hidden items-center md:mb-2 md:flex">
         <h2 className="mb-0 inline-block text-2xl font-bold text-[#212934]">
@@ -112,7 +112,7 @@ const QueueInfoColumn: React.FC<QueueInfoColumnProps> = ({
             <NotificationOutlined />
             <div className="max-h-[200px] w-full overflow-y-auto">
               <Linkify>
-                <div className="ml-3 min-w-0 whitespace-pre-wrap break-words text-sm italic md:text-base">
+                <div className="ml-3 min-w-0 text-sm wrap-break-word whitespace-pre-wrap italic md:text-base">
                   {queue.notes}
                 </div>
               </Linkify>
@@ -125,7 +125,7 @@ const QueueInfoColumn: React.FC<QueueInfoColumnProps> = ({
         <div className="hidden sm:block">
           <div className="mb-0 flex items-center text-xl text-[#5f6b79] md:mb-5">
             <EnvironmentOutlined />
-            <div className="ml-3 min-w-0 whitespace-pre-wrap break-words text-sm italic md:text-base">
+            <div className="ml-3 min-w-0 text-sm wrap-break-word whitespace-pre-wrap italic md:text-base">
               {getQueueTypeLabel(queue.type)}
             </div>
           </div>
@@ -226,7 +226,7 @@ const QueueInfoColumn: React.FC<QueueInfoColumnProps> = ({
             {queue?.type && (
               <div className="mb-0 flex items-center text-xl text-[#5f6b79] md:mb-5">
                 <EnvironmentOutlined />
-                <div className="ml-3 min-w-0 whitespace-pre-wrap break-words text-sm italic md:text-base">
+                <div className="ml-3 min-w-0 text-sm wrap-break-word whitespace-pre-wrap italic md:text-base">
                   {getQueueTypeLabel(queue?.type)}
                 </div>
               </div>
@@ -248,7 +248,7 @@ const QueueInfoColumn: React.FC<QueueInfoColumnProps> = ({
           {queue?.notes && queue?.notes.length > 0 && (
             <div className="flex max-h-[200px] w-full items-center overflow-y-auto px-2 text-xl text-[#5f6b79] md:hidden">
               <Linkify>
-                <div className="min-w-0 whitespace-pre-wrap break-words text-sm italic md:text-base">
+                <div className="min-w-0 text-sm wrap-break-word whitespace-pre-wrap italic md:text-base">
                   {`Notes: ${queue?.notes}`}
                 </div>
               </Linkify>
@@ -266,7 +266,7 @@ const QueueUpToDateInfo: React.FC<{ queueId: number }> = ({ queueId }) => {
   return (
     <div className="mb-0 flex flex-row items-center text-xl text-[#5f6b79] md:mb-5">
       {isLive || lastUpdated ? <CloudSyncOutlined /> : <FrownOutlined />}
-      <div className="ml-3 min-w-0 whitespace-pre-wrap break-words text-sm italic md:text-base">
+      <div className="ml-3 min-w-0 text-sm wrap-break-word whitespace-pre-wrap italic md:text-base">
         {isLive ? (
           'Queue up to date'
         ) : lastUpdated ? (

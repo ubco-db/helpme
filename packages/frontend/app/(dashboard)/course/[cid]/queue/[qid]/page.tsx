@@ -850,7 +850,7 @@ export default function QueuePage(props: QueuePageProps): ReactElement {
           }
         />
         <VerticalDivider />
-        <div className="flex-grow">
+        <div className="grow">
           {isStaff ? (
             <>
               {helpingQuestions.length > 0 && (

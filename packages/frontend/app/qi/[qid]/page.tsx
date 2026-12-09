@@ -287,7 +287,7 @@ export default function QueueInvitePage(
             className={cn(
               'flex w-full flex-col items-center gap-y-4 md:min-h-screen',
               queueInviteInfo.isQuestionsVisible &&
-                'md:w-[30rem] md:items-start md:border-r-2 md:border-[#cfd6de] md:pr-4 md:pt-5',
+                'md:w-120 md:items-start md:border-r-2 md:border-[#cfd6de] md:pt-5 md:pr-4',
             )}
           >
             <h1>
@@ -307,7 +307,7 @@ export default function QueueInvitePage(
             {!projectorModeEnabled && (
               <Button
                 type="primary"
-                className="w-full md:max-w-[30rem]"
+                className="w-full md:max-w-120"
                 size="large"
                 loading={!hasGettingUserBeenResolved || isJoinButtonLoading}
                 disabled={!hasGettingUserBeenResolved}
@@ -316,7 +316,7 @@ export default function QueueInvitePage(
                 Join Queue
               </Button>
             )}
-            <div className="w-full md:max-w-[30rem]">
+            <div className="w-full md:max-w-120">
               <h2 className="">Staff</h2>
               {queueInviteInfo.staffList.length === 0 ? (
                 <div
@@ -365,7 +365,7 @@ export default function QueueInvitePage(
               </div>
             )}
             {/* only show this switch on desktop */}
-            <div className="group relative mb-0 ml-auto mr-auto mt-auto hidden md:block">
+            <div className="group relative mt-auto mr-auto mb-0 ml-auto hidden md:block">
               <Switch
                 style={{
                   backgroundColor: projectorModeEnabled
@@ -375,7 +375,7 @@ export default function QueueInvitePage(
                 className={cn(
                   'max-w-40',
                   projectorModeEnabled
-                    ? ' opacity-0 transition-opacity duration-300 group-hover:opacity-100'
+                    ? 'opacity-0 transition-opacity duration-300 group-hover:opacity-100'
                     : '', // make it fade out when not hovered once projector mode is enabled
                 )}
                 checkedChildren=""
@@ -389,7 +389,7 @@ export default function QueueInvitePage(
             </div>
           </div>
           {queueInviteInfo.isQuestionsVisible && (
-            <div className="w-full md:flex md:flex-grow md:flex-col md:pt-5">
+            <div className="w-full md:flex md:grow md:flex-col md:pt-5">
               <div className="mb-1 flex items-center justify-between md:mb-0">
                 <h2 className="mr-2">Questions</h2>
                 {!(
@@ -450,7 +450,7 @@ export default function QueueInvitePage(
                                       tagName={task.display_name}
                                       tagColor={task.color_hex}
                                     />
-                                    <span className=" ml-2 text-gray-700">
+                                    <span className="ml-2 text-gray-700">
                                       {filteredQuestions.length > 1
                                         ? `${filteredQuestions.length} Students`
                                         : filteredQuestions.length == 1
@@ -506,7 +506,7 @@ export default function QueueInvitePage(
                                       tagName={tag.display_name}
                                       tagColor={tag.color_hex}
                                     />
-                                    <span className=" ml-2 text-gray-700">
+                                    <span className="ml-2 text-gray-700">
                                       {filteredQuestions.length > 1
                                         ? `${filteredQuestions.length} Students`
                                         : filteredQuestions.length == 1
@@ -559,7 +559,7 @@ export default function QueueInvitePage(
         {/* Keeping this is a bit of an edge use case, since it would be rare that you would want to show the QR code via mobile, but maybe there's a case for it */}
         {queueInviteInfo.QRCodeEnabled && (
           <Switch
-            className="mb-0 mt-auto md:hidden" // only show on mobile
+            className="mt-auto mb-0 md:hidden" // only show on mobile
             checkedChildren="Hide QR Code"
             unCheckedChildren="Show QR Code"
             onChange={(checked) => setProjectorModeEnabled(checked)}
