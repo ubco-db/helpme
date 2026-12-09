@@ -177,11 +177,19 @@ is also rendered as a child component, `useParams()` works in both places.
   TypeORM 0.3). They are still on the supported side of the APIs we use and the
   CLI/test suites pass; replace them with maintained equivalents if they ever
   fail at runtime.
-- **Next.js Sentry source maps require `SENTRY_AUTH_TOKEN` at build time.**
-  `next.config.mjs` warns and keeps the maps when the token is absent; it will
-  not delete them, but traces stay minified until a build runs with the token
-  (and with `sentry-cli` available, which the server build also needs). Verify
-  in Sentry that the release has artifacts before assuming symbolication works.
+- **Sentry source maps require `SENTRY_AUTH_TOKEN` at build time.**
+  `next.config.mjs` warns and keeps the maps when the token is absent; traces
+  stay minified until a build runs with it. On Next 16 + Turbopack the Sentry
+  SDK only auto-enables `productionBrowserSourceMaps` when upload credentials
+  are present, so a build without the token really does not produce browser
+  maps. Verify in Sentry that the release has artifacts before assuming
+  symbolication works. The server runs the same check via
+  `packages/server/scripts/sentry-sourcemaps.mjs`, which skips upload (exit 0)
+  without the token.
+- **`@sentry/cli` v4 ships the binary as `sentry`, not `sentry-cli`.** The old
+  server `sentry:sourcemaps` script called `sentry-cli` and failed with
+  `command not found` even though the dependency was installed. Use `sentry`
+  (npm puts `node_modules/.bin` on `PATH`), as the wrapper does.
 - **bcrypt 6 uses prebuilt bindings.** If `yarn install` drops the native
   binding and tests fail with `Cannot find module .../bcrypt_lib.node`, run
   `.node24/bin/node .node24/lib/node_modules/npm/bin/npm-cli.js rebuild bcrypt`.
