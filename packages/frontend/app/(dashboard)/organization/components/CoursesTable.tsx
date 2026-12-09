@@ -16,6 +16,7 @@ import useSWR from 'swr'
 import BatchCourseCloneModal from './BatchCourseCloneModal'
 import { organizationApi } from '@/app/api/organizationApi'
 import { formatDateAndTimeForExcel } from '@/app/utils/timeFormatUtils'
+import { getAntdTagProps } from '@/app/utils/generalUtils'
 import CenteredSpinner from '@/app/components/CenteredSpinner'
 import SemesterInfoPopover from '../../components/SemesterInfoPopover'
 
@@ -134,7 +135,7 @@ const CoursesTable: React.FC = () => {
         if (!semester) return null
         return (
           <SemesterInfoPopover semester={semester}>
-            <Tag color={semester.color} variant="filled" className="text-sm">
+            <Tag {...getAntdTagProps(semester.color)} className="text-sm">
               {semester.name === 'Legacy Semester'
                 ? 'No Semester'
                 : semester.name}

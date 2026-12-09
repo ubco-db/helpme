@@ -2,17 +2,18 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L27)
-  - [Custom Eslint rules](#custom-eslint-rules) (L31)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L37)
-  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L43)
-  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L60)
-  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L78)
-  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L87)
-  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L100)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L107)
-  - [Code style and review](#code-style-and-review) (L133)
-  - [Dependencies and security](#dependencies-and-security) (L163)
+  - [Manual testing](#manual-testing) (L28)
+  - [Custom Eslint rules](#custom-eslint-rules) (L32)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L38)
+  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L44)
+  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L61)
+  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L79)
+  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L88)
+  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L101)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L108)
+  - [Code style and review](#code-style-and-review) (L134)
+  - [Dependencies and security](#dependencies-and-security) (L164)
+  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L218)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -206,3 +207,44 @@ is also rendered as a child component, `useParams()` works in both places.
   `hgetall` transformer still yields an object, so the existing `db`/`pub`/`sub`
   clients need no changes. Do not set `replyMapping: "resp3"` unless you audit
   every `config GET`/map-shaped reply.
+- **`nestjs-command@3` needs yargs 17, but the repo otherwise pulls yargs 18.**
+  `yargs@18`'s ESM entry exports an uninitialized factory, so
+  `require('yargs').scriptName` is undefined and the server crashes on boot
+  (`default.scriptName is not a function`). `yargs@^17` is a root devDependency
+  so `nestjs-command` (hoisted at the root) resolves it; typeorm and
+  concurrently get their nested 18 because they require it. Do not add a global
+  `**/yargs` resolution to 17 — it breaks typeorm/concurrently.
+
+## Tailwind 4 cascade layers and antd
+
+- **Unlayered CSS beats every `@layer`, regardless of specificity.** Tailwind v4
+  puts utilities in `@layer utilities`. antd injects runtime CSS through
+  `@ant-design/cssinjs`, which is unlayered unless you use
+  `<StyleProvider layer>`. Without it, `.ant-btn` beat `.hidden`/`.rounded-*`,
+  so both chatbot buttons rendered and the desktop button got antd's radius.
+  `AntdProvider` now uses `<StyleProvider layer>`, and `globals.css` declares
+  `@layer theme, base, antd, components, utilities;` so utilities win.
+- **Keep custom global CSS inside a layer.** Element rules (`a`, `body`, `h1`)
+  belong in `@layer base`; component classes (`organization-card`, `glowy`, ...)
+  belong in `@layer components`. An unlayered `a { color: #1677ff }` overrides
+  `text-black`, `hover:text-*`, etc., which is why nav links ignored their
+  utilities.
+- **Tailwind v4 preflight changed the list reset.** v3 had
+  `ol, ul, menu { margin: 0; padding: 0 }`; v4 relies on the universal
+  `* { margin: 0 }` (specificity 0,0,0), so antd's `ul { margin-bottom: 1em }`
+  (0,0,1) wins and leaves a lip under the navbar. `globals.css` restores the v3
+  list reset in `@layer base`.
+- **antd 6 deprecates `Tag color="<name>-inverse"`.** Use the base color with
+  `variant="solid"`. `getAntdTagProps()` in `generalUtils.ts` normalizes legacy
+  semester colors stored in the database; the semester picker now offers only
+  `STANDARD_ANTD_TAG_COLORS`.
+- **Do not pass `defaultValue` to a control inside a named `Form.Item`.** For
+  antd's `ColorPicker`, use the default `value` prop (not
+  `valuePropName="color"`) and let `Form.Item`'s `initialValue` control it.
+- **`Form.useForm` warns if its `Form` never mounts.** Modals render children
+  lazily. Create the form inside a component that only mounts while the modal is
+  open, or set `forceRender` (which mounts hidden content and can trigger its
+  data fetches early).
+- **Next's "Lazy-loaded images should have explicit dimensions" dev issue can be
+  a false positive** with the custom image loader: the rendered `<img>` already
+  has `width`/`height` attributes. Do not chase it by deleting the dimensions.

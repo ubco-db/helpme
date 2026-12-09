@@ -244,12 +244,10 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
       <Form.Item
         label="Color"
         layout="horizontal"
-        valuePropName="color"
         name="color"
         rules={[{ required: true, message: 'Missing color' }]}
       >
         <ColorPickerWithPresets
-          defaultValue={event && event.color ? event.color : '#3788d8'}
           format="hex"
           defaultFormat="hex"
           disabledAlpha

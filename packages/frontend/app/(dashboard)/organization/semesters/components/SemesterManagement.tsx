@@ -1,14 +1,13 @@
-import { Card, Button, Tag } from 'antd'
+import { Card, Button, Tag, Form } from 'antd'
 import { message } from '@/app/utils/antdApp'
 import { useState } from 'react'
-import { Form } from 'antd'
 import type { SemesterPartial } from '@koh/common'
 import { OrganizationRole } from '@koh/common'
 import { API } from '@/app/api'
 import { SemesterModal } from './SemesterModal'
 import DeleteConfirmationModal from './DeleteConfirmationModal'
 import dayjs from 'dayjs'
-import { getErrorMessage } from '@/app/utils/generalUtils'
+import { getAntdTagProps, getErrorMessage } from '@/app/utils/generalUtils'
 import { useUserInfo } from '@/app/contexts/userContext'
 
 interface SemesterManagementProps {
@@ -247,11 +246,7 @@ export const SemesterManagement: React.FC<SemesterManagementProps> = ({
               )}
               <p>
                 <span className="font-semibold">Color:</span>{' '}
-                <Tag
-                  color={semester.color}
-                  variant="filled"
-                  className="text-sm"
-                >
+                <Tag {...getAntdTagProps(semester.color)} className="text-sm">
                   {semester.color}
                 </Tag>
               </p>

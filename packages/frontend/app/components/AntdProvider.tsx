@@ -39,7 +39,10 @@ ConfigProvider.config({
 
 const AntdProvider: FC<PropsWithChildren> = ({ children }) => {
   return (
-    <StyleProvider>
+    // `layer` wraps antd's runtime CSS in `@layer antd`. Without it antd's
+    // unlayered styles outrank Tailwind v4's layered utilities (`.hidden`,
+    // `rounded-*`, ...) regardless of specificity.
+    <StyleProvider layer>
       <ConfigProvider theme={theme}>
         {/* antd 6 needs a real DOM node for CSS variables, so keep the default
             div and make it layout-neutral instead of `component={false}`. */}

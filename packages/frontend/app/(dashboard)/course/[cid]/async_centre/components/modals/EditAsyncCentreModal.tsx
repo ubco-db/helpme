@@ -193,13 +193,11 @@ const EditAsyncCentreModal: React.FC<EditAsyncCentreModalProps> = ({
                   </Form.Item>
                   <Form.Item
                     {...restField}
-                    valuePropName="color"
                     name={[name, 'color']}
                     rules={[{ required: true, message: 'Missing color' }]}
                     initialValue={defaultColor}
                   >
                     <ColorPickerWithPresets
-                      defaultValue={defaultColor}
                       format="hex"
                       defaultFormat="hex"
                       disabledAlpha

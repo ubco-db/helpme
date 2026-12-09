@@ -1,3 +1,9 @@
+/* Tailwind v4 emits utilities inside cascade layers. Declare the order up front
+   and place antd before Tailwind's component/utility layers, so Tailwind
+   utilities (hidden, rounded-*, spacing, ...) can override antd component
+   styles. antd's runtime CSS is wrapped in `@layer antd` by <StyleProvider layer>. */
+@layer theme, base, antd, components, utilities;
+
 @import 'antd/dist/reset.css' layer(base);
 
 @import 'tailwindcss';
@@ -68,9 +74,21 @@
   --fc-classic-button-foreground: rgb(51, 51, 51);
 }
 
-body {
-  background: #f8f9fb;
-}
+@layer base {
+  body {
+    background: #f8f9fb;
+  }
+
+  /* Tailwind v3 preflight zeroed list margins/padding directly on ol/ul/menu.
+     v4 dropped those declarations and relies on the universal `* { margin: 0 }`
+     (specificity 0,0,0), so antd's reset `ul { margin-bottom: 1em }` (0,0,1)
+     wins and adds a bottom lip under navbars/lists. Restore the v3 behavior. */
+  ol,
+  ul,
+  menu {
+    margin: 0;
+    padding: 0;
+  }
 
 /* For some reason tailwind reset css is resetting the default link color from antd to inherit so this overrides that back */
 a {
@@ -115,9 +133,11 @@ h6 {
     'Open Sans',
     'Helvetica Neue',
     sans-serif;
+  }
 }
 
-.skip-link {
+@layer components {
+  .skip-link {
   position: absolute;
   top: -40px;
   left: 0;
@@ -439,6 +459,7 @@ It is used for displaying markdown nicely inside any <Markdown> components
   display: none;
   width: 0px;
   height: 0px;
+  }
 }
 
 /* SHADCN Charts */

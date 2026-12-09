@@ -2,7 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 import type { FormInstance } from 'antd'
 import { Modal, Form, Input, DatePicker, Select, Tag } from 'antd'
-import { antdTagColor } from '@koh/common'
+import { STANDARD_ANTD_TAG_COLORS, antdTagColor } from '@koh/common'
 
 const { TextArea } = Input
 
@@ -78,7 +78,7 @@ export const SemesterModal: React.FC<SemesterModalProps> = ({
           rules={[{ required: true, message: 'Please select a colour' }]}
         >
           <Select
-            options={Object.values(antdTagColor).map((color) => ({
+            options={STANDARD_ANTD_TAG_COLORS.map((color) => ({
               label: (
                 <Tag color={color} variant="filled" className="text-sm">
                   {color}

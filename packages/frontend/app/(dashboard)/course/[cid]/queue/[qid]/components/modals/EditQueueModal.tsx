@@ -510,13 +510,11 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                   </Form.Item>
                   <Form.Item
                     {...restField}
-                    valuePropName="color"
                     name={[name, 'color']}
                     rules={[{ required: true, message: 'Missing color' }]}
                     initialValue={defaultColor}
                   >
                     <ColorPickerWithPresets
-                      defaultValue={defaultColor}
                       format="hex"
                       defaultFormat="hex"
                       disabledAlpha
@@ -710,17 +708,13 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
                       </Form.Item>
                       <Form.Item
                         {...restField}
-                        valuePropName="color"
                         label={index === 0 ? 'Color' : ''}
                         className="w-12 md:min-w-16"
                         name={[name, 'color_hex']}
                         rules={[{ required: true, message: 'Missing color' }]}
-                        // This will give an antd warning in the console but won't work otherwise
                         initialValue={defaultColor}
                       >
                         <ColorPickerWithPresets
-                          // This will give an antd warning in the console but won't work otherwise
-                          defaultValue={defaultColor}
                           format="hex"
                           className="ml-3"
                           defaultFormat="hex"

@@ -128,6 +128,8 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
                 className="h-[15vh] w-full object-cover object-center md:h-[20vh]"
                 width={100}
                 height={100}
+                // This banner is the largest above-the-fold image on /courses.
+                loading="eager"
               />
             )}
             {/* On certain pages (like pages with big tables), we want to let the width take up the whole page */}

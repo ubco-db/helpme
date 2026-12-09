@@ -5,7 +5,7 @@ import type React from 'react'
 import { useMemo } from 'react'
 
 import Link from 'next/link'
-import stringToHexColor from '@/app/utils/generalUtils'
+import stringToHexColor, { getAntdTagProps } from '@/app/utils/generalUtils'
 import { useUserInfo } from '@/app/contexts/userContext'
 import SemesterInfoPopover from './SemesterInfoPopover'
 import CoursesSectionTableView from './CoursesSectionTableView'
@@ -180,12 +180,11 @@ const CoursesSection: React.FC<CoursesSectionProps> = ({
                   </Tag>
                 </div>
 
-                <div className="absolute right-2 top-2 flex flex-wrap items-center justify-between align-middle">
+                <div className="absolute top-2 right-2 flex flex-wrap items-center justify-between align-middle">
                   {courseSemester ? (
                     <SemesterInfoPopover semester={courseSemester}>
                       <Tag
-                        color={courseSemester.color}
-                        variant="filled"
+                        {...getAntdTagProps(courseSemester.color)}
                         className="text-sm opacity-80 hover:opacity-100"
                       >
                         {courseSemester.name}
