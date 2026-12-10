@@ -139,6 +139,7 @@ const CustomizeCloneSettings: React.FC<CustomizeCloneSettingsProps> = ({
       <div className="flex w-1/3">
         <Table
           dataSource={selectedCourses}
+          rowKey="courseId"
           columns={columns}
           size="small"
           className="w-full"

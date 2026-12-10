@@ -483,6 +483,7 @@ const EditQuestionsPage: React.FC<EditQuestionsPageProps> = (props) => {
           },
         }}
         bordered
+        rowKey="id"
         dataSource={data}
         size="small"
         columns={mergedColumns}

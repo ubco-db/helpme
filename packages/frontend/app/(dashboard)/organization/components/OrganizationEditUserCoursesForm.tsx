@@ -86,6 +86,7 @@ const OrganizationEditUserCoursesForm: React.FC<
 
       <Table
         dataSource={userData.courses}
+        rowKey="id"
         rowSelection={{
           selectedRowKeys,
           onChange: onSelectChange,

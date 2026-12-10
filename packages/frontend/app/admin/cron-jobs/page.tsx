@@ -66,6 +66,7 @@ const CronJobsPage: React.FC = () => {
           {cronJobs && (
             <Table<CronJob>
               size="small"
+              rowKey="id"
               pagination={{ pageSize: 20 }}
               columns={[
                 {

@@ -277,6 +277,7 @@ export default function ChatbotSettings(
       />
       <Table
         columns={columns}
+        rowKey="docId"
         rowSelection={selectViewEnabled ? rowSelection : undefined}
         dataSource={paginatedDocuments}
         pagination={false}

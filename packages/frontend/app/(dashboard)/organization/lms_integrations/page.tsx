@@ -213,6 +213,9 @@ export default function LMSIntegrationsPage(): ReactElement {
             bordered
             dataSource={lmsIntegrations ?? []}
             pagination={false}
+            rowKey={(record) =>
+              `${record.organizationId}-${record.apiPlatform}`
+            }
             className={'w-full'}
           >
             <Table.Column title={'Platform'} dataIndex={'apiPlatform'} />
@@ -244,67 +247,73 @@ export default function LMSIntegrationsPage(): ReactElement {
               title={'Integrations'}
               dataIndex={'courseIntegrations'}
               render={(courses: LMSCourseIntegrationPartial[]) => (
-                <Collapse className={'col-span-2'}>
-                  <Collapse.Panel
-                    header={`Connections (${courses.length})`}
-                    key={'1'}
-                  >
-                    <Table
-                      dataSource={courses}
-                      pagination={{
-                        pageSize: 5,
-                        pageSizeOptions: [],
-                        showSizeChanger: false,
-                      }}
-                    >
-                      <Table.Column
-                        colSpan={1}
-                        title={'Course Name'}
-                        render={(courseIntegration) => (
-                          <p>{courseIntegration.course.name}</p>
-                        )}
-                      />
-                      <Table.Column
-                        colSpan={1}
-                        title={'API Course ID'}
-                        dataIndex={'apiCourseId'}
-                      />
-                      <Table.Column
-                        colSpan={2}
-                        title={'Auth Method'}
-                        render={(
-                          courseIntegration: LMSCourseIntegrationPartial,
-                        ) => (
-                          <p>
-                            {courseIntegration.accessTokenId != undefined ? (
-                              'Access Token'
-                            ) : courseIntegration.hasApiKey ? (
-                              <span
-                                className={cn(
-                                  courseIntegration.isExpired
-                                    ? 'font-semibold text-red-500'
-                                    : '',
-                                )}
-                              >
-                                API Key
-                                {courseIntegration.isExpired
-                                  ? ' (Expired)'
-                                  : ''}
-                              </span>
-                            ) : (
-                              <span className={'font-semibold'}>
-                                <WarningOutlined
-                                  className={'text-yellow-500'}
-                                />{' '}
-                                None
-                              </span>
+                <Collapse
+                  className={'col-span-2'}
+                  items={[
+                    {
+                      key: '1',
+                      label: `Connections (${courses.length})`,
+                      children: (
+                        <Table
+                          dataSource={courses}
+                          rowKey="courseId"
+                          pagination={{
+                            pageSize: 5,
+                            pageSizeOptions: [],
+                            showSizeChanger: false,
+                          }}
+                        >
+                          <Table.Column
+                            colSpan={1}
+                            title={'Course Name'}
+                            render={(courseIntegration) => (
+                              <p>{courseIntegration.course.name}</p>
                             )}
-                          </p>
-                        )}
-                      />
-                    </Table>
-                  </Collapse.Panel>
-                </Collapse>
+                          />
+                          <Table.Column
+                            colSpan={1}
+                            title={'API Course ID'}
+                            dataIndex={'apiCourseId'}
+                          />
+                          <Table.Column
+                            colSpan={2}
+                            title={'Auth Method'}
+                            render={(
+                              courseIntegration: LMSCourseIntegrationPartial,
+                            ) => (
+                              <p>
+                                {courseIntegration.accessTokenId !=
+                                undefined ? (
+                                  'Access Token'
+                                ) : courseIntegration.hasApiKey ? (
+                                  <span
+                                    className={cn(
+                                      courseIntegration.isExpired
+                                        ? 'font-semibold text-red-500'
+                                        : '',
+                                    )}
+                                  >
+                                    API Key
+                                    {courseIntegration.isExpired
+                                      ? ' (Expired)'
+                                      : ''}
+                                  </span>
+                                ) : (
+                                  <span className={'font-semibold'}>
+                                    <WarningOutlined
+                                      className={'text-yellow-500'}
+                                    />{' '}
+                                    None
+                                  </span>
+                                )}
+                              </p>
+                            )}
+                          />
+                        </Table>
+                      ),
+                    },
+                  ]}
+                />
               )}
             />
             <Table.Column

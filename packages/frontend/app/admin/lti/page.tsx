@@ -325,7 +325,7 @@ export default function LtiAdminPage(): ReactElement {
             Add Platform
           </Button>
         </div>
-        <Table dataSource={paginatedPlatforms} columns={columns} />
+        <Table dataSource={paginatedPlatforms} columns={columns} rowKey="kid" />
         {(isCreating || focus != undefined) && (
           <UpsertLtiPlatformModal
             focus={focus}

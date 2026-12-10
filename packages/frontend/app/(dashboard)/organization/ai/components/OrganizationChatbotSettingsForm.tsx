@@ -373,7 +373,7 @@ const OrganizationChatbotSettingsForm: React.FC<
         <Form
           form={form}
           labelWrap
-          labelAlign="left"
+          labelAlign="start"
           labelCol={{ flex: '25%' }}
           initialValues={{
             ...{ ...organizationSettings, defaultProvider: undefined },
@@ -430,7 +430,7 @@ const OrganizationChatbotSettingsForm: React.FC<
           <Divider>
             <span className={'text-lg'}>Chatbot Default Settings</span>
           </Divider>
-          <div className={'mb-4 mt-2 flex flex-col gap-2'}>
+          <div className={'mt-2 mb-4 flex flex-col gap-2'}>
             <div className={'text-md flex flex-col gap-1'}>
               <p>
                 These are the settings each course within the organization will
@@ -697,7 +697,7 @@ const OrganizationChatbotSettingsForm: React.FC<
                           <StarFilled className={'text-helpmeblue'} />
                         ) : (
                           <StarOutlined
-                            className={'hover:text-helpmeblue text-gray-500'}
+                            className={'text-gray-500 hover:text-helpmeblue'}
                           />
                         )}
                       </button>

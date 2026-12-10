@@ -127,12 +127,16 @@ const UpsertIntegrationModal: React.FC<CreateIntegrationModalProps> = ({
   }
 
   useEffect(() => {
+    if (!isOpen) return
     getAccessTokens()
-  }, [selectedIntegration?.apiPlatform, baseIntegration?.apiPlatform])
+  }, [isOpen, selectedIntegration?.apiPlatform, baseIntegration?.apiPlatform])
 
   useEffect(() => {
     const getUserCourses = async () => {
-      if (!formValues.accessTokenId) return
+      // Only fetch once the modal is actually open. The modal is mounted while
+      // closed, and fetching here would hit the API with a token the user has
+      // not chosen and touch a Form that is not rendered yet.
+      if (!isOpen || !formValues.accessTokenId) return
       await API.lmsIntegration
         .getUserCourses(formValues.accessTokenId)
         .then((res) => {
@@ -148,7 +152,7 @@ const UpsertIntegrationModal: React.FC<CreateIntegrationModalProps> = ({
         })
     }
     getUserCourses()
-  }, [form, formValues.accessTokenId])
+  }, [isOpen, form, formValues.accessTokenId])
 
   const mappedLMS = useMemo(() => {
     const pairs: { [key: string]: string } = {}

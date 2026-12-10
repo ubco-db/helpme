@@ -275,15 +275,21 @@ export default function LMSDocumentList<
             header: 'Description',
             cellFormat: (item: string) =>
               (item != undefined && item.length > 0 && (
-                <Collapse>
-                  <Collapse.Panel key={'def'} header={'Description'}>
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: item,
-                      }}
-                    ></div>
-                  </Collapse.Panel>
-                </Collapse>
+                <Collapse
+                  items={[
+                    {
+                      key: 'def',
+                      label: 'Description',
+                      children: (
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: item,
+                          }}
+                        ></div>
+                      ),
+                    },
+                  ]}
+                />
               )) || <i>No description</i>,
             colSpan: 4,
           },
@@ -334,15 +340,21 @@ export default function LMSDocumentList<
             header: 'Content',
             cellFormat: (item: string) =>
               (item != undefined && item.length > 0 && (
-                <Collapse>
-                  <Collapse.Panel key={'def'} header={'Content'}>
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: item,
-                      }}
-                    ></div>
-                  </Collapse.Panel>
-                </Collapse>
+                <Collapse
+                  items={[
+                    {
+                      key: 'def',
+                      label: 'Content',
+                      children: (
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: item,
+                          }}
+                        ></div>
+                      ),
+                    },
+                  ]}
+                />
               )) || <i>No content</i>,
             colSpan: 3,
           },

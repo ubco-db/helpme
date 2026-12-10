@@ -416,6 +416,11 @@ export default function QueueInvitePage(
                     The queue is empty!
                   </div>
                 ) : tagGroupsEnabled ? (
+                  // TODO: antd 6 deprecates Collapse.Panel (rc-collapse wants the
+                  // `items` prop). Migrating is non-trivial here because the demo
+                  // queue interleaves a Divider between the task and tag groups;
+                  // it likely needs two Collapse components. See the same note in
+                  // QueueQuestions.tsx.
                   <Collapse
                     className="w-full border-none"
                     defaultActiveKey={[

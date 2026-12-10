@@ -155,7 +155,7 @@ export default function SettingsPage(): ReactNode {
       {userInfo.organization?.organizationRole === OrganizationRole.ADMIN && (
         <>
           <Row className="flex w-full flex-col gap-2 md:flex-row">
-            <div className={'min-w-2/3 max-w-full flex-auto'}>
+            <div className={'max-w-full min-w-2/3 flex-auto'}>
               <Card title="General" variant="outlined" className="w-full">
                 <Form
                   form={formGeneral}
@@ -330,6 +330,7 @@ export default function SettingsPage(): ReactNode {
                       <Row className="flex min-h-[300px] items-center">
                         <Image
                           unoptimized
+                          loading="eager"
                           width={300}
                           height={300}
                           alt="Organization Banner"
@@ -387,6 +388,10 @@ export default function SettingsPage(): ReactNode {
               layout="vertical"
               initialValues={{
                 ...organization,
+                // The SSO URL is shown (but not editable) in the form below.
+                // It must be seeded through initialValues because the Input is a
+                // controlled field owned by this Form.
+                organizationWebsiteUrl: organization?.ssoUrl,
                 ssoEmailPatterns: Array.isArray(organization?.ssoEmailPatterns)
                   ? organization.ssoEmailPatterns.length > 0
                     ? organization.ssoEmailPatterns
@@ -404,11 +409,7 @@ export default function SettingsPage(): ReactNode {
                     name="organizationWebsiteUrl"
                     tooltip="SSO URL used by organization to authenticate user"
                   >
-                    <Input
-                      allowClear
-                      defaultValue={organization?.ssoUrl}
-                      disabled
-                    />
+                    <Input allowClear disabled />
                   </Form.Item>
                 </Col>
                 <Col xs={{ span: 24 }} sm={{ span: 12 }}>
