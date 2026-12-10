@@ -35,15 +35,16 @@ const TAFacultySchedulePanel: React.FC<ScheduleProps> = ({
 }) => {
   const isMobile = useMediaQuery('(max-width: 768px)')
   const calendarRef = useRef<ComponentRef<typeof FullCalendar>>(null)
-  const spinnerRef = useRef<HTMLDivElement>(null)
   const [editModalVisible, setEditModalVisible] = useState(false)
   const [createModalVisible, setCreateModalVisible] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<any>(null)
   const [createEvent, setCreateEvent] = useState<{ start: Date; end: Date }>()
   // see https://fullcalendar.io/docs/event-source-object#options for typing of events
   const [events, setEvents] = useState<any>([])
+  const [loadingEvents, setLoadingEvents] = useState(true)
 
   const getEvent = useCallback(async () => {
+    setLoadingEvents(true)
     try {
       const result = await API.calendar.getEvents(courseId)
       const modifiedEvents = result.map((event) => parseEvent(event))
@@ -51,12 +52,14 @@ const TAFacultySchedulePanel: React.FC<ScheduleProps> = ({
     } catch (error) {
       const errorMessage = getErrorMessage(error)
       message.error('An error occurred while fetching events: ' + errorMessage)
+    } finally {
+      setLoadingEvents(false)
     }
   }, [courseId, setEvents])
 
   useEffect(() => {
     if (courseId) {
-      getEvent()
+      void getEvent()
     }
   }, [courseId, editModalVisible, createModalVisible, getEvent])
 
@@ -112,8 +115,8 @@ const TAFacultySchedulePanel: React.FC<ScheduleProps> = ({
   return (
     <div className="mb-5">
       <div
-        ref={spinnerRef}
-        className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-[#f8f9fb99]"
+        className="absolute top-0 left-0 z-10 flex h-full w-full items-center justify-center bg-[#f8f9fb99]"
+        style={{ display: loadingEvents ? 'flex' : 'none' }}
       >
         <Spin />
       </div>
@@ -168,11 +171,10 @@ const TAFacultySchedulePanel: React.FC<ScheduleProps> = ({
                 },
               },
             }}
-            loading={(loading) => {
-              if (spinnerRef.current)
-                spinnerRef.current.style.display = loading ? 'flex' : 'none'
-            }}
+
             height={condensed ? '56.5em' : '60em'}
+            // FullCalendar v7's classic theme no longer bolds day headers (v6 did).
+            dayHeaderClass="font-bold"
             eventContent={(info) => <EventTooltip info={info} />} // custom event tooltip
           />
           <EditEventModal

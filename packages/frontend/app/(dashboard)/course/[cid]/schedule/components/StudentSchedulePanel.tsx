@@ -30,10 +30,11 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
 }) => {
   const isMobile = useMediaQuery('(max-width: 768px)')
   const [events, setEvents] = useState<any>([])
+  const [loadingEvents, setLoadingEvents] = useState(true)
   const calendarRef = useRef<ComponentRef<typeof FullCalendar>>(null)
-  const spinnerRef = useRef<HTMLDivElement | null>(null)
 
   const getEvent = useCallback(async () => {
+    setLoadingEvents(true)
     try {
       const result = await API.calendar.getEvents(Number(courseId))
       const modifiedEvents = result.map((event) => parseEvent(event))
@@ -41,12 +42,14 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
     } catch (error) {
       const errorMessage = getErrorMessage(error)
       message.error('An error occurred while fetching events:' + errorMessage)
+    } finally {
+      setLoadingEvents(false)
     }
   }, [courseId, setEvents])
 
   useEffect(() => {
     if (courseId) {
-      getEvent()
+      void getEvent()
     }
   }, [courseId, getEvent])
 
@@ -93,8 +96,8 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
   return (
     <div>
       <div
-        ref={spinnerRef}
-        className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-[#f8f9fb99]"
+        className="absolute top-0 left-0 z-10 flex h-full w-full items-center justify-center bg-[#f8f9fb99]"
+        style={{ display: loadingEvents ? 'flex' : 'none' }}
       >
         <Spin />
       </div>
@@ -116,12 +119,10 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
             center: `dayGridMonth timeGridWeek ${isMobile ? 'timeGridDay ' : ''}listWeek`, // only show timeGridDay on mobile since it's kinda unnecessary on desktop
             end: 'today prev,next',
           }}
-          loading={(loading) => {
-            if (spinnerRef.current)
-              spinnerRef.current.style.display = loading ? 'flex' : 'none'
-          }}
           height="57em"
           timeZone="local"
+          // FullCalendar v7's classic theme no longer bolds day headers (v6 did).
+          dayHeaderClass="font-bold"
           eventContent={(info) => <EventTooltip info={info} />} // custom event tooltip
         />
       </div>

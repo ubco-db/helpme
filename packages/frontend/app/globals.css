@@ -66,7 +66,12 @@
   --helpmeblue: 54 132 196;
   --helpmeblue-light: 95 160 213; /* alternative color is #3c93dd but #5fa0d5 looks closer to antd button hover */
 
-  /* FullCalendar 7 classic theme button colors */
+}
+
+/* FullCalendar 7's palette.css is imported after this file and defines these
+   on :root, so use a slightly higher-specificity selector to restore the v6
+   white/light-gray classic toolbar buttons. */
+html:root {
   --fc-classic-button: white;
   --fc-classic-button-border: lightgray;
   --fc-classic-button-strong: rgb(245, 245, 245); /* hover + active */
@@ -79,10 +84,40 @@
     background: #f8f9fb;
   }
 
-  /* Tailwind v3 preflight zeroed list margins/padding directly on ol/ul/menu.
+  /* Tailwind v3 preflight zeroed margins/padding directly on these elements.
      v4 dropped those declarations and relies on the universal `* { margin: 0 }`
-     (specificity 0,0,0), so antd's reset `ul { margin-bottom: 1em }` (0,0,1)
-     wins and adds a bottom lip under navbars/lists. Restore the v3 behavior. */
+     (specificity 0,0,0), so antd's per-element reset rules (p, h1-h6, dl, dd,
+     blockquote, figure, pre, address, ol/ul) win with (0,0,1). That adds a
+     bottom margin/lip everywhere. Restore the v3 behavior. */
+  blockquote,
+  dl,
+  dd,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  hr,
+  figure,
+  p,
+  pre {
+    margin: 0;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+  }
+
+  legend {
+    padding: 0;
+  }
+
+  dialog {
+    padding: 0;
+  }
+
   ol,
   ul,
   menu {

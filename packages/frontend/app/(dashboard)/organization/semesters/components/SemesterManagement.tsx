@@ -206,67 +206,70 @@ export const SemesterManagement: React.FC<SemesterManagementProps> = ({
               : -Infinity
             return bTime - aTime
           })
-          .map((semester) => (
-            <Card.Grid
-              key={semester.id}
-              className={`flex w-[50%] flex-col justify-between gap-2 text-center ${userInfo?.organization?.organizationRole === OrganizationRole.ADMIN ? 'hover:cursor-pointer' : ''}`}
-              onClick={
-                userInfo?.organization?.organizationRole ===
-                OrganizationRole.ADMIN
-                  ? () => {
-                      if (semester.id) {
-                        handleOpenEditSemesterModal(semester.id)
-                      } else {
-                        message.error(
-                          'Semester id not set for this semester. Please refresh the page.',
-                        )
+          .map((semester) => {
+            const tagProps = getAntdTagProps(semester.color)
+            return (
+              <Card.Grid
+                key={semester.id}
+                className={`flex w-[50%] flex-col justify-between gap-2 text-center ${userInfo?.organization?.organizationRole === OrganizationRole.ADMIN ? 'hover:cursor-pointer' : ''}`}
+                onClick={
+                  userInfo?.organization?.organizationRole ===
+                  OrganizationRole.ADMIN
+                    ? () => {
+                        if (semester.id) {
+                          handleOpenEditSemesterModal(semester.id)
+                        } else {
+                          message.error(
+                            'Semester id not set for this semester. Please refresh the page.',
+                          )
+                        }
                       }
-                    }
-                  : undefined
-              }
-            >
-              <h3 className="text-lg font-semibold">{semester.name}</h3>
-              <p>
-                <span className="font-semibold">Start Date:</span>{' '}
-                {semester.startDate
-                  ? new Date(semester.startDate).toLocaleDateString()
-                  : '—'}
-              </p>
-              <p>
-                <span className="font-semibold">End Date:</span>{' '}
-                {semester.endDate
-                  ? new Date(semester.endDate).toLocaleDateString()
-                  : '—'}
-              </p>
-              {semester.description && (
+                    : undefined
+                }
+              >
+                <h3 className="text-lg font-semibold">{semester.name}</h3>
                 <p>
-                  <span className="font-semibold">Description:</span>{' '}
-                  {semester.description}
+                  <span className="font-semibold">Start Date:</span>{' '}
+                  {semester.startDate
+                    ? new Date(semester.startDate).toLocaleDateString()
+                    : '—'}
                 </p>
-              )}
-              <p>
-                <span className="font-semibold">Color:</span>{' '}
-                <Tag {...getAntdTagProps(semester.color)} className="text-sm">
-                  {semester.color}
-                </Tag>
-              </p>
-              {/* Don't allow profs to delete semesters */}
-              {userInfo?.organization?.organizationRole ===
-                OrganizationRole.ADMIN && (
-                <Button
-                  danger
-                  type="primary"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleConfirmSemesterDelete(semester.id!, semester.name)
-                  }}
-                  className="mt-2"
-                >
-                  Delete
-                </Button>
-              )}
-            </Card.Grid>
-          ))
+                <p>
+                  <span className="font-semibold">End Date:</span>{' '}
+                  {semester.endDate
+                    ? new Date(semester.endDate).toLocaleDateString()
+                    : '—'}
+                </p>
+                {semester.description && (
+                  <p>
+                    <span className="font-semibold">Description:</span>{' '}
+                    {semester.description}
+                  </p>
+                )}
+                <p>
+                  <span className="font-semibold">Color:</span>{' '}
+                  <Tag {...tagProps} className="text-sm">
+                    {tagProps.color}
+                  </Tag>
+                </p>
+                {/* Don't allow profs to delete semesters */}
+                {userInfo?.organization?.organizationRole ===
+                  OrganizationRole.ADMIN && (
+                  <Button
+                    danger
+                    type="primary"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleConfirmSemesterDelete(semester.id!, semester.name)
+                    }}
+                    className="mt-2"
+                  >
+                    Delete
+                  </Button>
+                )}
+              </Card.Grid>
+            )
+          })
       ) : (
         <Card.Grid className="w-[50%] text-center">
           No semesters added yet. Click the button to add a new semester.

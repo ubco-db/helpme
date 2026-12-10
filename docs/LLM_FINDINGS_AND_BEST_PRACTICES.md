@@ -229,11 +229,24 @@ is also rendered as a child component, `useParams()` works in both places.
   belong in `@layer components`. An unlayered `a { color: #1677ff }` overrides
   `text-black`, `hover:text-*`, etc., which is why nav links ignored their
   utilities.
-- **Tailwind v4 preflight changed the list reset.** v3 had
-  `ol, ul, menu { margin: 0; padding: 0 }`; v4 relies on the universal
-  `* { margin: 0 }` (specificity 0,0,0), so antd's `ul { margin-bottom: 1em }`
-  (0,0,1) wins and leaves a lip under the navbar. `globals.css` restores the v3
-  list reset in `@layer base`.
+- **Tailwind v4 preflight dropped the element margin resets.** v3 explicitly
+  zeroed `blockquote, dl, dd, h1-h6, hr, figure, p, pre` (plus
+  fieldset/legend/dialog and `ol, ul, menu { margin/padding: 0 }`). v4 relies
+  on the universal `* { margin: 0 }` (specificity 0,0,0), so antd's reset rules
+  for those elements (specificity 0,0,1) win instead: `p { margin-bottom: 1em }`
+  adds a bottom gap under every paragraph, `ul` adds a navbar lip, and
+  `h1-h6 { margin-bottom: .5em; font-weight: 500 }` changes heading spacing.
+  `globals.css` restores the v3 resets in `@layer base`.
+- **FullCalendar 7's classic theme changed two things that look like app
+  regressions.** Day headers are no longer bold by default (v6 was) — pass
+  `dayHeaderClass="font-bold"`. And `palette.css` defines the
+  `--fc-classic-button*` variables on `:root` _after_ `globals.css`, so the
+  app's white/light-gray overrides silently lost; declare them on `html:root`
+  (higher specificity) instead.
+- **Do not drive the schedule spinner from FullCalendar's `loading`
+  callback.** It left the overlay visible forever after the v7 upgrade even
+  though the events request finished. Both schedule panels now own a
+  `loadingEvents` state set around `API.calendar.getEvents()`.
 - **antd 6 deprecates `Tag color="<name>-inverse"`.** Use the base color with
   `variant="solid"`. `getAntdTagProps()` in `generalUtils.ts` normalizes legacy
   semester colors stored in the database; the semester picker now offers only
