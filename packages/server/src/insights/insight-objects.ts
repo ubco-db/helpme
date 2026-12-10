@@ -1332,7 +1332,7 @@ export const StaffQuestionTimesByDay: InsightObject = {
 
 export const QuestionTypesOverTime: InsightObject = {
   displayName: 'Question Types Over Time',
-  description: 'How often are different types of questions asked?',
+  description: 'How often are different types of queue questions asked?',
   roles: [Role.PROFESSOR],
   insightType: InsightType.Chart,
   insightCategory: 'Questions',
