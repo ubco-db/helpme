@@ -333,13 +333,16 @@ const ChartLegendContent = React.forwardRef<
           className,
         )}
       >
-        {payload.map((item) => {
+        {payload.map((item, index) => {
           const key = `${nameKey || item.dataKey || 'value'}`
           const itemConfig = getPayloadConfigFromPayload(config, item, key)
 
           return (
             <div
-              key={item.value}
+              // `item.value` is not guaranteed to be unique (e.g. multiple
+              // pies can share a dataKey such as totalQuestions), so include
+              // the index to avoid duplicate React keys.
+              key={`${String(item.value ?? '')}-${index}`}
               className={cn(
                 'flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-zinc-500 dark:[&>svg]:text-zinc-400',
               )}
