@@ -30,7 +30,7 @@
     "sentry:sourcemaps": "node scripts/sentry-sourcemaps.mjs"
   },
   "dependencies": {
-    "@bhunt02/lti-typescript": "^0.1.7",
+    "@bhunt02/lti-typescript": "github:AdamFipke/lti-typescript#release",
     "@koh/common": "*",
     "@nestjs/bullmq": "^12.0.2",
     "@nestjs/cache-manager": "^12.0.5",

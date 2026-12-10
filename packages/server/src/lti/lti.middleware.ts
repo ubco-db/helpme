@@ -64,17 +64,6 @@ export default class LtiMiddleware {
     try {
       const ltiMiddleware = new LtiMiddleware(app, baseUrl);
       const provider = await ltiMiddleware.setup();
-      // The library's session validator dereferences `req.body.state` while
-      // clearing the OAuth state cookie. Express only populates `req.body` when
-      // a body parser runs, so bodyless requests (e.g. the admin panel's
-      // GET /api/v1/lti/platform) leave it undefined and crash the whole
-      // process. Default it to an empty object before the provider sees it.
-      app.use(baseUrl, (req: ExpressRequest, _res, next) => {
-        if (!req.body) {
-          req.body = {};
-        }
-        next();
-      });
       app.use(baseUrl, provider.app);
 
       const ltiService = app.get<LtiService>(LtiService);
