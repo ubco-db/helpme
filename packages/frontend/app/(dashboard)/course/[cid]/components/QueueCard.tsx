@@ -101,6 +101,7 @@ const QueueCard: React.FC<QueueCardProps> = ({
               {queue?.type && (
                 <Tag
                   color={getQueueTypeColor(queue.type)}
+                  variant="solid"
                   className="m-0 mr-1 leading-4 text-gray-200"
                 >
                   {getQueueTypeLabel(queue.type)}
@@ -109,6 +110,7 @@ const QueueCard: React.FC<QueueCardProps> = ({
               {queue?.isProfessorQueue && (
                 <Tag
                   color="#337589"
+                  variant="solid"
                   className="m-0 mr-1 leading-4 text-gray-200"
                 >
                   Professor Queue
@@ -119,6 +121,7 @@ const QueueCard: React.FC<QueueCardProps> = ({
                   <Tag
                     icon={<StopOutlined />}
                     color="#591e40"
+                    variant="solid"
                     className="m-0 leading-4 text-gray-300"
                   >
                     Not Accepting Questions

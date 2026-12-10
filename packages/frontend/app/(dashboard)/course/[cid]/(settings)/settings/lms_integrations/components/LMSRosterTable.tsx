@@ -158,7 +158,9 @@ const LMSRosterTable: React.FC<LMSRosterTableProps> = ({
         )}
       >
         <div className={'w-2/5'}>
-          <Tag color={tagColor}>{tagText}</Tag>
+          <Tag color={tagColor} variant="solid">
+            {tagText}
+          </Tag>
         </div>
         <List.Item.Meta
           avatar={

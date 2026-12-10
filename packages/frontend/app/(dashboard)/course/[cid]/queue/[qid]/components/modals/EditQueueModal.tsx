@@ -77,6 +77,7 @@ type QuestionTypeForCreation = {
   color: string | Color
 }
 interface FormValues {
+  type?: UpdateQueueParams['type']
   notes: string
   allowQuestions: boolean
   editedQuestionTags: EditedQuestionTag[]
@@ -417,6 +418,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
           form={form}
           name="form_in_modal"
           initialValues={{
+            type: queue?.type,
             queue_config: localQueueConfigString,
             notes: queue?.notes,
             allowQuestions: queue?.allowQuestions,
@@ -445,10 +447,7 @@ const EditQueueModal: React.FC<EditQueueModalProps> = ({
       )}
     >
       <Form.Item label="Queue Type" name="type">
-        <Segmented
-          options={queueTypeOptions}
-          defaultValue={queue?.type ?? ''}
-        />
+        <Segmented options={queueTypeOptions} />
       </Form.Item>
 
       <Form.Item label="Queue Notes" name="notes">
