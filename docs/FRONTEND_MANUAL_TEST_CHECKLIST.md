@@ -32,25 +32,25 @@ The test course is **EUGH 100** (`/course/78`).
 
 ## Checklist
 
-| Area | What to check | Status |
-| --- | --- | --- |
-| Login / SSO | Login page renders; dev SSO signs in; redirect to `/courses` works. | Pass |
-| Landing page | `/` hero, YouTube embeds, nav links (black, blue on hover), footer. | Pass |
-| My Courses (card) | Banner/logo, semester tags (incl. legacy `*-inverse`), role tags, cards. | Pass |
-| My Courses (table) | Segmented table view, semester group headers, role tags, buttons. | Pass |
-| Course home | Chatbot panel, Anytime Question card purple header, responsive layout. | Pass |
-| Anytime Questions | Settings modal + tag editor, Post Question modal, AI answer, delete. | Pass |
-| Course Settings | Sidebar, form fields, switches, invite link, clone modal, danger zone. | Pass |
-| Insights | Charts (empty + data), filters, layout does not overflow. | Pass |
-| Schedule | Week/Month/List views; no infinite spinner; white toolbar buttons; bold day headers; Add Event modal + color picker. | Pass |
-| Profile menu/drawer | Desktop menu (black text, hover), mobile drawer (spacing, active item, logout). | Pass |
-| Chatbot | Suggested questions, ask a question, feedback/convert controls. | Pass |
-| Mobile | Nav drawer, chatbot button (single, circular), course/async layouts. | Pass |
-| Queue page | Queue card, tags, Edit Queue modal (color pickers), start/help flow. | Todo |
-| Org Users / Courses | Tables, role selects, archived tags, edit flows. | Todo |
-| Org General Settings | Logo/banner upload, SSO fields, save. | Todo |
-| Admin Panel | Cron jobs, alerts, users, course tables. | Todo |
-| LMS / LTI | Roster tables, embeddable questions, deep links. | Todo |
+| Area                 | What to check                                                                                                        | Status  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| Login / SSO          | Login page renders; dev SSO signs in; redirect to `/courses` works.                                                  | Pass    |
+| Landing page         | `/` hero, YouTube embeds, nav links (black, blue on hover), footer.                                                  | Pass    |
+| My Courses (card)    | Banner/logo, semester tags (incl. legacy `*-inverse`), role tags, cards.                                             | Pass    |
+| My Courses (table)   | Segmented table view, semester group headers, role tags, buttons.                                                    | Pass    |
+| Course home          | Chatbot panel, Anytime Question card purple header, responsive layout.                                               | Pass    |
+| Anytime Questions    | Settings modal + tag editor, Post Question modal, AI answer, delete.                                                 | Pass    |
+| Course Settings      | Sidebar, form fields, switches, invite link, clone modal, danger zone.                                               | Pass    |
+| Insights             | Charts (empty + data), filters, layout does not overflow.                                                            | Pass    |
+| Schedule             | Week/Month/List views; no infinite spinner; white toolbar buttons; bold day headers; Add Event modal + color picker. | Pass    |
+| Profile menu/drawer  | Desktop menu (black text, hover), mobile drawer (spacing, active item, logout).                                      | Pass    |
+| Chatbot              | Suggested questions, ask a question, feedback/convert controls.                                                      | Pass    |
+| Mobile               | Nav drawer, chatbot button (single, circular), course/async layouts.                                                 | Pass    |
+| Queue page           | Queue card, tags, Edit Queue modal (color pickers), start/help flow.                                                 | Pass    |
+| Org Users / Courses  | Tables, role selects, archived tags, edit flows, batch clone.                                                        | Pass    |
+| Org General Settings | Logo/banner upload, SSO fields, save.                                                                                | Pass    |
+| Admin Panel          | Cron jobs, alerts, users, course tables, LTI platforms.                                                              | Pass    |
+| LMS / LTI            | Roster tables, embeddable questions, deep links.                                                                     | Partial |
 
 ## Things that are expected, not bugs
 

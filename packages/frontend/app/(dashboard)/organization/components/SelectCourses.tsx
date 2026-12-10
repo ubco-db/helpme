@@ -18,12 +18,13 @@ const SelectCourses: React.FC<SelectCoursesProps> = ({
   setSelectedCourseIds: setSelectedCourses,
   organizationSemesters,
 }) => {
-  const [filterSemesterId, setFilterSemesterId] = useState<number | null>(null)
+  // -1 means "All Semesters". antd 6 warns when a Select option value is null.
+  const [filterSemesterId, setFilterSemesterId] = useState<number>(-1)
 
   // Filter courses based on the selected semester filter
   const filteredCourses = courses.filter(
     (course) =>
-      filterSemesterId === null || course.semesterId === filterSemesterId,
+      filterSemesterId === -1 || course.semesterId === filterSemesterId,
   )
 
   // Check if all filtered courses are selected
@@ -103,7 +104,7 @@ const SelectCourses: React.FC<SelectCoursesProps> = ({
             style={{ width: 300 }}
             notFoundContent="There are currently no semesters in your organization to filter by."
             options={[
-              { value: null, label: 'All Semesters' },
+              { value: -1, label: 'All Semesters' },
               ...organizationSemesters.map((semester) => ({
                 value: semester.id,
                 label: `${semester.name} ${formatSemesterDate(semester)}`,

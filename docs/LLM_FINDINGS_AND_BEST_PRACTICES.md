@@ -2,18 +2,19 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L28)
-  - [Custom Eslint rules](#custom-eslint-rules) (L32)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L38)
-  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L44)
-  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L61)
-  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L79)
-  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L88)
-  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L101)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L108)
-  - [Code style and review](#code-style-and-review) (L134)
-  - [Dependencies and security](#dependencies-and-security) (L164)
-  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L218)
+  - [Manual testing](#manual-testing) (L29)
+  - [Custom Eslint rules](#custom-eslint-rules) (L33)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L39)
+  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L45)
+  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L62)
+  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L80)
+  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L89)
+  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L102)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L109)
+  - [Code style and review](#code-style-and-review) (L135)
+  - [Dependencies and security](#dependencies-and-security) (L165)
+  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L219)
+  - [Manual QA regressions found after the upgrade](#manual-qa-regressions-found-after-the-upgrade) (L273)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -261,3 +262,45 @@ is also rendered as a child component, `useParams()` works in both places.
 - **Next's "Lazy-loaded images should have explicit dimensions" dev issue can be
   a false positive** with the custom image loader: the rendered `<img>` already
   has `width`/`height` attributes. Do not chase it by deleting the dimensions.
+- **A custom image loader must vary its output with `width`.** Next.js warns
+  `Image with src ... has a "loader" property that does not implement width`
+  when the loader returns the same URL for every width. `loader.js` used to
+  return external (Google) URLs unchanged. Google user content accepts a size
+  suffix (`=s96-c`), so the loader now rewrites it to `=s<width>-c`; that both
+  silences the warning and produces a meaningful `srcSet`. External hosts
+  without such a suffix would still warn, so use `unoptimized` for those.
+
+## Manual QA regressions found after the upgrade
+
+These were found by clicking through the app after the dependency upgrade. They
+are recorded here so future agents recognize the patterns.
+
+- **`req.body` may be `undefined` on bodyless requests.** Express only fills it
+  when a body parser runs, so a `GET` leaves it undefined. The LTI provider
+  middleware (`@bhunt02/lti-typescript`) does `req.body.state` in
+  `clearStateCookie`, so opening the admin LTI page (`GET /api/v1/lti/platform`)
+  crashed the entire Nest process with `Cannot read properties of undefined`.
+  `LtiMiddleware.enable` now installs a tiny middleware before `provider.app`
+  that defaults `req.body` to `{}`. If the library is ever forked, fix it there.
+- **Missing `rowKey` on antd `Table` is not just a React key warning.** Without
+  it, `rowSelection` keys become row indices, so check-then-delete flows (course
+  clone, drop user courses, delete chatbot documents) act on the wrong rows.
+  Always set `rowKey` to a stable id and prefer a key that matches what the
+  delete/remove handler expects.
+- **`Select` options must not have `value: null`** in antd 6 (it warns). Use a
+  sentinel such as `-1` with a comment, or `undefined` if an empty selection is
+  acceptable.
+- **Checkbox-style `defaultValue` in a named `Form.Item` warns**
+  (`defaultValue will not work on controlled Field`). Put the value in the
+  Form's `initialValues` instead (see the org SSO URL and queue-type fields).
+- **Gate modal data effects on `isOpen`.** Modals are mounted while closed, so
+  effects (and `Form.setFieldsValue`) run before the user opens them, firing
+  API calls with defaults and triggering the "`useForm` is not connected"
+  warning. `UpsertIntegrationModal` had exactly this bug (a 400 on page load).
+- **antd 6 deprecates `List` in favor of `Listy`, but `Listy` is a different
+  (virtualized) component** with `items`/`itemRender`/`rowKey` and no
+  `List.Item.Meta`. Migrating the ~30 `List` usages is a deliberate refactor,
+  not a rename; it is intentionally deferred. `Collapse.Panel` is similarly
+  deprecated in favor of the `items` prop; the simple cases are migrated, and
+  the demo-queue case that interleaves a `Divider` has a TODO because it likely
+  needs two `Collapse` components.
