@@ -6,7 +6,6 @@ import {
   RightOutlined,
 } from '@ant-design/icons'
 import type { Heatmap } from '@koh/common'
-import { ParentSize } from '@visx/responsive'
 import { Dropdown } from 'antd'
 import { chunk, uniq, mean, sortBy } from 'lodash'
 import { useState } from 'react'
@@ -113,20 +112,14 @@ const PopularTimes: React.FC<HeatmapProps> = ({ heatmap }) => {
           <LeftOutlined />
         </button>
         <div className="min-w-0 grow">
-          <ParentSize>
-            {({ width }) => (
-              <TimeGraph
-                values={heatmap
-                  .slice(currentDayOfWeek * 24, (currentDayOfWeek + 1) * 24 - 1)
-                  .map((i) => (i < 0 ? 0 : Math.floor(i)))}
-                maxTime={Math.max(...heatmap)}
-                firstHour={firstHour}
-                lastHour={lastHour}
-                width={width}
-                height={220}
-              />
-            )}
-          </ParentSize>
+          <TimeGraph
+            values={heatmap
+              .slice(currentDayOfWeek * 24, (currentDayOfWeek + 1) * 24)
+              .map((i) => (i < 0 ? 0 : Math.floor(i)))}
+            maxTime={Math.max(...heatmap)}
+            firstHour={firstHour}
+            lastHour={lastHour}
+          />
         </div>
         <button
           className="px-1 py-5 text-2xl hover:text-gray-500 active:text-gray-400"

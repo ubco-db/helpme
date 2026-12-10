@@ -130,6 +130,24 @@ a {
   color: #1677ff;
 }
 
+/* Tailwind v4.3 preflight dropped the v3 pointer cursor rules, so plain
+   buttons (including the navbar dropdown triggers) show the default arrow.
+   Restore them, and keep disabled controls from looking clickable. */
+button,
+[role='button'] {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: default;
+}
+
+/* v3 used gray-400 for placeholder text; v4 derives it from the text color. */
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+}
+
 h1 {
   display: block;
   font-size: 2em;

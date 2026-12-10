@@ -14,7 +14,7 @@
   - [Code style and review](#code-style-and-review) (L135)
   - [Dependencies and security](#dependencies-and-security) (L165)
   - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L219)
-  - [Manual QA regressions found after the upgrade](#manual-qa-regressions-found-after-the-upgrade) (L273)
+  - [Manual QA regressions found after the upgrade](#manual-qa-regressions-found-after-the-upgrade) (L286)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -238,6 +238,19 @@ is also rendered as a child component, `useParams()` works in both places.
   adds a bottom gap under every paragraph, `ul` adds a navbar lip, and
   `h1-h6 { margin-bottom: .5em; font-weight: 500 }` changes heading spacing.
   `globals.css` restores the v3 resets in `@layer base`.
+- **Tailwind 4.3 preflight also dropped the pointer-cursor and disabled-cursor
+  rules.** v3 had `button, [role='button'] { cursor: pointer }` and
+  `:disabled { cursor: default }`; v4 removed both, so plain `<button>` elements
+  and shadcn navigation triggers (the navbar Queues/profile menus) showed the
+  default arrow. `globals.css` restores both in `@layer base`. Other v3→v4
+  preflight differences worth knowing: v4 now zeroes `margin`/`padding` on every
+  element via the universal selector (v3 did it per element), adds
+  `border-radius: 0` to form controls, and derives the placeholder color from
+  the text color instead of v3's gray-400 (restored for native inputs). The
+  `border-color` default and `::before/::after` content reset were already
+  restored. When a “reset-style” regression appears, diff
+  `node_modules/tailwindcss/preflight.css` against the v3 preflight rather than
+  guessing.
 - **FullCalendar 7's classic theme changed two things that look like app
   regressions.** Day headers are no longer bold by default (v6 was) — pass
   `dayHeaderClass="font-bold"`. And `palette.css` defines the
@@ -304,3 +317,13 @@ are recorded here so future agents recognize the patterns.
   deprecated in favor of the `items` prop; the simple cases are migrated, and
   the demo-queue case that interleaves a `Divider` has a TODO because it likely
   needs two `Collapse` components.
+- **The course-home “Wait Times” graph was rewritten on shadcn/recharts.** The
+  old `@visx/*` implementation positioned bars with `xScale(hour)` against a
+  band scale whose domain was `[firstHour, lastHour + 1]`, so hours outside
+  that range returned `undefined` and every bar collapsed to one x position;
+  it also dropped the last hour of the day (`slice(..., +24 - 1)`). `TimeGraph`
+  now builds one entry per hour in `[firstHour, lastHour]` and renders a
+  recharts `BarChart` via `ChartContainer`. This removed the last uses of
+  `@visx`, so all seven `@visx/*` dependencies were deleted. Note that the
+  graph is naturally empty for courses with no resolved queue questions in the
+  last 8 weeks (the heatmap window), which is data, not a rendering bug.
