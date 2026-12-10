@@ -2,19 +2,20 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L29)
-  - [Custom Eslint rules](#custom-eslint-rules) (L33)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L39)
-  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L45)
-  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L62)
-  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L80)
-  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L89)
-  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L102)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L109)
-  - [Code style and review](#code-style-and-review) (L135)
-  - [Dependencies and security](#dependencies-and-security) (L165)
-  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L219)
-  - [Manual QA regressions found after the upgrade](#manual-qa-regressions-found-after-the-upgrade) (L286)
+  - [Manual testing](#manual-testing) (L30)
+  - [Custom Eslint rules](#custom-eslint-rules) (L34)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L40)
+  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L46)
+  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L63)
+  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L81)
+  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L90)
+  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L103)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L110)
+  - [Code style and review](#code-style-and-review) (L136)
+  - [Dependencies and security](#dependencies-and-security) (L166)
+  - [LTI library and Canvas testing](#lti-library-and-canvas-testing) (L221)
+  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L253)
+  - [Manual QA regressions found after the upgrade](#manual-qa-regressions-found-after-the-upgrade) (L320)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -169,12 +170,13 @@ is also rendered as a child component, `useParams()` works in both places.
   axios, undici, fast-uri, xmldom, js-yaml, ws and friends. Re-run
   `yarn audit` after changing a dependency; the pinned versions were chosen to
   satisfy the patched ranges reported by the advisory database.
-- **`@bhunt02/lti-typescript` still declares express 4 / TypeORM 0.3 /
-  body-parser 1.x.** The root resolutions keep its transitive copies patched
-  and dedupe TypeORM with the rest of the server; all server tests exercise it.
-  If a future TypeORM or Express major breaks it, fork the library (the author
-  is known to the project) and bump its manifest instead of dropping the
-  resolutions.
+- **`@bhunt02/lti-typescript` now comes from a maintained fork.** Upstream is
+  unmaintained and declared Express 4 / TypeORM 0.3 / body-parser 1.x (which the
+  root resolutions were forcing to newer majors, causing a bodyless-request
+  crash). HelpMe depends on `github:AdamFipke/lti-typescript#release` (0.2.0),
+  which upgrades to Express 5, body-parser 2, Helmet 8 and TypeORM 1.1.4,
+  replaces `fast-url-parser` with Node's `url`, and defaults `req.body` to `{}`.
+  See the LTI section below for how to update/test the fork.
 - **`nestjs-command` and `typeorm-factory` have stale peer ranges** (Nest <=11 /
   TypeORM 0.3). They are still on the supported side of the APIs we use and the
   CLI/test suites pass; replace them with maintained equivalents if they ever
@@ -215,6 +217,38 @@ is also rendered as a child component, `useParams()` works in both places.
   so `nestjs-command` (hoisted at the root) resolves it; typeorm and
   concurrently get their nested 18 because they require it. Do not add a global
   `**/yargs` resolution to 17 — it breaks typeorm/concurrently.
+
+## LTI library and Canvas testing
+
+- **The LTI library lives in a fork:** https://github.com/AdamFipke/lti-typescript.
+  `master` holds the TypeScript source (version 0.2.0); the `release` branch is
+  the built `dist/` output (that is what the npm-style git dependency consumes).
+  HelpMe's `packages/server/package.json` points at
+  `github:AdamFipke/lti-typescript#release`. Upstream (`bhunt02`) is unmaintained.
+- **Updating the library:** edit source in the local clone
+  (`/home/adamf/Projects/lti-typescript`), then run `yarn install`,
+  `yarn tsc --project tsconfig.json --noEmit`, and `yarn test`. The tests need a
+  local Postgres with an `lti_test` database and a gitignored `postgres.env`
+  (`POSTGRES_USER`/`POSTGRES_PASSWORD`; the HelpMe docker Postgres works). Some
+  suites deploy a real server on port 3000, so free that port first (the HelpMe
+  dev proxy uses it — stop `devProxy.js`, run tests, restart it). Run
+  `yarn lint` to format. To publish, `yarn build:release` (writes `dist/` with a
+  generated `package.json`) and update the fork's `release` branch with those
+  files at the repo root; then reinstall HelpMe so the git commit changes.
+- **Testing LTI/Canvas locally:** Canvas LMS runs in Docker on port 80, so it is
+  at `http://helpme.test` (HelpMe is `http://helpme.test:3100`). Log in with
+  `adamfipke@gmail.com` / password `password`. Open the **EUGH 100** Canvas
+  course (`/courses/1`) and use the **HelpMe** item in the course navigation —
+  this runs the full LTI 1.3 login/launch. Canvas flags the `http://` tool URL
+  as insecure and may open it in a new window; that is expected in dev.
+- **The Canvas REST API connection can go stale independently of LTI.** A
+  toast reading `invalid_grant: refresh_token not found` means the stored OAuth
+  refresh token no longer exists in Canvas (e.g. the Canvas DB was reset).
+  Re-authorize via Organization Settings -> LMS Integrations; this path uses a
+  separate OAuth/token flow and is unrelated to the lti-typescript library.
+- **pg 8.23 logs a one-time deprecation** ("Calling client.query() when the
+  client is already executing a query ... removed in pg@9.0") from the LTI/TypeORM
+  stack. It is harmless for now but will need attention before moving to pg 9.
 
 ## Tailwind 4 cascade layers and antd
 
