@@ -63,6 +63,7 @@ describe('CalendarService', () => {
           useValue: {
             addCronJob: jest.fn(),
             deleteCronJob: jest.fn(),
+            doesExist: jest.fn().mockReturnValue(false),
             getCronJobs: jest.fn().mockReturnValue(new Map()),
           },
         },
@@ -133,6 +134,36 @@ describe('CalendarService', () => {
       expect(job).toBeInstanceOf(CronJob);
       expect(job.nextDate().toJSDate()).toEqual(endTime);
       expect(job.runOnce).toBeTruthy();
+    });
+
+    it('should replace an existing cron job with the same name', async () => {
+      const user = await UserFactory.create();
+      const course = await CourseFactory.create();
+      await UserCourseFactory.create({
+        user,
+        course,
+        role: Role.TA,
+      });
+      const calendarId = 1;
+      const endTime = new Date(new Date().getTime() + 24 * 60 * 60 * 1000);
+
+      (schedulerRegistry.doesExist as jest.Mock).mockReturnValueOnce(true);
+
+      await service.createAutoCheckoutCronJob(
+        user.id,
+        calendarId,
+        null,
+        null,
+        endTime,
+        [],
+        course.id,
+      );
+
+      // Nest 12 throws on duplicate names, so the old job must be removed first.
+      expect(schedulerRegistry.deleteCronJob).toHaveBeenCalledWith(
+        `auto-checkout-${user.id}-${calendarId}`,
+      );
+      expect(schedulerRegistry.addCronJob).toHaveBeenCalled();
     });
 
     it('should not allow you to create a cron job for a date in the past (only for non-recurring events)', async () => {
@@ -293,7 +324,7 @@ describe('CalendarService', () => {
       const job: CronJob = (schedulerRegistry.addCronJob as jest.Mock).mock
         .calls[0][1];
       expect(job).toBeInstanceOf(CronJob);
-      expect(job.running).toBe(true);
+      expect(job.isActive).toBe(true);
       // 10 minutes from now (+/- 2 mins for test execution time).
       // A fixed millisecond tolerance is flaky when the suite runs in
       // parallel, so assert the documented range instead.
@@ -433,7 +464,7 @@ describe('CalendarService', () => {
       expect(schedulerRegistry.addCronJob).toHaveBeenCalled();
       const job = (schedulerRegistry.addCronJob as jest.Mock).mock.calls[0][1];
       expect(job).toBeInstanceOf(CronJob);
-      expect(job.running).toBe(true);
+      expect(job.isActive).toBe(true);
     });
 
     it('should log an error and capture message if alert is resolved after 10min mark', async () => {

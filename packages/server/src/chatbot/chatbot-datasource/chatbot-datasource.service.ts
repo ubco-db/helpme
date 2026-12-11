@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
 import { DataSource } from 'typeorm';
+import type { DataSourceOptions } from 'typeorm';
 
 export const chatbotTables = [
   'course_setting',
@@ -13,7 +13,9 @@ export const chatbotTables = [
 export class ChatbotDataSourceService implements OnModuleDestroy {
   private readonly dataSource: DataSource;
 
-  constructor(private options: PostgresConnectionOptions) {
+  constructor(
+    private options: Extract<DataSourceOptions, { type: 'postgres' }>,
+  ) {
     this.dataSource = new DataSource(options);
     this.dataSource
       .initialize()

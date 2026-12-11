@@ -4182,7 +4182,7 @@ export function validateQueueConfigInput(obj: any): string {
         },
       },
     },
-    required: [],
+    required: [] satisfies string[],
     additionalProperties: false,
   };
   const validate = ajv.compile(schema);

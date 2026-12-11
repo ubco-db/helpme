@@ -6,6 +6,7 @@ const path = require('path');
 const webpack = require('webpack');
 const nodeExternals = require('webpack-node-externals');
 const StartServerPlugin = require('razzle-start-server-webpack-plugin');
+const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 
 module.exports = function (options) {
   return {
@@ -23,6 +24,17 @@ module.exports = function (options) {
       buildDependencies: {
         config: [__filename],
       },
+    },
+    resolve: {
+      ...(options.resolve || {}),
+      plugins: [
+        ...((options.resolve && options.resolve.plugins) || []),
+        // Nest CLI 12 no longer adds this for custom webpack configs, but the
+        // server relies on `baseUrl: ./src` for non-relative imports.
+        new TsconfigPathsPlugin({
+          configFile: path.resolve(__dirname, 'tsconfig.json'),
+        }),
+      ],
     },
     externals: [
       nodeExternals({

@@ -7,12 +7,12 @@ import {
   Divider,
   Form,
   Input,
-  message,
   Modal,
   Select,
   Tabs,
   Tooltip,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { useEffect, useMemo, useState } from 'react'
 import type {
   LMSCourseAPIResponse,
@@ -127,12 +127,16 @@ const UpsertIntegrationModal: React.FC<CreateIntegrationModalProps> = ({
   }
 
   useEffect(() => {
+    if (!isOpen) return
     getAccessTokens()
-  }, [selectedIntegration?.apiPlatform, baseIntegration?.apiPlatform])
+  }, [isOpen, selectedIntegration?.apiPlatform, baseIntegration?.apiPlatform])
 
   useEffect(() => {
     const getUserCourses = async () => {
-      if (!formValues.accessTokenId) return
+      // Only fetch once the modal is actually open. The modal is mounted while
+      // closed, and fetching here would hit the API with a token the user has
+      // not chosen and touch a Form that is not rendered yet.
+      if (!isOpen || !formValues.accessTokenId) return
       await API.lmsIntegration
         .getUserCourses(formValues.accessTokenId)
         .then((res) => {
@@ -148,7 +152,7 @@ const UpsertIntegrationModal: React.FC<CreateIntegrationModalProps> = ({
         })
     }
     getUserCourses()
-  }, [form, formValues.accessTokenId])
+  }, [isOpen, form, formValues.accessTokenId])
 
   const mappedLMS = useMemo(() => {
     const pairs: { [key: string]: string } = {}
@@ -384,7 +388,7 @@ const UpsertIntegrationModal: React.FC<CreateIntegrationModalProps> = ({
                 className={'my-2'}
                 type={'warning'}
                 showIcon
-                message={
+                title={
                   <span className={'font-semibold'}>
                     Warning: Access Token Found
                   </span>
@@ -448,13 +452,13 @@ const UpsertIntegrationModal: React.FC<CreateIntegrationModalProps> = ({
             ]}
           >
             {availableCourses && availableCourses.length > 0 ? (
-              <Select disabled={lockApiCourseId != undefined}>
-                {availableCourses.map((v, i) => (
-                  <Select.Option value={v.id} key={`course-${i}`}>
-                    {v.name}
-                  </Select.Option>
-                ))}
-              </Select>
+              <Select
+                disabled={lockApiCourseId != undefined}
+                options={availableCourses.map((v) => ({
+                  value: v.id,
+                  label: v.name,
+                }))}
+              />
             ) : (
               <Input
                 disabled={availableCourses && availableCourses.length == 0}
@@ -567,7 +571,7 @@ const AccessTokenFormItem: React.FC<{
         className={'my-2'}
         type={'error'}
         showIcon
-        message={
+        title={
           <span className={'font-semibold'}>Cannot Generate Access Tokens</span>
         }
         description={`Cannot generate an access token, your organization has not defined a client ID and/or a client secret for this platform.`}
@@ -607,13 +611,12 @@ const AccessTokenFormItem: React.FC<{
         rules={[{ required: true, message: 'Select an access token to use.' }]}
         className={'w-full'}
       >
-        <Select>
-          {accessTokens.map((v, i) => (
-            <Select.Option key={i} value={v.id}>
-              {v.platform} Token
-            </Select.Option>
-          ))}
-        </Select>
+        <Select
+          options={accessTokens.map((v) => ({
+            value: v.id,
+            label: `${v.platform} Token`,
+          }))}
+        />
       </Form.Item>
       <Tooltip title={'Remove this access token'}>
         <Button

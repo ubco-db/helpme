@@ -35,7 +35,7 @@ import {
   SuperCoursePurpose,
 } from '@koh/common';
 import { RedisProfileService } from '../redisProfile/redis-profile.service';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from 'redis/redis.module';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 import { MailModule } from 'mail/mail.module';
@@ -507,12 +507,16 @@ describe('CourseService', () => {
       // Get the original and cloned courses with their settings
       const originalCourse = await CourseModel.findOne({
         where: { id: originalCourseId },
-        relations: ['courseSettings'],
+        relations: {
+          courseSettings: true,
+        },
       });
 
       const clonedCourse = await CourseModel.findOne({
         where: { id: clonedCourseId },
-        relations: ['courseSettings'],
+        relations: {
+          courseSettings: true,
+        },
       });
 
       expect(clonedCourse).toBeTruthy();
@@ -1012,7 +1016,9 @@ describe('CourseService', () => {
       // not verifying if cloned data is correct for this one. Just testing to see if the supercourse got a new course appended to it
       const updatedSuperCourse = await SuperCourseModel.findOne({
         where: { id: superCourse.id },
-        relations: ['courses'],
+        relations: {
+          courses: true,
+        },
       });
       expect(updatedSuperCourse).toBeTruthy();
       expect(updatedSuperCourse.purpose).toEqual(

@@ -1,65 +1,66 @@
-'use client';
+'use client'
 
-import { EditOutlined } from '@ant-design/icons';
-import { Button, Card, Col, Form, Input, message, Row, Switch } from 'antd';
-import TextArea from 'antd/es/input/TextArea';
-import type { ReactNode } from 'react';
-import { useEffect, useMemo, useState } from 'react';
-import { useUserInfo } from '@/app/contexts/userContext';
-import { API } from '@/app/api';
-import Image from 'next/image';
-import ImageCropperModal from '@/app/(dashboard)/components/ImageCropperModal';
-import type { GetOrganizationResponse, SemesterPartial } from '@koh/common';
-import { OrganizationRole, OrganizationSettingsDefaults } from '@koh/common';
-import OrganizationSettingSwitch from '@/app/(dashboard)/organization/settings/components/OrganizationSettingSwitch';
-import { useOrganizationSettings } from '@/app/hooks/useOrganizationSettings';
-import { AllProfInvites } from './components/AllProfInvites';
-import CenteredSpinner from '@/app/components/CenteredSpinner';
+import { EditOutlined } from '@ant-design/icons'
+import { Button, Card, Col, Form, Input, Row, Switch } from 'antd'
+const { TextArea } = Input
+import { message } from '@/app/utils/antdApp'
+import type { ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useUserInfo } from '@/app/contexts/userContext'
+import { API } from '@/app/api'
+import Image from 'next/image'
+import ImageCropperModal from '@/app/(dashboard)/components/ImageCropperModal'
+import type { GetOrganizationResponse, SemesterPartial } from '@koh/common'
+import { OrganizationRole, OrganizationSettingsDefaults } from '@koh/common'
+import OrganizationSettingSwitch from '@/app/(dashboard)/organization/settings/components/OrganizationSettingSwitch'
+import { useOrganizationSettings } from '@/app/hooks/useOrganizationSettings'
+import { AllProfInvites } from './components/AllProfInvites'
+import CenteredSpinner from '@/app/components/CenteredSpinner'
 
 export default function SettingsPage(): ReactNode {
   // Handler to update SSO patterns
   const updateSSO = async () => {
     try {
-      const formValues = await formSSO.validateFields();
-      const ssoEmailPatterns = formValues.ssoEmailPatterns || [];
+      const formValues = await formSSO.validateFields()
+      const ssoEmailPatterns = formValues.ssoEmailPatterns || []
       await API.organizations.patch(organization?.id ?? -1, {
         ssoEmailPatterns,
-      });
-      message.success('SSO patterns updated');
+      })
+      message.success('SSO patterns updated')
       setOrganization((prev) =>
         prev ? { ...prev, ssoEmailPatterns: ssoEmailPatterns } : prev,
-      );
+      )
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.message || 'Failed to update SSO patterns';
-      message.error(errorMessage);
+        error?.response?.data?.message || 'Failed to update SSO patterns'
+      message.error(errorMessage)
     }
-  };
-  const [formGeneral] = Form.useForm();
-  const [formSSO] = Form.useForm();
+  }
+  const [formGeneral] = Form.useForm()
+  const [formSSO] = Form.useForm()
 
   const [isCropperModalOpen, setIsCropperModalOpen] = useState<{
-    logo: boolean;
-    banner: boolean;
-  }>({ logo: false, banner: false });
+    logo: boolean
+    banner: boolean
+  }>({ logo: false, banner: false })
   const [isUploadingImg, setUploadingImg] = useState<{
-    logo: boolean;
-    banner: boolean;
-  }>({ logo: false, banner: false });
+    logo: boolean
+    banner: boolean
+  }>({ logo: false, banner: false })
 
-  const { userInfo, setUserInfo } = useUserInfo();
+  const { userInfo, setUserInfo } = useUserInfo()
   const organizationId = useMemo(
     () => Number(userInfo?.organization?.orgId) ?? -1,
     [userInfo?.organization?.orgId],
-  );
+  )
 
-  const [organization, setOrganization] = useState<GetOrganizationResponse>();
+  const [organization, setOrganization] = useState<GetOrganizationResponse>()
 
-  const organizationSettings = useOrganizationSettings(organizationId);
+  const organizationSettings = useOrganizationSettings(organizationId)
 
   useEffect(() => {
     const fetchDataAsync = async () => {
-      const response = await API.organizations.get(organizationId);
+      const response = await API.organizations.get(organizationId)
       const semesters = response.semesters.map((s: SemesterPartial) => ({
         id: s.id,
         name: s.name,
@@ -67,34 +68,34 @@ export default function SettingsPage(): ReactNode {
         endDate: s.endDate ? new Date(s.endDate) : null,
         description: s.description,
         color: s.color,
-      }));
+      }))
       setOrganization({
         ...response,
         semesters,
-      });
+      })
 
       formGeneral.setFieldsValue({
         organizationName: response.name,
         organizationDescription: response.description,
         organizationWebsiteUrl: response.websiteUrl,
-      });
+      })
       formSSO.setFieldsValue({
         ssoEmailPatterns: response.ssoEmailPatterns?.length
           ? response.ssoEmailPatterns
           : [''],
-      });
-    };
-    if (organizationId > 0) {
-      fetchDataAsync();
+      })
     }
-  }, [organizationId, formGeneral, formSSO]);
+    if (organizationId > 0) {
+      fetchDataAsync()
+    }
+  }, [organizationId, formGeneral, formSSO])
 
   const updateGeneral = async () => {
     const {
       organizationName,
       organizationDescription,
       organizationWebsiteUrl,
-    } = await formGeneral.validateFields();
+    } = await formGeneral.validateFields()
 
     if (
       organizationName === organization?.name &&
@@ -103,8 +104,8 @@ export default function SettingsPage(): ReactNode {
     ) {
       message.info(
         'Organization was not updated as information has not been changed',
-      );
-      return;
+      )
+      return
     }
 
     await API.organizations
@@ -114,7 +115,7 @@ export default function SettingsPage(): ReactNode {
         websiteUrl: organizationWebsiteUrl,
       })
       .then((_) => {
-        message.success('Organization updated');
+        message.success('Organization updated')
         setOrganization((prev) =>
           prev
             ? {
@@ -124,7 +125,7 @@ export default function SettingsPage(): ReactNode {
                 websiteUrl: organizationWebsiteUrl,
               }
             : prev,
-        );
+        )
 
         setUserInfo((prev) =>
           prev
@@ -139,22 +140,22 @@ export default function SettingsPage(): ReactNode {
                 },
               }
             : prev,
-        );
+        )
       })
 
       .catch((error) => {
-        const errorMessage = error.response.data.message;
+        const errorMessage = error.response.data.message
 
-        message.error(errorMessage);
-      });
-  };
+        message.error(errorMessage)
+      })
+  }
 
   return organization ? (
     <div className="flex flex-col items-center gap-3">
       {userInfo.organization?.organizationRole === OrganizationRole.ADMIN && (
         <>
           <Row className="flex w-full flex-col gap-2 md:flex-row">
-            <div className={'min-w-2/3 max-w-full flex-auto'}>
+            <div className={'max-w-full min-w-2/3 flex-auto'}>
               <Card title="General" variant="outlined" className="w-full">
                 <Form
                   form={formGeneral}
@@ -290,14 +291,14 @@ export default function SettingsPage(): ReactNode {
                           postURL={`/api/v1/organization/${organization?.id}/upload_logo`}
                           onUpdateComplete={() => {
                             setTimeout(() => {
-                              window.location.reload();
-                            }, 1750);
+                              window.location.reload()
+                            }, 1750)
                           }}
                           setUploading={(uploading: boolean) => {
                             setUploadingImg((prev) => ({
                               ...prev,
                               logo: uploading,
-                            }));
+                            }))
                           }}
                           onCancel={() =>
                             setIsCropperModalOpen((prev) => ({
@@ -329,6 +330,7 @@ export default function SettingsPage(): ReactNode {
                       <Row className="flex min-h-[300px] items-center">
                         <Image
                           unoptimized
+                          loading="eager"
                           width={300}
                           height={300}
                           alt="Organization Banner"
@@ -344,14 +346,14 @@ export default function SettingsPage(): ReactNode {
                           postURL={`/api/v1/organization/${organization?.id}/upload_banner`}
                           onUpdateComplete={() => {
                             setTimeout(() => {
-                              window.location.reload();
-                            }, 1750);
+                              window.location.reload()
+                            }, 1750)
                           }}
                           setUploading={(uploading: boolean) => {
                             setUploadingImg((prev) => ({
                               ...prev,
                               banner: uploading,
-                            }));
+                            }))
                           }}
                           onCancel={() =>
                             setIsCropperModalOpen((prev) => ({
@@ -386,6 +388,10 @@ export default function SettingsPage(): ReactNode {
               layout="vertical"
               initialValues={{
                 ...organization,
+                // The SSO URL is shown (but not editable) in the form below.
+                // It must be seeded through initialValues because the Input is a
+                // controlled field owned by this Form.
+                organizationWebsiteUrl: organization?.ssoUrl,
                 ssoEmailPatterns: Array.isArray(organization?.ssoEmailPatterns)
                   ? organization.ssoEmailPatterns.length > 0
                     ? organization.ssoEmailPatterns
@@ -403,11 +409,7 @@ export default function SettingsPage(): ReactNode {
                     name="organizationWebsiteUrl"
                     tooltip="SSO URL used by organization to authenticate user"
                   >
-                    <Input
-                      allowClear
-                      defaultValue={organization?.ssoUrl}
-                      disabled
-                    />
+                    <Input allowClear disabled />
                   </Form.Item>
                 </Col>
                 <Col xs={{ span: 24 }} sm={{ span: 12 }}>
@@ -502,5 +504,5 @@ export default function SettingsPage(): ReactNode {
     </div>
   ) : (
     <CenteredSpinner tip="Loading Organization Settings..." />
-  );
+  )
 }

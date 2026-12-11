@@ -37,8 +37,8 @@ import { LMSQuizModel } from './lmsQuiz.entity';
 import { ChatTokenModel } from '../chatbot/chat-token.entity';
 import { UserModel } from '../profile/user.entity';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { v4 } from 'uuid';
-import * as Sentry from '@sentry/browser';
+import { randomUUID } from 'node:crypto';
+import * as Sentry from '@sentry/nestjs';
 import { convert } from 'html-to-text';
 import { ChatbotApiService } from '../chatbot/chatbot-api.service';
 import { Cache } from 'cache-manager';
@@ -739,7 +739,7 @@ export class LMSIntegrationService {
       }).save();
       const token = await ChatTokenModel.create({
         user: tempUser,
-        token: v4(),
+        token: randomUUID(),
         max_uses: items.length,
       }).save();
 
@@ -941,7 +941,7 @@ export class LMSIntegrationService {
     }).save();
     const token = await ChatTokenModel.create({
       user: tempUser,
-      token: v4(),
+      token: randomUUID(),
       max_uses: items.length,
     }).save();
 
@@ -1011,7 +1011,7 @@ export class LMSIntegrationService {
     }).save();
     const token = await ChatTokenModel.create({
       user: tempUser,
-      token: v4(),
+      token: randomUUID(),
       max_uses: 1,
     }).save();
 
@@ -1053,7 +1053,7 @@ export class LMSIntegrationService {
     }).save();
     const token = await ChatTokenModel.create({
       user: tempUser,
-      token: v4(),
+      token: randomUUID(),
       max_uses: 1,
     }).save();
 
@@ -1190,6 +1190,9 @@ export class LMSIntegrationService {
               fieldname: 'file',
               mimetype: f.contentType,
               size: f.size,
+              // Required by the Express.Multer.File shape even though browsers no
+              // longer send Content-Transfer-Encoding (the type is deprecated).
+               
               encoding: '7bit',
               destination: '',
               filename: f.name,

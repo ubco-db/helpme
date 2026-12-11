@@ -17,11 +17,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { QueueSSEService } from 'queue/queue-sse.service';
 import { QueueService } from 'queue/queue.service';
 import { DataSource } from 'typeorm';
-import { RedisService } from '@liaoliaots/nestjs-redis';
+import { RedisService } from 'redis/redis.service';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
-
-jest.mock('@liaoliaots/nestjs-redis');
 
 const mockRedisClient = () => ({
   get: jest.fn().mockResolvedValue('mocked_value'), // Simulates redis.get() returning a value

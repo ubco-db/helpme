@@ -18,7 +18,7 @@ import type { CourseModel } from 'course/course.entity';
 import { UserModel } from 'profile/user.entity';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as sharp from 'sharp';
+import sharp = require('sharp');
 
 describe('Profile Integration', () => {
   const { supertest } = setupIntegrationTest(ProfileModule, [

@@ -1,17 +1,17 @@
-import { QuestionCircleOutlined } from '@ant-design/icons';
-import { Tooltip } from 'antd';
-import type { ReactNode } from 'react';
+import { QuestionCircleOutlined } from '@ant-design/icons'
+import { Tooltip } from 'antd'
+import type { ReactNode } from 'react'
 
 interface AsyncCentreInfoColumnProps {
-  buttons: ReactNode;
+  buttons: ReactNode
 }
 
 const AsyncCentreInfoColumn: React.FC<AsyncCentreInfoColumnProps> = ({
   buttons,
 }) => {
   return (
-    <div className="relative flex flex-shrink-0 flex-col pb-3 md:mt-8 md:w-72 md:pb-7">
-      <h1 className="mb-4 flex justify-center overflow-visible whitespace-nowrap text-2xl font-bold text-[#212934] md:mb-8">
+    <div className="relative flex shrink-0 flex-col pb-3 md:mt-8 md:w-72 md:pb-7">
+      <h1 className="mb-4 flex justify-center overflow-visible text-2xl font-bold whitespace-nowrap text-[#212934] md:mb-8">
         Anytime Question Hub
         <Tooltip
           title={
@@ -24,7 +24,7 @@ const AsyncCentreInfoColumn: React.FC<AsyncCentreInfoColumnProps> = ({
 
       {buttons}
     </div>
-  );
-};
+  )
+}
 
-export default AsyncCentreInfoColumn;
+export default AsyncCentreInfoColumn

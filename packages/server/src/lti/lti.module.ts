@@ -7,16 +7,17 @@ import { RedisProfileModule } from '../redisProfile/redis-profile.module';
 import { MailModule } from '../mail/mail.module';
 import { LtiAuthController } from './lti-auth.controller';
 import { LoginModule } from '../login/login.module';
-import { LoginService } from '../login/login.service';
 import { AuthModule } from '../auth/auth.module';
-import { AuthService } from '../auth/auth.service';
 import { OrganizationModule } from '../organization/organization.module';
 import { EmbeddableQuestionModule } from './embeddable-question/embeddable-question.module';
 import { AutograderModule } from './autograder/autograder.module';
 
 @Module({
   controllers: [LtiController, LtiAuthController],
-  providers: [LtiService, LoginService, AuthService],
+  // AuthService and LoginService are provided by AuthModule and LoginModule
+  // above. Re-providing them created a second AuthService instance, which
+  // registered the same named cron job twice (Nest 12 throws on duplicates).
+  providers: [LtiService],
   imports: [
     AuthModule,
     OrganizationModule,

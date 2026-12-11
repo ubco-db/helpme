@@ -1,8 +1,8 @@
-import { Spin } from 'antd';
-import type { ReactElement } from 'react';
+import { Spin } from 'antd'
+import type { ReactElement } from 'react'
 
 interface CenteredSpinnerProps {
-  tip: string;
+  tip: string
 }
 
 const CenteredSpinner: React.FC<CenteredSpinnerProps> = ({
@@ -10,11 +10,11 @@ const CenteredSpinner: React.FC<CenteredSpinnerProps> = ({
 }): ReactElement => {
   return (
     <div className="mt-20 flex content-center justify-center">
-      <Spin size="large" className="text-nowrap" tip={tip}>
+      <Spin size="large" className="text-nowrap" description={tip}>
         <div className="p-20" />
       </Spin>
     </div>
-  );
-};
+  )
+}
 
-export default CenteredSpinner;
+export default CenteredSpinner

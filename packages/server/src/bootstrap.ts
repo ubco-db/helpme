@@ -1,13 +1,23 @@
 import { isProd } from '@koh/common';
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe, ConsoleLogger } from '@nestjs/common';
+// Pass these to ValidationPipe explicitly. Nest's lazy `import()` of them
+// fails under Jest's ESM loader (ERR_VM_MODULE_NOT_MODULE) and static imports
+// also keep the bundler from treating them as optional.
+import * as classValidator from 'class-validator';
+import * as classTransformer from 'class-transformer';
 import { NestFactory } from '@nestjs/core';
-import * as cookieParser from 'cookie-parser';
-import * as morgan from 'morgan';
-import * as bodyParser from 'body-parser';
+// These CommonJS modules are called as functions, so use `import = require` to
+// keep them callable at runtime (a namespace import is not callable).
+import cookieParser = require('cookie-parser');
+import morgan = require('morgan');
+import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { StripUndefinedPipe } from './stripUndefined.pipe';
-import * as expressSession from 'express-session';
+// `express-session` is a CommonJS module that exports a callable function via
+// `export =`. A namespace import (`import * as`) is not callable under
+// TypeScript 6, so use the `import = require` form to get a callable value.
+import expressSession = require('express-session');
 import { ApplicationConfigService } from './config/application_config.service';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Chromiumly } from 'chromiumly';
@@ -56,8 +66,9 @@ export async function bootstrap(hot: any): Promise<void> {
   app.setGlobalPrefix('api/v1');
 
   app.use(morgan('dev'));
-  app.use(bodyParser.json({ limit: '50mb' }));
-  app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+  // Use express's built-in body parsers instead of the phantom body-parser dep.
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ limit: '50mb', extended: true }));
 
   app.use(
     expressSession({
@@ -134,6 +145,8 @@ export function addGlobalsToApp(app: INestApplication, test = false): void {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      validatorPackage: classValidator,
+      transformerPackage: classTransformer,
     }),
   );
   app.useGlobalPipes(new StripUndefinedPipe());

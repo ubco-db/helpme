@@ -92,7 +92,9 @@ export class QueueChatController {
     }
 
     const staff = await UserCourseModel.findOne({
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
       where: {
         userId: staffId,
         courseId: courseId,

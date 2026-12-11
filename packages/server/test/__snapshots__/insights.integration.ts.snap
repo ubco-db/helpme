@@ -134,7 +134,7 @@ exports[`Insights Integration GET /insights/list should return list of insights 
       "timeframe",
       "queues",
     ],
-    "description": "How often are different types of questions asked?",
+    "description": "How often are different types of queue questions asked?",
     "displayName": "Question Types Over Time",
     "insightCategory": "Questions",
     "insightType": "Chart",

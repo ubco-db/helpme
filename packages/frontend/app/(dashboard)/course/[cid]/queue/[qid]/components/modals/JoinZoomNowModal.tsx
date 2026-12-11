@@ -1,7 +1,6 @@
-import Modal from 'antd/lib/modal/Modal'
 import JoinZoomButton from '../JoinZoomButton'
 import ReQueuingButton from '../ReQueuingButton'
-import { Popconfirm } from 'antd'
+import { Popconfirm, Modal } from 'antd'
 import { InfoCircleFilled } from '@ant-design/icons'
 import { useEffect, useState } from 'react'
 
@@ -45,7 +44,7 @@ const JoinZoomNowModal: React.FC<JoinZoomNowModalProps> = ({
       footer={[]}
       style={{ top: '30%' }}
       closable={isClosable}
-      maskClosable={false}
+      mask={{ closable: false }}
       onCancel={() => setLocalOpen(false)}
       title={
         <div className="flex items-center gap-x-2">

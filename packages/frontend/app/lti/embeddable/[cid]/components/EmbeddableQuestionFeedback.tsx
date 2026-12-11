@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Alert, Button, Input, message } from 'antd'
+import { Alert, Button, Input } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import type { EmbeddableQuestionFeedback } from '@koh/common'
 import { API } from '@/app/api'
 import { getErrorMessage } from '@/app/utils/generalUtils'
@@ -54,7 +55,7 @@ export default function EmbeddableQuestionFeedback({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <p className="whitespace-pre-wrap break-words text-sm font-medium text-zinc-700">
+      <p className="text-sm font-medium wrap-break-word whitespace-pre-wrap text-zinc-700">
         {questionText}
       </p>
 
@@ -82,11 +83,10 @@ export default function EmbeddableQuestionFeedback({
       {error && (
         <Alert
           type="error"
-          message="Error"
+          title="Error"
           description={error}
           showIcon
-          closable
-          onClose={() => setError(null)}
+          closable={{ onClose: () => setError(null) }}
         />
       )}
 
@@ -110,7 +110,7 @@ export default function EmbeddableQuestionFeedback({
             <p className="text-sm font-medium text-zinc-700">
               {`Provisional score: ${feedback.score}/${feedback.maxScore}`}
             </p>
-            <div className="w-full whitespace-pre-wrap rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm text-zinc-800">
+            <div className="w-full rounded-md border border-zinc-200 bg-zinc-50 p-3 text-sm whitespace-pre-wrap text-zinc-800">
               {feedback.comment}
             </div>
             {feedback.appliedRequirements.length > 0 && (

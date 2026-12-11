@@ -32,7 +32,7 @@ const ProfileSettings: React.FC = () => {
   })
 
   return (
-    <Row className="flex-grow flex-col md:flex-row md:flex-nowrap">
+    <Row className="grow flex-col md:flex-row md:flex-nowrap">
       <Col
         span={5}
         className="mx-auto mt-2 h-fit w-full max-w-max text-center md:mx-0 md:mt-0"
@@ -45,9 +45,9 @@ const ProfileSettings: React.FC = () => {
       </Col>
       <div className="mr-8 hidden border-r border-gray-300 md:mr-8 md:block md:border-r md:border-gray-300" />
       <Space
-        direction="vertical"
+        orientation="vertical"
         size={40}
-        className="hidden h-fit flex-grow md:flex"
+        className="hidden h-fit grow md:flex"
       >
         <Col>
           {currentSettings === SettingsOptions.PROFILE && <EditProfile />}

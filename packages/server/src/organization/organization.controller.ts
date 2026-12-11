@@ -60,7 +60,7 @@ import {
   OrganizationService,
 } from './organization.service';
 import { OrganizationGuard } from 'guards/organization.guard';
-import * as checkDiskSpace from 'check-disk-space';
+import { checkDiskSpace } from 'utils/diskSpace';
 import * as path from 'path';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -70,7 +70,7 @@ import { UserCourseModel } from '../profile/user-course.entity';
 import { CourseSettingsModel } from '../course/course_settings.entity';
 import { EmailVerifiedGuard } from '../guards/email-verified.guard';
 import { ChatTokenModel } from '../chatbot/chat-token.entity';
-import * as sharp from 'sharp';
+import sharp = require('sharp');
 import { User } from 'decorators/user.decorator';
 import { OrgOrCourseRolesGuard } from 'guards/org-or-course-roles.guard';
 import { OrgRoles } from 'decorators/org-roles.decorator';
@@ -230,7 +230,9 @@ export class OrganizationController {
       if (courseDetails.semesterId && courseDetails.semesterId !== -1) {
         const semester = await manager.findOne(SemesterModel, {
           where: { id: courseDetails.semesterId },
-          relations: ['courses'],
+          relations: {
+            courses: true,
+          },
         });
         if (!semester) {
           throw new HttpException(`Semester not found`, HttpStatus.NOT_FOUND);
@@ -291,7 +293,11 @@ export class OrganizationController {
           organizationId: oid,
           courseId: cid,
         },
-        relations: ['course', 'course.semester'],
+        relations: {
+          course: {
+            semester: true,
+          },
+        },
       });
 
       if (!courseInfo) {
@@ -347,7 +353,9 @@ export class OrganizationController {
       if (courseDetails.semesterId && courseDetails.semesterId !== -1) {
         const semester = await manager.findOne(SemesterModel, {
           where: { id: courseDetails.semesterId },
-          relations: ['courses'],
+          relations: {
+            courses: true,
+          },
         });
         if (!semester) {
           throw new HttpException(`Semester not found`, HttpStatus.NOT_FOUND);
@@ -807,7 +815,9 @@ export class OrganizationController {
       where: {
         userId: uid,
       },
-      relations: ['organizationUser'],
+      relations: {
+        organizationUser: true,
+      },
     });
 
     if (
@@ -856,7 +866,9 @@ export class OrganizationController {
     try {
       const organization = await OrganizationModel.findOne({
         where: { id: oid },
-        relations: ['semesters'],
+        relations: {
+          semesters: true,
+        },
       });
 
       if (!organization) {
@@ -1156,7 +1168,9 @@ export class OrganizationController {
       where: {
         userId: uid,
       },
-      relations: ['organizationUser'],
+      relations: {
+        organizationUser: true,
+      },
     });
 
     if (
@@ -1214,7 +1228,10 @@ export class OrganizationController {
       where: {
         userId: uid,
       },
-      relations: ['organizationUser', 'organization'],
+      relations: {
+        organizationUser: true,
+        organization: true,
+      },
     });
 
     if (
@@ -1363,7 +1380,9 @@ export class OrganizationController {
         organizationId: oid,
         role: In([OrganizationRole.PROFESSOR, OrganizationRole.ADMIN]),
       },
-      relations: ['organizationUser'],
+      relations: {
+        organizationUser: true,
+      },
     });
 
     let courseProfs = [];

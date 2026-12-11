@@ -235,7 +235,7 @@ describe('LtiService', () => {
       ).toBeNull();
     });
 
-    it.each(['create', 'update'])(
+    it.each(['create', 'update'] as const)(
       'should succeed, %s identity entry & rival entries',
       async (mode: 'create' | 'update') => {
         const tokenModel = await LtiIdentityTokenFactory.create();
@@ -450,7 +450,9 @@ describe('LtiService', () => {
       expect(
         await LtiCourseInviteModel.find({
           where: {
-            course,
+            // TypeORM 1 rejects a full entity (and its null columns) in a where
+            // condition, so filter on the foreign key instead.
+            courseId: course.id,
             email: user.email,
           },
         }),

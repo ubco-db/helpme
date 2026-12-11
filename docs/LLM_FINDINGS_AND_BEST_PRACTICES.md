@@ -2,11 +2,15 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L21)
-  - [Custom Eslint rules](#custom-eslint-rules) (L26)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L32)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L38)
-  - [Code style and review](#code-style-and-review) (L64)
+  - [Manual testing](#manual-testing) (L23)
+  - [Custom Eslint rules](#custom-eslint-rules) (L27)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L33)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L39)
+  - [Code style and review](#code-style-and-review) (L65)
+  - [Build and module constraints](#build-and-module-constraints) (L111)
+  - [Dependencies and security](#dependencies-and-security) (L142)
+  - [LTI library and Canvas testing](#lti-library-and-canvas-testing) (L168)
+  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L200)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -16,12 +20,9 @@ wrong or that are not obvious from reading a single file.
 
 IMPORTANT: a lot of this information may not be relevant to you. It is recommended to review the Table of Contents and only read relevant sections.
 
-Note: I have gone ahead and removed the contents of this file and converted it into docs and comments in other files.
-
 ## Manual testing
 
 If wanting to manually test the system, first check if the dev server is running. If it's not running, you can start it with `yarn dev`, but note that it runs continiously and the tools given to you might not give you an easy way to stop it without finding and killing the process manually. Then, use the chrome devtools MCP to access the site at `http://helpme.test:3100`.
-
 
 ## Custom Eslint rules
 
@@ -72,19 +73,192 @@ is also rendered as a child component, `useParams()` works in both places.
   `tsc` does not report them, and `eslint.fast.config.js` runs without type
   info. `eslint.full.config.js` therefore enables the type-aware
   `@typescript-eslint/no-deprecated` rule (warn) for each workspace; it flags
-  dependency deprecations (such as Zod 4's `.passthrough()` and `.finite()`).
-  Editors use the full config, so they show these too.
+  dependency deprecations. Editors use the full config, so they show these too.
+  Example: Zod 4 deprecates `.passthrough()` (use `z.looseObject()`) and
+  `.finite()` (Zod numbers are finite by default).
 - **Use the shared utilities.** For server fetch errors,
   `getFetchErrorMessage()` already handles JSON, text, and status-text bodies;
   do not reimplement it.
-- **Adding a Postgres enum value can break TypeORM dev `synchronize`.** It may
-  fail with `operator does not exist: ..._enum = ..._enum_old` when it tries to
-  rebuild the enum. Run
-  `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` manually in dev (and
-  use the same statement in the migration).
+- **Adding a Postgres enum value may still need a manual `ALTER TYPE`.**
+  TypeORM 1 uses `ALTER TYPE ... ADD VALUE` where possible, but if dev
+  `synchronize` still fails with `operator does not exist: ..._enum =
+..._enum_old` while rebuilding the enum, run
+  `ALTER TYPE <enum> ADD VALUE IF NOT EXISTS '<value>';` manually (and use the
+  same statement in the migration).
 - **Use `resetDatabase(dataSource)` in tests, not `synchronize(true)`.** The
   parallel test setup is designed around the fast table reset; dropping the
   schema is much slower and can break other workers.
 - **Prefer fewer, broader tests with specific assertion messages.** One test that
   checks several related behaviors avoids repeated database/module startup cost.
   When a test fails, the assertion should say what part of the contract broke.
+- **Always set `rowKey` on antd `Table`.** Without it, `rowSelection` keys fall
+  back to row indices, so check-then-delete flows (course clone, dropping user
+  courses, deleting chatbot documents) act on the wrong rows. Use a stable id
+  that matches what the delete/remove handler expects.
+- **Gate modal data effects on `isOpen`.** antd modals mount their children
+  while closed, so effects (and `Form.setFieldsValue`) run before the user opens
+  them, firing API calls with default values and triggering
+  "`useForm` is not connected". `UpsertIntegrationModal` had this bug (a 400 on
+  page load).
+- **Do not pass `defaultValue` to a control inside a named `Form.Item`.** Put it
+  in the form's `initialValues` instead. For antd's `ColorPicker`, use the
+  default `value` prop (not `valuePropName="color"`) and let `Form.Item`'s
+  `initialValue` control it.
+- **antd `Select` options must not use `value: null`** (it warns). Use a
+  sentinel such as `-1` with a comment, or `undefined` if an empty selection is
+  acceptable.
+
+## Build and module constraints
+
+- **TypeORM must stay hoisted at the repository root.** The server's CLI script
+  points at `../../node_modules/typeorm`. If `typeorm` is also a dependency of
+  the `@koh/server` workspace, Yarn 1 nests a second copy under
+  `packages/server/node_modules`. TypeScript then sees two
+  `DataSource`/`EntityTarget` types, and at runtime `@nestjs/typeorm` and
+  application code get different `DataSource` tokens, so Nest fails with
+  `Nest can't resolve dependencies ... DataSource ... FactoryModule`. Do not
+  re-add `typeorm` to `packages/server/package.json`; the workspace still imports
+  the single root copy.
+- **Keep `useDefineForClassFields: false`.** The server and root tsconfigs
+  target ES2023, but with the ES2022+ default (`true`) every declared field on a
+  TypeORM entity or DTO becomes an own enumerable `undefined` property. That
+  changes serialization and test snapshots (relations suddenly appear as
+  `alerts: undefined`, etc.) without any functional benefit here. Only flip it
+  after migrating every entity/DTO field deliberately.
+- **Callable CommonJS modules need the interop import.** TypeScript 6 no longer
+  allows calling a namespace import (`import * as x`) of a CommonJS module
+  declared with `export =`, and the compiled `__importStar` wrapper is an object,
+  not the callable export. For modules such as `sharp`, `express-session`,
+  `cookie-parser`, `morgan` and `supertest`, use
+  `import x = require('x')`; `@typescript-eslint/no-require-imports` is
+  configured with `allowAsImport`. Mocks of these modules must export the
+  function itself, not `{ __esModule: true, default: fn }`.
+- **Prettier formats `.tsx` without semicolons.** `.prettierrc.json` sets
+  `semi: false` globally and only overrides `*.ts` back to `semi: true`. Staged
+  `.tsx` files are therefore reformatted without semicolons on commit, which can
+  produce a large style-only diff the first time a file is touched. This is
+  expected; do not fight it.
+
+## Dependencies and security
+
+- **`yarn audit` is clean because root `resolutions` pin transitive fixes.** Do
+  not remove them casually: they update express/body-parser/qs/proxy-addr,
+  axios, undici, fast-uri, xmldom, js-yaml, ws and friends. Re-run
+  `yarn audit` after changing a dependency; the pinned versions were chosen to
+  satisfy the patched ranges reported by the advisory database.
+- **`@bhunt02/lti-typescript` comes from a maintained fork.** Upstream is
+  unmaintained and declared Express 4 / TypeORM 0.3 / body-parser 1.x. HelpMe
+  depends on `github:AdamFipke/lti-typescript#release` (0.2.0), which upgrades
+  to Express 5, body-parser 2, Helmet 8 and TypeORM 1.1.4, replaces
+  `fast-url-parser` with Node's `url`, and defaults `req.body` to `{}`. See the
+  LTI section below for how to update/test the fork.
+- **`nestjs-command` and `typeorm-factory` have stale peer ranges** (Nest <=11 /
+  TypeORM 0.3). They are still on the supported side of the APIs we use and the
+  CLI/test suites pass; replace them with maintained equivalents if they ever
+  fail at runtime.
+- **bcrypt 6 uses prebuilt bindings.** If `yarn install` drops the native
+  binding and tests fail with `Cannot find module .../bcrypt_lib.node`, run
+  `npm rebuild bcrypt`.
+- **Always spread `jest.requireActual('superagent')` in a `superagent` mock.**
+  `supertest` does `class Test extends require('superagent').Request`, so a
+  factory that returns only `{ post }` throws `Class extends value undefined`
+  as soon as a test also imports `testUtils`. Override just the methods you
+  need: `jest.mock('superagent', () => ({ ...jest.requireActual('superagent'), post: jest.fn() }))`.
+
+## LTI library and Canvas testing
+
+- **The LTI library lives in a fork:** https://github.com/AdamFipke/lti-typescript.
+  `master` holds the TypeScript source (version 0.2.0); the `release` branch is
+  the built `dist/` output (that is what the npm-style git dependency consumes).
+  HelpMe's `packages/server/package.json` points at
+  `github:AdamFipke/lti-typescript#release`. Upstream (`bhunt02`) is unmaintained.
+- **Updating the library:** edit source in the local clone
+  (`/home/adamf/Projects/lti-typescript`), then run `yarn install`,
+  `yarn tsc --project tsconfig.json --noEmit`, and `yarn test`. The tests need a
+  local Postgres with an `lti_test` database and a gitignored `postgres.env`
+  (`POSTGRES_USER`/`POSTGRES_PASSWORD`; the HelpMe docker Postgres works). Some
+  suites deploy a real server on port 3000, so free that port first (the HelpMe
+  dev proxy uses it — stop `devProxy.js`, run tests, restart it). Run
+  `yarn lint` to format. To publish, `yarn build:release` (writes `dist/` with a
+  generated `package.json`) and update the fork's `release` branch with those
+  files at the repo root; then reinstall HelpMe so the git commit changes.
+- **Testing LTI/Canvas locally:** Canvas LMS runs in Docker on port 80, so it is
+  at `http://helpme.test` (HelpMe is `http://helpme.test:3100`). Log in with
+  `adamfipke@gmail.com` / password `password`. Open the **EUGH 100** Canvas
+  course (`/courses/1`) and use the **HelpMe** item in the course navigation —
+  this runs the full LTI 1.3 login/launch. Canvas flags the `http://` tool URL
+  as insecure and may open it in a new window; that is expected in dev.
+- **The Canvas REST API connection can go stale independently of LTI.** A
+  toast reading `invalid_grant: refresh_token not found` means the stored OAuth
+  refresh token no longer exists in Canvas (e.g. the Canvas DB was reset).
+  Re-authorize via Organization Settings -> LMS Integrations; this path uses a
+  separate OAuth/token flow and is unrelated to the lti-typescript library.
+- **pg 8.23 logs a one-time deprecation** ("Calling client.query() when the
+  client is already executing a query ... removed in pg@9.0") from the LTI/TypeORM
+  stack. It is harmless for now but will need attention before moving to pg 9.
+
+## Tailwind 4 cascade layers and antd
+
+- **Unlayered CSS beats every `@layer`, regardless of specificity.** Tailwind v4
+  puts utilities in `@layer utilities`. antd injects runtime CSS through
+  `@ant-design/cssinjs`, which is unlayered unless you use
+  `<StyleProvider layer>`. Without it, `.ant-btn` beat `.hidden`/`.rounded-*`,
+  so both chatbot buttons rendered and the desktop button got antd's radius.
+  `AntdProvider` now uses `<StyleProvider layer>`, and `globals.css` declares
+  `@layer theme, base, antd, components, utilities;` so utilities win.
+- **Keep custom global CSS inside a layer.** Element rules (`a`, `body`, `h1`)
+  belong in `@layer base`; component classes (`organization-card`, `glowy`, ...)
+  belong in `@layer components`. An unlayered `a { color: #1677ff }` overrides
+  `text-black`, `hover:text-*`, etc., which is why nav links ignored their
+  utilities.
+- **Tailwind v4 preflight dropped the element margin resets.** v3 explicitly
+  zeroed `blockquote, dl, dd, h1-h6, hr, figure, p, pre` (plus
+  fieldset/legend/dialog and `ol, ul, menu { margin/padding: 0 }`). v4 relies
+  on the universal `* { margin: 0 }` (specificity 0,0,0), so antd's reset rules
+  for those elements (specificity 0,0,1) win instead: `p { margin-bottom: 1em }`
+  adds a bottom gap under every paragraph, `ul` adds a navbar lip, and
+  `h1-h6 { margin-bottom: .5em; font-weight: 500 }` changes heading spacing.
+  `globals.css` restores the v3 resets in `@layer base`.
+- **Tailwind 4.3 preflight also dropped the pointer-cursor and disabled-cursor
+  rules.** v3 had `button, [role='button'] { cursor: pointer }` and
+  `:disabled { cursor: default }`; v4 removed both, so plain `<button>` elements
+  and shadcn navigation triggers (the navbar Queues/profile menus) showed the
+  default arrow. `globals.css` restores both in `@layer base`. Other v3→v4
+  preflight differences worth knowing: v4 now zeroes `margin`/`padding` on every
+  element via the universal selector (v3 did it per element), adds
+  `border-radius: 0` to form controls, and derives the placeholder color from
+  the text color instead of v3's gray-400 (restored for native inputs). The
+  `border-color` default and `::before/::after` content reset were already
+  restored. When a “reset-style” regression appears, diff
+  `node_modules/tailwindcss/preflight.css` against the v3 preflight rather than
+  guessing.
+- **FullCalendar 7's classic theme changed two things that look like app
+  regressions.** Day headers are no longer bold by default (v6 was) — pass
+  `dayHeaderClass="font-bold"`. And `palette.css` defines the
+  `--fc-classic-button*` variables on `:root` _after_ `globals.css`, so the
+  app's white/light-gray overrides silently lost; declare them on `html:root`
+  (higher specificity) instead.
+- **Do not drive the schedule spinner from FullCalendar's `loading`
+  callback.** It can leave the overlay visible forever even after the events
+  request finished. Both schedule panels own a `loadingEvents` state set around
+  `API.calendar.getEvents()`.
+- **antd 6 deprecates `Tag color="<name>-inverse"`.** Use the base color with
+  `variant="solid"`. `getAntdTagProps()` in `generalUtils.ts` normalizes legacy
+  semester colors stored in the database; the semester picker now offers only
+  `STANDARD_ANTD_TAG_COLORS`.
+- **antd 6 deprecates `List` in favor of `Listy`, but `Listy` is a different
+  (virtualized) component** with `items`/`itemRender`/`rowKey` and no
+  `List.Item.Meta`. Migrating the ~30 `List` usages is a deliberate refactor,
+  not a rename; it is intentionally deferred. `Collapse.Panel` is similarly
+  deprecated in favor of the `items` prop; the simple cases are migrated, and
+  the demo-queue case that interleaves a `Divider` has a TODO because it likely
+  needs two `Collapse` components.
+- **Next's "Lazy-loaded images should have explicit dimensions" dev issue can be
+  a false positive** with the custom image loader: the rendered `<img>` already
+  has `width`/`height` attributes. Do not chase it by deleting the dimensions.
+- **A custom image loader must vary its output with `width`.** Next.js warns
+  `Image with src ... has a "loader" property that does not implement width`
+  when the loader returns the same URL for every width. Google user content
+  accepts a size suffix (`=s96-c`), so `loader.js` rewrites it to `=s<width>-c`;
+  that both silences the warning and produces a meaningful `srcSet`. External
+  hosts without such a suffix would still warn, so use `unoptimized` for those.

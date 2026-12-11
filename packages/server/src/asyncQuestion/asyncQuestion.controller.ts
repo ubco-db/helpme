@@ -57,6 +57,23 @@ export class asyncQuestionController {
     private readonly asyncQuestionService: AsyncQuestionService,
   ) {}
 
+  /**
+   * Comment routes use `:qid` rather than a course id, so `@CourseRole()`
+   * cannot resolve the course. Look the role up from the question's course.
+   */
+  private async getCourseRoleForQuestion(
+    userId: number,
+    courseId: number,
+  ): Promise<Role> {
+    const userCourse = await UserCourseModel.findOne({
+      where: { userId, courseId },
+    });
+    if (!userCourse) {
+      throw new ForbiddenException(ERROR_MESSAGES.roleGuard.notInCourse);
+    }
+    return userCourse.role;
+  }
+
   @Post('vote/:qid/:vote')
   @UseGuards(AsyncQuestionRolesGuard)
   @Roles(Role.STUDENT, Role.TA, Role.PROFESSOR)
@@ -106,16 +123,21 @@ export class asyncQuestionController {
 
     const updatedQuestion = await AsyncQuestionModel.findOne({
       where: { id: qid },
-      relations: [
-        'creator',
-        'taHelped',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        taHelped: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     await this.redisQueueService.updateAsyncQuestion(
@@ -176,16 +198,21 @@ export class asyncQuestionController {
           courseId: cid,
           id: question.id,
         },
-        relations: [
-          'creator',
-          'taHelped',
-          'votes',
-          'comments',
-          'comments.creator',
-          'comments.creator.courses',
-          'comments.endorsedBy',
-          'comments.endorsedBy.courses',
-        ],
+        relations: {
+          creator: true,
+          taHelped: true,
+          votes: true,
+
+          comments: {
+            creator: {
+              courses: true,
+            },
+
+            endorsedBy: {
+              courses: true,
+            },
+          },
+        },
       });
 
       await this.redisQueueService.addAsyncQuestion(`c:${cid}:aq`, newQuestion);
@@ -218,15 +245,20 @@ export class asyncQuestionController {
   ): Promise<void> {
     const question = await AsyncQuestionModel.findOne({
       where: { id: questionId },
-      relations: [
-        'creator',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     const courseSettings = await CourseSettingsModel.findOne({
@@ -333,16 +365,21 @@ export class asyncQuestionController {
   ): Promise<void> {
     const question = await AsyncQuestionModel.findOne({
       where: { id: questionId },
-      relations: [
-        'creator',
-        'taHelped',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        taHelped: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     // deep copy question since it changes
@@ -457,7 +494,6 @@ export class asyncQuestionController {
     @Param('qid', ParseIntPipe) qid: number,
     @Body() body: AsyncQuestionCommentParams,
     @User() user: UserModel,
-    @CourseRole() courseRole: Role,
     @Res() res: Response,
   ): Promise<Response> {
     const question = await AsyncQuestionModel.findOne({
@@ -470,6 +506,12 @@ export class asyncQuestionController {
         .send({ message: ERROR_MESSAGES.questionController.notFound });
       return;
     }
+
+    // The route has no course id, so derive the role from the question's course.
+    const courseRole = await this.getCourseRoleForQuestion(
+      user.id,
+      question.courseId,
+    );
 
     const courseSettings = await CourseSettingsModel.findOne({
       where: { courseId: question.courseId },
@@ -507,16 +549,21 @@ export class asyncQuestionController {
 
     const updatedQuestion = await AsyncQuestionModel.findOne({
       where: { id: qid },
-      relations: [
-        'creator',
-        'taHelped',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        taHelped: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     await this.redisQueueService.updateAsyncQuestion(
@@ -626,16 +673,21 @@ export class asyncQuestionController {
 
     const updatedQuestion = await AsyncQuestionModel.findOne({
       where: { id: qid },
-      relations: [
-        'creator',
-        'taHelped',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        taHelped: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     await this.redisQueueService.updateAsyncQuestion(
@@ -658,15 +710,10 @@ export class asyncQuestionController {
     @Param('commentId', ParseIntPipe) commentId: number,
     @Body() body: AsyncQuestionCommentParams,
     @UserId() userId: number,
-    @CourseRole() courseRole: Role,
     @Res() res: Response,
   ): Promise<Response> {
     const question = await AsyncQuestionModel.findOne({
       where: { id: qid },
-    });
-
-    const courseSettings = await CourseSettingsModel.findOne({
-      where: { courseId: question.courseId },
     });
 
     if (!question) {
@@ -675,6 +722,16 @@ export class asyncQuestionController {
         .send({ message: ERROR_MESSAGES.questionController.notFound });
       return;
     }
+
+    // The route has no course id, so derive the role from the question's course.
+    const courseRole = await this.getCourseRoleForQuestion(
+      userId,
+      question.courseId,
+    );
+
+    const courseSettings = await CourseSettingsModel.findOne({
+      where: { courseId: question.courseId },
+    });
 
     const comment = await AsyncQuestionCommentModel.findOne({
       where: { id: commentId, questionId: qid },
@@ -712,16 +769,21 @@ export class asyncQuestionController {
 
     const updatedQuestion = await AsyncQuestionModel.findOne({
       where: { id: qid },
-      relations: [
-        'creator',
-        'taHelped',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        taHelped: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     await this.redisQueueService.updateAsyncQuestion(
@@ -824,16 +886,21 @@ export class asyncQuestionController {
 
     const updatedQuestion = await AsyncQuestionModel.findOne({
       where: { id: qid },
-      relations: [
-        'creator',
-        'taHelped',
-        'votes',
-        'comments',
-        'comments.creator',
-        'comments.creator.courses',
-        'comments.endorsedBy',
-        'comments.endorsedBy.courses',
-      ],
+      relations: {
+        creator: true,
+        taHelped: true,
+        votes: true,
+
+        comments: {
+          creator: {
+            courses: true,
+          },
+
+          endorsedBy: {
+            courses: true,
+          },
+        },
+      },
     });
 
     await this.redisQueueService.updateAsyncQuestion(
@@ -879,16 +946,21 @@ export class asyncQuestionController {
             ]),
           ),
         },
-        relations: [
-          'creator',
-          'taHelped',
-          'votes',
-          'comments',
-          'comments.creator',
-          'comments.creator.courses',
-          'comments.endorsedBy',
-          'comments.endorsedBy.courses',
-        ],
+        relations: {
+          creator: true,
+          taHelped: true,
+          votes: true,
+
+          comments: {
+            creator: {
+              courses: true,
+            },
+
+            endorsedBy: {
+              courses: true,
+            },
+          },
+        },
         order: {
           createdAt: 'DESC',
           // Tie-breaker so questions created in the same millisecond (possible in tests) have a stable order.
@@ -960,7 +1032,7 @@ export class asyncQuestionController {
       ).length;
     }
 
-    questions = questions.map((question: AsyncQuestionModel) => {
+    questions = questions.map((question) => {
       const temp = pick(question, [
         'id',
         'courseId',

@@ -36,6 +36,15 @@ import { CourseRole } from '../decorators/course-role.decorator';
 import { EmailVerifiedGuard } from 'guards/email-verified.guard';
 import { UserCourseModel } from '../profile/user-course.entity';
 import { CourseModel } from '../course/course.entity';
+import * as classValidator from 'class-validator';
+import * as classTransformer from 'class-transformer';
+
+// `ParseArrayPipe` constructs a `ValidationPipe` eagerly. Passing the packages
+// avoids Nest's lazy `import()`, which fails under Jest's ESM loader.
+const validationPackages = {
+  validatorPackage: classValidator,
+  transformerPackage: classTransformer,
+};
 
 @Controller('insights')
 @UseGuards(JwtAuthGuard, EmailVerifiedGuard)
@@ -124,11 +133,32 @@ export class InsightsController {
     @Query('end') end?: string,
     @Query('limit', ParseIntPipe) limit?: number,
     @Query('offset', ParseIntPipe) offset?: number,
-    @Query('students', new ParseArrayPipe({ optional: true, separator: ',' }))
+    @Query(
+      'students',
+      new ParseArrayPipe({
+        optional: true,
+        separator: ',',
+        ...validationPackages,
+      }),
+    )
     students?: number[],
-    @Query('queues', new ParseArrayPipe({ optional: true, separator: ',' }))
+    @Query(
+      'queues',
+      new ParseArrayPipe({
+        optional: true,
+        separator: ',',
+        ...validationPackages,
+      }),
+    )
     queues?: number[],
-    @Query('staff', new ParseArrayPipe({ optional: true, separator: ',' }))
+    @Query(
+      'staff',
+      new ParseArrayPipe({
+        optional: true,
+        separator: ',',
+        ...validationPackages,
+      }),
+    )
     staff?: number[],
   ): Promise<GetInsightOutputResponse> {
     // Temporarily disabling insights until we finish refactoring QueueModel

@@ -21,11 +21,12 @@ export class AdminController {
   async getAllCronJobs(): Promise<any[] | CronJob[]> {
     const jobs = this.schedulerRegistry.getCronJobs();
     const jobsArray = Array.from(jobs.entries()).map(([key, job]) => {
-      const nextDates = job.running ? job.nextDates(10) : [];
+      // cron v4 renamed the `running` flag to `isActive`.
+      const nextDates = job.isActive ? job.nextDates(10) : [];
       return {
         id: key,
         cronTime: job.cronTime.source,
-        running: job.running,
+        running: job.isActive,
         nextDates: nextDates,
         lastExecution: job.lastExecution,
         runOnce: job.runOnce,

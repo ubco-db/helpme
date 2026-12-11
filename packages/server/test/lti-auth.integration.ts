@@ -42,7 +42,10 @@ jest.mock('google-auth-library', () => ({
   ),
 }));
 
+// Keep the real module shape (supertest extends `superagent.Request`, so a
+// factory exposing only `post` breaks supertest's import) and stub recaptcha.
 jest.mock('superagent', () => ({
+  ...jest.requireActual('superagent'),
   post: jest.fn().mockImplementation((url) => {
     if (url.includes('invalid')) {
       return { body: { success: false } };

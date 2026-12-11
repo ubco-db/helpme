@@ -95,7 +95,7 @@ function validateHtml(html: string): void {
     ) || [];
   const closingTags = html.match(/<\/([a-zA-Z][a-zA-Z0-9]*)>/g) || [];
 
-  const $ = cheerio.load(html, { xmlMode: false }, false);
+  const $ = cheerio.load(html, { xml: false }, false);
   const serialized = $.html();
 
   const serializedOpeningTags =

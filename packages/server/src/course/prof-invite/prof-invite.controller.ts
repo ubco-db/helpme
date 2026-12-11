@@ -49,7 +49,8 @@ export class ProfInviteController {
     }
 
     const profInvites = await ProfInviteModel.find({
-      where: { orgId, courseId },
+      // TypeORM 1 throws on undefined where values, so omit the optional filter.
+      where: { orgId, ...(courseId == null ? {} : { courseId }) },
       order: { id: 'ASC' },
       relations: { course: true, creator: true },
       select: {

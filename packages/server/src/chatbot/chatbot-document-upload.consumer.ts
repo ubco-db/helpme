@@ -114,6 +114,9 @@ export class ChatbotDocumentUploadConsumer extends WorkerHost {
         mimetype,
         size: fileBuffer.length,
         fieldname: 'file',
+        // Required by the Express.Multer.File shape even though browsers no
+        // longer send Content-Transfer-Encoding (the type is deprecated).
+         
         encoding: '7bit',
         stream: Readable.from(fileBuffer),
         destination: '',
@@ -179,37 +182,46 @@ export class ChatbotDocumentUploadConsumer extends WorkerHost {
         const buffer = await markdownConverter.convert({
           html: htmlBuffer,
           markdown: file.buffer,
-          pdfUA: true,
+          nativeTaggedPdf: true,
         });
         file.buffer = buffer;
         // if it's a supported file type for libreoffice conversion, use LibreOfficeConverter
       } else if (
         supportedFileExtensionsForLibreOfficeConversion.includes(
-          fileExtension as LibreOfficeFileExtension,
+          fileExtension as (typeof supportedFileExtensionsForLibreOfficeConversion)[number],
         )
       ) {
+        const now = new Date();
+        const pdfCreationDate = `D:${now
+          .toISOString()
+          .replace(/[-:T]/g, '')
+          .slice(0, 14)}Z`;
         const buffer = await LibreOffice.convert({
           files: [
             {
               data: file.buffer,
-              ext: fileExtension as LibreOfficeFileExtension,
+              ext: fileExtension as (typeof supportedFileExtensionsForLibreOfficeConversion)[number],
             },
           ],
           // All config options here: https://github.com/cherfia/chromiumly
-          pdfUA: true, // enables Universal Access (for improved accessibility)
-          metadata: {
-            title: originalname,
-            author: user.name,
-            creator: 'HelpMe Chatbot System', // Identifies the system as the creator of the pdf file (different from the author)
-            producer: 'Chromiumly/LibreOffice',
-            subject: 'Chatbot Document',
-            keywords: 'course material, ' + course.name,
-            creationDate: new Date().toISOString(), // Add creation timestamp
-          },
-          losslessImageCompression: true,
-          reduceImageResolution: true,
-          maxImageResolution: 150, // apparently 150dpi is good for presentations, with at least 72 being good for web usage
-          flatten: true, // flatten the pdf to remove any annotations
+          nativePdfua: 'PDF/UA-1', // enables Universal Access (for improved accessibility)
+          nativeLosslessImageCompression: true,
+          nativeReduceImageResolution: true,
+          nativeMaxImageResolution: 150, // apparently 150dpi is good for presentations, with at least 72 being good for web usage
+          stages: [
+            {
+              op: 'set-metadata',
+              title: originalname,
+              author: user.name,
+              creator: 'HelpMe Chatbot System', // Identifies the system as the creator of the pdf file (different from the author)
+              producer: 'Chromiumly/LibreOffice',
+              subject: 'Chatbot Document',
+              keywords: 'course material, ' + course.name,
+              creationDate: pdfCreationDate,
+            },
+            // flatten the pdf to remove any annotations
+            { op: 'flatten-form' },
+          ],
         });
         file.buffer = buffer;
       } else {

@@ -1,21 +1,21 @@
 import type {
   ChartComponentProps,
   RadialChartProps,
-} from '@/app/(dashboard)/course/[cid]/(insights)/utils/types';
+} from '@/app/(dashboard)/course/[cid]/(insights)/utils/types'
 import {
   ChartDataType,
   RadialChartClasses,
-} from '@/app/(dashboard)/course/[cid]/(insights)/utils/types';
-import type React from 'react';
-import { useMemo } from 'react';
+} from '@/app/(dashboard)/course/[cid]/(insights)/utils/types'
+import type React from 'react'
+import { useMemo } from 'react'
 import {
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from '@/app/components/ui/chart';
-import { LabelList, Pie, PieChart } from 'recharts';
+} from '@/app/components/ui/chart'
+import { LabelList, Pie, PieChart } from 'recharts'
 
 const PieChartComponent: React.FC<ChartComponentProps> = ({ props }) => {
   const {
@@ -26,22 +26,21 @@ const PieChartComponent: React.FC<ChartComponentProps> = ({ props }) => {
     labelFormatter,
     valueFormatter,
     legendFormatter,
-  } = props;
+  } = props
 
-  const { showLabels } = props as RadialChartProps;
+  const { showLabels } = props as RadialChartProps
 
-  let { includeLegend, includeTooltip, innerRadius } =
-    props as RadialChartProps;
+  let { includeLegend, includeTooltip, innerRadius } = props as RadialChartProps
 
-  includeLegend ??= true;
-  includeTooltip ??= true;
-  innerRadius ??= 0;
+  includeLegend ??= true
+  includeTooltip ??= true
+  innerRadius ??= 0
 
   const className = useMemo(() => {
     return size != undefined && RadialChartClasses[size] != undefined
       ? RadialChartClasses[size]
-      : RadialChartClasses['md'];
-  }, [size]);
+      : RadialChartClasses['md']
+  }, [size])
 
   return (
     <ChartContainer config={chartConfig} className={className}>
@@ -82,18 +81,23 @@ const PieChartComponent: React.FC<ChartComponentProps> = ({ props }) => {
                   stroke={'none'}
                   position={'outside'}
                   fontSize={12}
-                  formatter={(value: keyof typeof chartConfig) =>
-                    labelFormatter
-                      ? labelFormatter(chartConfig[value]?.label + '', [])
-                      : chartConfig[value]?.label + ''
-                  }
+                  formatter={(value) => {
+                    const key = String(value ?? '')
+                    const label = labelFormatter
+                      ? labelFormatter(chartConfig[key]?.label + '', [])
+                      : chartConfig[key]?.label
+                    return typeof label === 'string' ||
+                      typeof label === 'number'
+                      ? label
+                      : String(label ?? '')
+                  }}
                 />
               )}
             </Pie>
           ))}
       </PieChart>
     </ChartContainer>
-  );
-};
+  )
+}
 
-export default PieChartComponent;
+export default PieChartComponent

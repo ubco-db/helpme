@@ -58,7 +58,11 @@ export class LoginController {
 
     const user = await UserModel.findOne({
       where: { email: body.email },
-      relations: ['organizationUser', 'organizationUser.organization'],
+      relations: {
+        organizationUser: {
+          organization: true,
+        },
+      },
     });
 
     if (!user) {

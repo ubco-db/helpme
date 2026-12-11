@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { AsyncQuestionModel } from 'asyncQuestion/asyncQuestion.entity';
 import * as zlib from 'zlib';
-import { RedisService } from '@liaoliaots/nestjs-redis';
+import { RedisService } from 'redis/redis.service';
 
 @Injectable()
 export class RedisQueueService {

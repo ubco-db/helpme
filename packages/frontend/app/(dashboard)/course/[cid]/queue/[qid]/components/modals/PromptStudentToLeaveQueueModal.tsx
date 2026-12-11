@@ -1,5 +1,5 @@
-import { Button, message, Tooltip } from 'antd'
-import Modal from 'antd/lib/modal/Modal'
+import { Button, Tooltip, Modal } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { useState, useEffect } from 'react'
 import { ArrowRightLeft, DoorOpen, PersonStanding } from 'lucide-react'
 import { API } from '@/app/api'

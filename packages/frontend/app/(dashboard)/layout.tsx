@@ -1,41 +1,41 @@
-'use client';
+'use client'
 
-import type React from 'react';
-import { useEffect, useState } from 'react';
-import { UserInfoProvider } from '../contexts/userContext';
-import type { User } from '@koh/common';
-import { fetchUserDetails } from '@/app/api';
-import Link from 'next/link';
-import { Button, Spin } from 'antd';
-import HeaderBar from '@/app/components/HeaderBar';
-import { usePathname, useRouter } from 'next/navigation';
-import type { LayoutProps } from '@/app/typings/types';
-import StandardPageContainer from '../components/standardPageContainer';
-import Image from 'next/image';
-import ChatbotContextProvider from './course/[cid]/components/chatbot/ChatbotProvider';
-import FooterBar from './components/FooterBar';
-import { ToastAlertsContainer } from '../components/ToastAlertsContainer';
-import { LogoutOutlined, ReloadOutlined } from '@ant-design/icons';
-import VerifyEmailPage from '@/app/(auth)/verify/page';
-import { AlertsProvider } from '@/app/contexts/AlertsContext';
-import { UserRole } from '@/proxyType';
-import ModalAlertsContainer from '../components/ModalAlertsContainer';
+import type React from 'react'
+import { useEffect, useState } from 'react'
+import { UserInfoProvider } from '../contexts/userContext'
+import type { User } from '@koh/common'
+import { fetchUserDetails } from '@/app/api'
+import Link from 'next/link'
+import { Button, Spin } from 'antd'
+import HeaderBar from '@/app/components/HeaderBar'
+import { usePathname, useRouter } from 'next/navigation'
+import type { LayoutProps } from '@/app/typings/types'
+import StandardPageContainer from '../components/standardPageContainer'
+import Image from 'next/image'
+import ChatbotContextProvider from './course/[cid]/components/chatbot/ChatbotProvider'
+import FooterBar from './components/FooterBar'
+import { ToastAlertsContainer } from '../components/ToastAlertsContainer'
+import { LogoutOutlined, ReloadOutlined } from '@ant-design/icons'
+import VerifyEmailPage from '@/app/(auth)/verify/page'
+import { AlertsProvider } from '@/app/contexts/AlertsContext'
+import { UserRole } from '@/proxyType'
+import ModalAlertsContainer from '../components/ModalAlertsContainer'
 
 const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
   children,
   adminPage,
 }) => {
-  const [profile, setProfile] = useState<User>();
+  const [profile, setProfile] = useState<User>()
   const [errorGettingUser, setErrorGettingUser] = useState<string | undefined>(
     undefined,
-  );
-  const pathname = usePathname();
-  const router = useRouter();
-  const URLSegments = pathname.split('/');
+  )
+  const pathname = usePathname()
+  const router = useRouter()
+  const URLSegments = pathname.split('/')
 
   useEffect(() => {
-    fetchUserDetails(setProfile, setErrorGettingUser, router, pathname);
-  }, [pathname, router]);
+    fetchUserDetails(setProfile, setErrorGettingUser, router, pathname)
+  }, [pathname, router])
 
   return errorGettingUser ? (
     <main className="mt-20 flex max-w-3xl flex-col content-center justify-center gap-3 p-2">
@@ -45,7 +45,7 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
         type="primary"
         icon={<ReloadOutlined />}
         onClick={() => {
-          window.location.reload();
+          window.location.reload()
         }}
       >
         Try again
@@ -53,7 +53,7 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
       <Button
         icon={<LogoutOutlined />}
         onClick={() => {
-          router.push(`/api/v1/logout?redirect=${pathname}`);
+          router.push(`/api/v1/logout?redirect=${pathname}`)
         }}
         danger
       >
@@ -62,7 +62,7 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
     </main>
   ) : !profile ? (
     <main className="mt-20 flex content-center justify-center">
-      <Spin size="large" className="text-nowrap" tip="Loading User...">
+      <Spin size="large" className="text-nowrap" description="Loading User...">
         <div className="p-16" />
       </Spin>
     </main>
@@ -111,15 +111,15 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
     <UserInfoProvider profile={profile}>
       <AlertsProvider>
         <header className={`border-b border-b-zinc-200 bg-white`}>
-          <StandardPageContainer className="!pl-0">
+          <StandardPageContainer className="pl-0!">
             <Link href={'#skip-link-target'} className="skip-link">
               Skip to main content
             </Link>
             <HeaderBar />
           </StandardPageContainer>
         </header>
-        {/* This flex flex-grow is needed so that the scroll bar doesn't show up on every page */}
-        <main className="flex flex-grow flex-col">
+        {/* This flex grow is needed so that the scroll bar doesn't show up on every page */}
+        <main className="flex grow flex-col">
           <ChatbotContextProvider>
             {pathname === '/courses' && (
               <Image
@@ -128,6 +128,8 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
                 className="h-[15vh] w-full object-cover object-center md:h-[20vh]"
                 width={100}
                 height={100}
+                // This banner is the largest above-the-fold image on /courses.
+                loading="eager"
               />
             )}
             {/* On certain pages (like pages with big tables), we want to let the width take up the whole page */}
@@ -135,7 +137,7 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
             URLSegments[4] === 'chatbot_questions' ? (
               <div className="p-1">{children}</div>
             ) : (
-              <StandardPageContainer className="flex-grow">
+              <StandardPageContainer className="grow">
                 {children}
               </StandardPageContainer>
             )}
@@ -146,7 +148,7 @@ const Layout: React.FC<LayoutProps & { adminPage: boolean }> = ({
         <FooterBar />
       </AlertsProvider>
     </UserInfoProvider>
-  );
-};
+  )
+}
 
-export default Layout;
+export default Layout

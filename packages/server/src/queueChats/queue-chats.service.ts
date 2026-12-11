@@ -20,7 +20,7 @@ import {
 import { QuestionModel } from 'question/question.entity';
 import { In } from 'typeorm';
 import { QueueSSEService } from 'queue/queue-sse.service';
-import { RedisService } from '@liaoliaots/nestjs-redis';
+import { RedisService } from 'redis/redis.service';
 
 const ChatMessageRedisKey = 'queue_chat_messages';
 const ChatMetadataRedisKey = 'queue_chat_metadata';

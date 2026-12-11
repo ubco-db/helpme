@@ -18,8 +18,8 @@ import {
   UnauthorizedException,
   UseGuards,
   UseInterceptors,
+  Get,
 } from '@nestjs/common';
-import { Get } from '@nestjs/common/decorators';
 import {
   ERROR_MESSAGES,
   LMSAnnouncement,
@@ -154,7 +154,11 @@ export class LMSIntegrationController {
   ): Promise<LMSOrganizationIntegrationPartial[]> {
     const lmsIntegrations = await LMSOrganizationIntegrationModel.find({
       where: { organizationId: oid },
-      relations: ['courseIntegrations', 'courseIntegrations.course'],
+      relations: {
+        courseIntegrations: {
+          course: true,
+        },
+      },
     });
 
     if (lmsIntegrations.length <= 0) {
@@ -238,9 +242,13 @@ export class LMSIntegrationController {
     @Query('platform', new ParseEnumPipe(LMSIntegrationPlatform))
     platform: LMSIntegrationPlatform,
   ): Promise<boolean> {
+    const organizationId = user.organizationUser?.organizationId;
+    if (organizationId == null) {
+      return false;
+    }
     const lmsIntegration = await LMSOrganizationIntegrationModel.findOne({
       where: {
-        organizationId: user.organizationUser?.organizationId,
+        organizationId,
         apiPlatform: platform,
       },
     });
@@ -757,7 +765,10 @@ export class LMSIntegrationController {
   ): Promise<LMSCourseIntegrationPartial | undefined> {
     const lmsIntegration = await LMSCourseIntegrationModel.findOne({
       where: { courseId: courseId },
-      relations: ['orgIntegration', 'course'],
+      relations: {
+        orgIntegration: true,
+        course: true,
+      },
     });
     if (lmsIntegration == undefined) return undefined;
 
@@ -1032,11 +1043,14 @@ export class LMSIntegrationController {
       );
     }
 
-    const token = await LMSAccessTokenModel.findOne({
-      where: {
-        id: props.accessTokenId,
-      },
-    });
+    const token =
+      props.accessTokenId == null
+        ? null
+        : await LMSAccessTokenModel.findOne({
+            where: {
+              id: props.accessTokenId,
+            },
+          });
 
     if (!props.apiKey && !token) {
       throw new BadRequestException(

@@ -1,200 +1,115 @@
+'use client'
+
 import { formatDateHour, formatWaitTime } from '@/app/utils/timeFormatUtils'
-import { AxisBottom, AxisLeft } from '@visx/axis'
-import { GridRows } from '@visx/grid'
-import { Group } from '@visx/group'
-import { scaleBand, scaleLinear } from '@visx/scale'
-import { BarRounded } from '@visx/shape'
-import { defaultStyles, useTooltip, useTooltipInPortal } from '@visx/tooltip'
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/app/components/ui/chart'
+import type { ChartConfig } from '@/app/components/ui/chart'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { range } from 'lodash'
 import { useMemo } from 'react'
 
-let tooltipTimeout: number
-const tooltipStyles = {
-  ...defaultStyles,
-  minWidth: 60,
-  backgroundColor: 'rgba(0,0,0,0.9)',
-  color: 'white',
-}
-
-// The distance in pixels from the left side of the component to the origin of the graph
-const LEFT_MARGIN = 45
-// The distance in pixels from the end of the bottom axis to the right side of the component
-const RIGHT_MARGIN = 10
-// The distance in pixels from the top of the component to the top of the y axis
-const TOP_MARGIN = 10
-const BOTTOM_MARGIN = 20
-//padding in between each bar as a percent of the bar width
-const BAR_PADDING = 0.2
-// the padding to the left of the left axis in pixels
+// The bar color used by the popular times graph.
+const BAR_COLOR = '#40a9ff'
 
 type TimeGraphProps = {
+  /** 24 hourly wait-time values (in minutes), indexed by hour of day. */
   values: number[]
+  /** Largest wait time in the week, used to scale the y axis. */
   maxTime: number
+  /** First hour of the day (inclusive) that should be shown. */
   firstHour: number
+  /** Last hour of the day (inclusive) that should be shown. */
   lastHour: number
-  width: number
-  height: number
 }
 
 /**
- * Used for the popular times graph in the course page.
- * Very little was changed during the great frontend refactor.
+ * Popular times bar graph shown on the course page.
+ *
+ * Rewritten on top of the shadcn/recharts chart primitives (the previous
+ * implementation used @visx, which was outdated and positioned bars by the
+ * hour-of-day value against a band scale, so hours outside the visible range
+ * collapsed to a single x position).
  */
 const TimeGraph: React.FC<TimeGraphProps> = ({
   values,
   maxTime,
   firstHour,
   lastHour,
-  width,
-  height,
 }) => {
-  const {
-    tooltipOpen,
-    tooltipLeft,
-    tooltipTop,
-    tooltipData,
-    hideTooltip,
-    showTooltip,
-  } = useTooltip<number>()
+  const startHour = Math.max(0, firstHour)
+  const endHour = Math.min(23, lastHour)
 
-  const { containerRef, TooltipInPortal } = useTooltipInPortal()
-
-  // bounds
-  const xMax = width - RIGHT_MARGIN - LEFT_MARGIN
-  const yMax = height - TOP_MARGIN - BOTTOM_MARGIN
-
-  // scales, memoize for performance
-  const xScale = useMemo(
-    () =>
-      scaleBand<number>({
-        range: [0, xMax],
-        round: true,
-        domain: range(Math.max(0, firstHour), Math.min(lastHour + 1, 24) + 1),
-        padding: BAR_PADDING,
-      }),
-    [xMax, firstHour, lastHour],
-  )
+  const data = useMemo(() => {
+    const hours = range(startHour, endHour + 1)
+    return hours.map((hour) => ({
+      hour,
+      wait: Math.max(0, values[hour] ?? 0),
+    }))
+  }, [values, startHour, endHour])
 
   // number of minutes between each grid row line
   const gridRowInterval = maxTime >= 60 ? 60 : 30
   const maxTickVal = Math.max(maxTime, gridRowInterval)
-
-  const yScale = useMemo(
-    () =>
-      scaleLinear<number>({
-        range: [yMax, 0],
-        round: true,
-        domain: [0, maxTickVal + 5],
-      }),
-    [yMax, maxTickVal],
-  )
-  const barWidth = xScale.bandwidth()
-  // the tick values for the y axis
-  const yAxisTickValues = range(
-    gridRowInterval,
-    maxTickVal + 1,
-    gridRowInterval,
+  const yAxisTickValues = useMemo(
+    () => range(gridRowInterval, maxTickVal + 1, gridRowInterval),
+    [gridRowInterval, maxTickVal],
   )
 
-  return width < 10 ? null : (
-    // relative position is needed for correct tooltip positioning
-    <div className="time-graph-container relative">
-      <svg ref={containerRef} width={width} height={height}>
-        <rect
-          x={0}
-          y={0}
-          width={width}
-          height={height}
-          fill="rgba(0,0,0,0)"
-          rx={14}
-        />
-        <GridRows
-          top={TOP_MARGIN}
-          left={LEFT_MARGIN}
-          width={width - RIGHT_MARGIN - LEFT_MARGIN}
-          scale={yScale}
-          tickValues={yAxisTickValues}
-          stroke="#cccccc"
-        />
-        <Group left={LEFT_MARGIN} top={TOP_MARGIN}>
-          {values.map((value, i) => {
-            const barHeight = yMax - yScale(value)
-            const barX = (xScale(i) ?? 0) + (barWidth * (1 + BAR_PADDING)) / 2
-            const barY = yMax - barHeight
-            const interactWithBar = () => {
-              if (tooltipTimeout) clearTimeout(tooltipTimeout)
-              const top = yMax - barHeight - TOP_MARGIN // - VERTICAL_MARGIN - barHeight;
-              const left = barX + barWidth
-              showTooltip({
-                tooltipData: value,
-                tooltipTop: top,
-                tooltipLeft: left,
-              })
-            }
-            return (
-              <BarRounded
-                key={`bar-${formatDateHour(i)}`}
-                className="popularTimes__bar"
-                x={barX}
-                y={barY}
-                width={barWidth}
-                height={barHeight}
-                radius={10}
-                top
-                fill="#40a9ff"
-                onMouseLeave={() => {
-                  tooltipTimeout = window.setTimeout(() => {
-                    hideTooltip()
-                  }, 300)
-                }}
-                onMouseOver={interactWithBar}
-                onMouseDown={interactWithBar}
-              />
-            )
-          })}
-        </Group>
-        <Group left={LEFT_MARGIN}>
-          <AxisBottom
-            top={yMax + TOP_MARGIN}
-            scale={xScale}
-            tickFormat={(hour: number) =>
-              (hour - firstHour) % 3 == 0 ? formatDateHour(hour) : ''
-            }
-            tickLabelProps={() => ({
-              fill: '',
-              fontSize: 11,
-              textAnchor: 'middle',
-            })}
-          />
-        </Group>
-        <Group top={TOP_MARGIN} left={LEFT_MARGIN}>
-          <AxisLeft
-            scale={yScale}
-            hideTicks={true}
-            tickValues={yAxisTickValues}
-            tickFormat={(hour) => formatWaitTime(Number(hour))}
-            tickLabelProps={() => ({
-              fill: '',
-              fontSize: 11,
-              textAnchor: 'end',
-            })}
-          />
-        </Group>
-      </svg>
+  const chartConfig = {
+    wait: { label: 'Wait time', color: BAR_COLOR },
+  } satisfies ChartConfig
 
-      {tooltipOpen && tooltipData && (
-        <>
-          <TooltipInPortal
-            key={Math.random()} // update tooltip bounds each render
-            top={tooltipTop}
-            left={tooltipLeft}
-            style={tooltipStyles}
-          >
-            {formatWaitTime(tooltipData)}
-          </TooltipInPortal>
-        </>
-      )}
-    </div>
+  return (
+    <ChartContainer
+      config={chartConfig}
+      className="aspect-auto! h-[220px] w-full"
+    >
+      <BarChart
+        accessibilityLayer
+        data={data}
+        margin={{ top: 10, right: 10, bottom: 0, left: 0 }}
+      >
+        <CartesianGrid vertical={false} />
+        <XAxis
+          dataKey="hour"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          interval={0}
+          tickFormatter={(hour: number) =>
+            (hour - startHour) % 3 === 0 ? formatDateHour(hour) : ''
+          }
+        />
+        <YAxis
+          tickLine={false}
+          axisLine={false}
+          tickMargin={6}
+          width={45}
+          domain={[0, maxTickVal + 5]}
+          ticks={yAxisTickValues}
+          tickFormatter={(minutes: number) => formatWaitTime(minutes)}
+        />
+        <ChartTooltip
+          cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+          content={
+            <ChartTooltipContent
+              hideLabel
+              formatter={(value) => formatWaitTime(Number(value))}
+            />
+          }
+        />
+        <Bar
+          dataKey="wait"
+          name="Wait time"
+          fill={BAR_COLOR}
+          radius={[10, 10, 0, 0]}
+          maxBarSize={40}
+        />
+      </BarChart>
+    </ChartContainer>
   )
 }
 

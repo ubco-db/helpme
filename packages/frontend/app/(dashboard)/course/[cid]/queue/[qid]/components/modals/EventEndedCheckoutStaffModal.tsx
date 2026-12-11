@@ -1,5 +1,4 @@
-import { Button } from 'antd'
-import Modal from 'antd/lib/modal/Modal'
+import { Button, Modal } from 'antd'
 import TACheckinButton from '../../../../components/TACheckinButton'
 import { ClockCircleOutlined } from '@ant-design/icons'
 import { useState } from 'react'

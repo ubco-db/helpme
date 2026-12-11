@@ -16,7 +16,12 @@ export class IgnoreableClassSerializerInterceptor extends ClassSerializerInterce
     super(reflector, defaultOptions);
   }
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+  // Nest 12's `ClassSerializerInterceptor.intercept` returns a promise that
+  // resolves to the stream, so this override has to match that contract.
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Promise<Observable<any>> {
     const ignore = this.reflector.get<boolean>(
       'ignore-serialization',
       context.getHandler(),

@@ -78,7 +78,11 @@ export class QuestionController {
     @Param('cid', ParseIntPipe) cid: number,
   ): Promise<questions[]> {
     const questions = await QuestionModel.find({
-      relations: ['queue', 'creator', 'taHelped'],
+      relations: {
+        queue: true,
+        creator: true,
+        taHelped: true,
+      },
       where: {
         queue: {
           courseId: cid,
@@ -150,7 +154,9 @@ export class QuestionController {
 
     // don't allow more than 1 demo and 1 question per user per course
     const previousUserQuestions = await QuestionModel.find({
-      relations: ['queue'],
+      relations: {
+        queue: true,
+      },
       where: {
         creatorId: userId,
         status: In(Object.values(OpenQuestionStatus)),
@@ -302,7 +308,8 @@ export class QuestionController {
           });
           if (!questionType) {
             throw new BadRequestException(
-              ERROR_MESSAGES.questionController.createQuestion.invalidQuestionType,
+              ERROR_MESSAGES.questionController.createQuestion
+                .invalidQuestionType,
             );
           }
           return questionType;
@@ -379,7 +386,8 @@ export class QuestionController {
             });
             if (!questionType) {
               throw new BadRequestException(
-                ERROR_MESSAGES.questionController.createQuestion.invalidQuestionType,
+                ERROR_MESSAGES.questionController.createQuestion
+                  .invalidQuestionType,
               );
             }
             return questionType;
@@ -403,7 +411,8 @@ export class QuestionController {
           });
         } catch (err) {
           throw new NotFoundException(
-            ERROR_MESSAGES.questionController.studentTaskProgress.queueDoesNotExist,
+            ERROR_MESSAGES.questionController.studentTaskProgress
+              .queueDoesNotExist,
           );
         }
         // check to make sure all tasks are in the config
@@ -490,7 +499,8 @@ export class QuestionController {
           });
         } catch (err) {
           throw new NotFoundException(
-            ERROR_MESSAGES.questionController.studentTaskProgress.queueDoesNotExist,
+            ERROR_MESSAGES.questionController.studentTaskProgress
+              .queueDoesNotExist,
           );
         }
         // check to make sure all tasks are in the config
@@ -539,7 +549,8 @@ export class QuestionController {
               });
               if (!questionType) {
                 throw new BadRequestException(
-                  ERROR_MESSAGES.questionController.createQuestion.invalidQuestionType,
+                  ERROR_MESSAGES.questionController.createQuestion
+                    .invalidQuestionType,
                 );
               }
               return questionType;
