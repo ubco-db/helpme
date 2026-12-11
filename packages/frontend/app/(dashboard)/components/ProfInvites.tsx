@@ -131,7 +131,10 @@ const ProfInvites: React.FC<ProfInvitesProps> = ({ courseData }) => {
           title="Course successfully created. Would you like to make a professor invite?"
           description={
             <>
-              Or, go back to <Link href="/courses">My Courses</Link>
+              Or, go back to{' '}
+              <Link href={`/courses?highlightedCourse=${courseData.courseId}`}>
+                My Courses
+              </Link>
             </>
           }
           type="success"
