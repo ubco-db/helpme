@@ -2,20 +2,15 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L30)
-  - [Custom Eslint rules](#custom-eslint-rules) (L34)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L40)
-  - [Node 24 toolchain and upgraded tooling](#node-24-toolchain-and-upgraded-tooling) (L46)
-  - [TypeScript 6 and CommonJS `export =` imports](#typescript-6-and-commonjs-export--imports) (L63)
-  - [ES2023 target and `useDefineForClassFields`](#es2023-target-and-usedefineforclassfields) (L81)
-  - [TypeORM must stay hoisted at the repository root](#typeorm-must-stay-hoisted-at-the-repository-root) (L90)
-  - [Prettier formats `.tsx` without semicolons](#prettier-formats-tsx-without-semicolons) (L103)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L110)
-  - [Code style and review](#code-style-and-review) (L136)
-  - [Dependencies and security](#dependencies-and-security) (L166)
-  - [LTI library and Canvas testing](#lti-library-and-canvas-testing) (L221)
-  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L253)
-  - [Manual QA regressions found after the upgrade](#manual-qa-regressions-found-after-the-upgrade) (L320)
+  - [Manual testing](#manual-testing) (L23)
+  - [Custom Eslint rules](#custom-eslint-rules) (L27)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L33)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L39)
+  - [Code style and review](#code-style-and-review) (L65)
+  - [Build and module constraints](#build-and-module-constraints) (L111)
+  - [Dependencies and security](#dependencies-and-security) (L142)
+  - [LTI library and Canvas testing](#lti-library-and-canvas-testing) (L168)
+  - [Tailwind 4 cascade layers and antd](#tailwind-4-cascade-layers-and-antd) (L200)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -24,8 +19,6 @@ primary onboarding guide; this file focuses on things that are easy to get
 wrong or that are not obvious from reading a single file.
 
 IMPORTANT: a lot of this information may not be relevant to you. It is recommended to review the Table of Contents and only read relevant sections.
-
-Note: I have gone ahead and removed the contents of this file and converted it into docs and comments in other files.
 
 ## Manual testing
 
@@ -42,70 +35,6 @@ From there, you can import and enable them inside `eslint.fast.config.js` (runs 
 Run `yarn docs:toc` after editing Markdown, or `yarn docs:toc:all` to add a ToC
 to a file that does not have one. The script includes heading line numbers and
 runs automatically on commit for staged Markdown files.
-
-## Node 24 toolchain and upgraded tooling
-
-The repo now targets Node 24 (`.nvmrc`, Docker, and CI all use 24). The
-upgraded tooling needs Node 24: TypeScript 6, ESLint 10, Jest 30, and some
-native packages do not work reliably on older runtimes.
-
-If the machine's default `node` is older, run commands with a Node 24 binary
-explicitly, for example:
-
-```sh
-.node24/bin/node /usr/lib/node_modules/yarn/bin/yarn.js install
-```
-
-The local `.node24/` directory is gitignored. Native addons such as `bcrypt`
-are ABI-stable via N-API, but if you reinstall with `--ignore-scripts` you must
-rebuild them (`npm rebuild bcrypt`) or tests will fail to load `bcrypt_lib.node`.
-
-## TypeScript 6 and CommonJS `export =` imports
-
-TypeScript 6 no longer allows calling a namespace import (`import * as x`) of a
-CommonJS module declared with `export =`. Runtime also breaks because the
-compiled `__importStar` wrapper is an object, not the callable export.
-
-Use the interop form for callable CommonJS modules (`sharp`,
-`express-session`, `check-disk-space`, `cookie-parser`, `morgan`, `supertest`):
-
-```ts
-import sharp = require('sharp')
-```
-
-`@typescript-eslint/no-require-imports` forbids `require()` style imports, so
-`eslint.fast.config.js` enables its `allowAsImport` option. This keeps the
-callable value while remaining lint-clean. Mocks of these modules must export
-the function itself, not `{ __esModule: true, default: fn }`.
-
-## ES2023 target and `useDefineForClassFields`
-
-The server and root tsconfigs target ES2023 but explicitly set
-`"useDefineForClassFields": false`. With the ES2022+ default (`true`), every
-declared field on a TypeORM entity or DTO becomes an own enumerable `undefined`
-property. That changes serialization and test snapshots (relations suddenly
-appear as `alerts: undefined`, etc.) without any functional benefit here.
-Keep it `false` unless every entity/DTO field is migrated deliberately.
-
-## TypeORM must stay hoisted at the repository root
-
-The server's CLI script already points at `../../node_modules/typeorm`. When
-`typeorm` is also a dependency of the `@koh/server` workspace, Yarn 1 nests a
-second copy under `packages/server/node_modules`. That duplicate makes TypeScript
-see two `DataSource`/`EntityTarget` types and, at runtime, `@nestjs/typeorm` and
-application code get different `DataSource` tokens, so Nest fails with
-`Nest can't resolve dependencies ... DataSource ... FactoryModule`.
-
-`typeorm` therefore lives in the root `package.json` dependencies only. Do not
-re-add it to `packages/server/package.json`; the workspace still imports it and
-resolves the single root copy.
-
-## Prettier formats `.tsx` without semicolons
-
-`.prettierrc.json` sets `semi: false` globally and only overrides `*.ts` back to
-`semi: true`. Staged `.tsx` files are therefore reformatted without semicolons
-on commit, which can produce a large style-only diff the first time a file is
-touched. This is expected; do not fight it.
 
 ## Prefer `useParams()` over `use(paramsPromise)` in client components
 
@@ -145,8 +74,8 @@ is also rendered as a child component, `useParams()` works in both places.
   info. `eslint.full.config.js` therefore enables the type-aware
   `@typescript-eslint/no-deprecated` rule (warn) for each workspace; it flags
   dependency deprecations. Editors use the full config, so they show these too.
-  Recent examples: Zod 4 deprecates `.passthrough()` (use `z.looseObject()`)
-  and `.finite()` (Zod numbers are finite by default).
+  Example: Zod 4 deprecates `.passthrough()` (use `z.looseObject()`) and
+  `.finite()` (Zod numbers are finite by default).
 - **Use the shared utilities.** For server fetch errors,
   `getFetchErrorMessage()` already handles JSON, text, and status-text bodies;
   do not reimplement it.
@@ -162,6 +91,53 @@ is also rendered as a child component, `useParams()` works in both places.
 - **Prefer fewer, broader tests with specific assertion messages.** One test that
   checks several related behaviors avoids repeated database/module startup cost.
   When a test fails, the assertion should say what part of the contract broke.
+- **Always set `rowKey` on antd `Table`.** Without it, `rowSelection` keys fall
+  back to row indices, so check-then-delete flows (course clone, dropping user
+  courses, deleting chatbot documents) act on the wrong rows. Use a stable id
+  that matches what the delete/remove handler expects.
+- **Gate modal data effects on `isOpen`.** antd modals mount their children
+  while closed, so effects (and `Form.setFieldsValue`) run before the user opens
+  them, firing API calls with default values and triggering
+  "`useForm` is not connected". `UpsertIntegrationModal` had this bug (a 400 on
+  page load).
+- **Do not pass `defaultValue` to a control inside a named `Form.Item`.** Put it
+  in the form's `initialValues` instead. For antd's `ColorPicker`, use the
+  default `value` prop (not `valuePropName="color"`) and let `Form.Item`'s
+  `initialValue` control it.
+- **antd `Select` options must not use `value: null`** (it warns). Use a
+  sentinel such as `-1` with a comment, or `undefined` if an empty selection is
+  acceptable.
+
+## Build and module constraints
+
+- **TypeORM must stay hoisted at the repository root.** The server's CLI script
+  points at `../../node_modules/typeorm`. If `typeorm` is also a dependency of
+  the `@koh/server` workspace, Yarn 1 nests a second copy under
+  `packages/server/node_modules`. TypeScript then sees two
+  `DataSource`/`EntityTarget` types, and at runtime `@nestjs/typeorm` and
+  application code get different `DataSource` tokens, so Nest fails with
+  `Nest can't resolve dependencies ... DataSource ... FactoryModule`. Do not
+  re-add `typeorm` to `packages/server/package.json`; the workspace still imports
+  the single root copy.
+- **Keep `useDefineForClassFields: false`.** The server and root tsconfigs
+  target ES2023, but with the ES2022+ default (`true`) every declared field on a
+  TypeORM entity or DTO becomes an own enumerable `undefined` property. That
+  changes serialization and test snapshots (relations suddenly appear as
+  `alerts: undefined`, etc.) without any functional benefit here. Only flip it
+  after migrating every entity/DTO field deliberately.
+- **Callable CommonJS modules need the interop import.** TypeScript 6 no longer
+  allows calling a namespace import (`import * as x`) of a CommonJS module
+  declared with `export =`, and the compiled `__importStar` wrapper is an object,
+  not the callable export. For modules such as `sharp`, `express-session`,
+  `cookie-parser`, `morgan` and `supertest`, use
+  `import x = require('x')`; `@typescript-eslint/no-require-imports` is
+  configured with `allowAsImport`. Mocks of these modules must export the
+  function itself, not `{ __esModule: true, default: fn }`.
+- **Prettier formats `.tsx` without semicolons.** `.prettierrc.json` sets
+  `semi: false` globally and only overrides `*.ts` back to `semi: true`. Staged
+  `.tsx` files are therefore reformatted without semicolons on commit, which can
+  produce a large style-only diff the first time a file is touched. This is
+  expected; do not fight it.
 
 ## Dependencies and security
 
@@ -170,53 +146,24 @@ is also rendered as a child component, `useParams()` works in both places.
   axios, undici, fast-uri, xmldom, js-yaml, ws and friends. Re-run
   `yarn audit` after changing a dependency; the pinned versions were chosen to
   satisfy the patched ranges reported by the advisory database.
-- **`@bhunt02/lti-typescript` now comes from a maintained fork.** Upstream is
-  unmaintained and declared Express 4 / TypeORM 0.3 / body-parser 1.x (which the
-  root resolutions were forcing to newer majors, causing a bodyless-request
-  crash). HelpMe depends on `github:AdamFipke/lti-typescript#release` (0.2.0),
-  which upgrades to Express 5, body-parser 2, Helmet 8 and TypeORM 1.1.4,
-  replaces `fast-url-parser` with Node's `url`, and defaults `req.body` to `{}`.
-  See the LTI section below for how to update/test the fork.
+- **`@bhunt02/lti-typescript` comes from a maintained fork.** Upstream is
+  unmaintained and declared Express 4 / TypeORM 0.3 / body-parser 1.x. HelpMe
+  depends on `github:AdamFipke/lti-typescript#release` (0.2.0), which upgrades
+  to Express 5, body-parser 2, Helmet 8 and TypeORM 1.1.4, replaces
+  `fast-url-parser` with Node's `url`, and defaults `req.body` to `{}`. See the
+  LTI section below for how to update/test the fork.
 - **`nestjs-command` and `typeorm-factory` have stale peer ranges** (Nest <=11 /
   TypeORM 0.3). They are still on the supported side of the APIs we use and the
   CLI/test suites pass; replace them with maintained equivalents if they ever
   fail at runtime.
-- **Sentry source maps require `SENTRY_AUTH_TOKEN` at build time.**
-  `next.config.mjs` warns and keeps the maps when the token is absent; traces
-  stay minified until a build runs with it. On Next 16 + Turbopack the Sentry
-  SDK only auto-enables `productionBrowserSourceMaps` when upload credentials
-  are present, so a build without the token really does not produce browser
-  maps. Verify in Sentry that the release has artifacts before assuming
-  symbolication works. The server runs the same check via
-  `packages/server/scripts/sentry-sourcemaps.mjs`, which skips upload (exit 0)
-  without the token.
-- **`@sentry/cli` v4 ships the binary as `sentry`, not `sentry-cli`.** The old
-  server `sentry:sourcemaps` script called `sentry-cli` and failed with
-  `command not found` even though the dependency was installed. Use `sentry`
-  (npm puts `node_modules/.bin` on `PATH`), as the wrapper does.
 - **bcrypt 6 uses prebuilt bindings.** If `yarn install` drops the native
   binding and tests fail with `Cannot find module .../bcrypt_lib.node`, run
-  `.node24/bin/node .node24/lib/node_modules/npm/bin/npm-cli.js rebuild bcrypt`.
+  `npm rebuild bcrypt`.
 - **Always spread `jest.requireActual('superagent')` in a `superagent` mock.**
-  `supertest` does `class Test extends require('superagent').Request`. A factory
-  that returns only `{ post }` makes that import throw
-  `Class extends value undefined` as soon as a test also imports `testUtils`.
-  This only surfaced when root `superagent` 10 deduped with supertest's copy;
-  before that supertest had a nested copy the mock did not touch. Override just
-  the methods you need:
-  `jest.mock('superagent', () => ({ ...jest.requireActual('superagent'), post: jest.fn() }))`.
-- **ioredis 6 defaults to RESP3 but keeps RESP2 reply shapes.** The default
-  `replyMapping: "legacy"` returns maps as flat arrays and its built-in
-  `hgetall` transformer still yields an object, so the existing `db`/`pub`/`sub`
-  clients need no changes. Do not set `replyMapping: "resp3"` unless you audit
-  every `config GET`/map-shaped reply.
-- **`nestjs-command@3` needs yargs 17, but the repo otherwise pulls yargs 18.**
-  `yargs@18`'s ESM entry exports an uninitialized factory, so
-  `require('yargs').scriptName` is undefined and the server crashes on boot
-  (`default.scriptName is not a function`). `yargs@^17` is a root devDependency
-  so `nestjs-command` (hoisted at the root) resolves it; typeorm and
-  concurrently get their nested 18 because they require it. Do not add a global
-  `**/yargs` resolution to 17 — it breaks typeorm/concurrently.
+  `supertest` does `class Test extends require('superagent').Request`, so a
+  factory that returns only `{ post }` throws `Class extends value undefined`
+  as soon as a test also imports `testUtils`. Override just the methods you
+  need: `jest.mock('superagent', () => ({ ...jest.requireActual('superagent'), post: jest.fn() }))`.
 
 ## LTI library and Canvas testing
 
@@ -292,58 +239,13 @@ is also rendered as a child component, `useParams()` works in both places.
   app's white/light-gray overrides silently lost; declare them on `html:root`
   (higher specificity) instead.
 - **Do not drive the schedule spinner from FullCalendar's `loading`
-  callback.** It left the overlay visible forever after the v7 upgrade even
-  though the events request finished. Both schedule panels now own a
-  `loadingEvents` state set around `API.calendar.getEvents()`.
+  callback.** It can leave the overlay visible forever even after the events
+  request finished. Both schedule panels own a `loadingEvents` state set around
+  `API.calendar.getEvents()`.
 - **antd 6 deprecates `Tag color="<name>-inverse"`.** Use the base color with
   `variant="solid"`. `getAntdTagProps()` in `generalUtils.ts` normalizes legacy
   semester colors stored in the database; the semester picker now offers only
   `STANDARD_ANTD_TAG_COLORS`.
-- **Do not pass `defaultValue` to a control inside a named `Form.Item`.** For
-  antd's `ColorPicker`, use the default `value` prop (not
-  `valuePropName="color"`) and let `Form.Item`'s `initialValue` control it.
-- **`Form.useForm` warns if its `Form` never mounts.** Modals render children
-  lazily. Create the form inside a component that only mounts while the modal is
-  open, or set `forceRender` (which mounts hidden content and can trigger its
-  data fetches early).
-- **Next's "Lazy-loaded images should have explicit dimensions" dev issue can be
-  a false positive** with the custom image loader: the rendered `<img>` already
-  has `width`/`height` attributes. Do not chase it by deleting the dimensions.
-- **A custom image loader must vary its output with `width`.** Next.js warns
-  `Image with src ... has a "loader" property that does not implement width`
-  when the loader returns the same URL for every width. `loader.js` used to
-  return external (Google) URLs unchanged. Google user content accepts a size
-  suffix (`=s96-c`), so the loader now rewrites it to `=s<width>-c`; that both
-  silences the warning and produces a meaningful `srcSet`. External hosts
-  without such a suffix would still warn, so use `unoptimized` for those.
-
-## Manual QA regressions found after the upgrade
-
-These were found by clicking through the app after the dependency upgrade. They
-are recorded here so future agents recognize the patterns.
-
-- **`req.body` may be `undefined` on bodyless requests.** Express only fills it
-  when a body parser runs, so a `GET` leaves it undefined. The LTI provider
-  middleware (`@bhunt02/lti-typescript`) does `req.body.state` in
-  `clearStateCookie`, so opening the admin LTI page (`GET /api/v1/lti/platform`)
-  crashed the entire Nest process with `Cannot read properties of undefined`.
-  `LtiMiddleware.enable` now installs a tiny middleware before `provider.app`
-  that defaults `req.body` to `{}`. If the library is ever forked, fix it there.
-- **Missing `rowKey` on antd `Table` is not just a React key warning.** Without
-  it, `rowSelection` keys become row indices, so check-then-delete flows (course
-  clone, drop user courses, delete chatbot documents) act on the wrong rows.
-  Always set `rowKey` to a stable id and prefer a key that matches what the
-  delete/remove handler expects.
-- **`Select` options must not have `value: null`** in antd 6 (it warns). Use a
-  sentinel such as `-1` with a comment, or `undefined` if an empty selection is
-  acceptable.
-- **Checkbox-style `defaultValue` in a named `Form.Item` warns**
-  (`defaultValue will not work on controlled Field`). Put the value in the
-  Form's `initialValues` instead (see the org SSO URL and queue-type fields).
-- **Gate modal data effects on `isOpen`.** Modals are mounted while closed, so
-  effects (and `Form.setFieldsValue`) run before the user opens them, firing
-  API calls with defaults and triggering the "`useForm` is not connected"
-  warning. `UpsertIntegrationModal` had exactly this bug (a 400 on page load).
 - **antd 6 deprecates `List` in favor of `Listy`, but `Listy` is a different
   (virtualized) component** with `items`/`itemRender`/`rowKey` and no
   `List.Item.Meta`. Migrating the ~30 `List` usages is a deliberate refactor,
@@ -351,13 +253,12 @@ are recorded here so future agents recognize the patterns.
   deprecated in favor of the `items` prop; the simple cases are migrated, and
   the demo-queue case that interleaves a `Divider` has a TODO because it likely
   needs two `Collapse` components.
-- **The course-home “Wait Times” graph was rewritten on shadcn/recharts.** The
-  old `@visx/*` implementation positioned bars with `xScale(hour)` against a
-  band scale whose domain was `[firstHour, lastHour + 1]`, so hours outside
-  that range returned `undefined` and every bar collapsed to one x position;
-  it also dropped the last hour of the day (`slice(..., +24 - 1)`). `TimeGraph`
-  now builds one entry per hour in `[firstHour, lastHour]` and renders a
-  recharts `BarChart` via `ChartContainer`. This removed the last uses of
-  `@visx`, so all seven `@visx/*` dependencies were deleted. Note that the
-  graph is naturally empty for courses with no resolved queue questions in the
-  last 8 weeks (the heatmap window), which is data, not a rendering bug.
+- **Next's "Lazy-loaded images should have explicit dimensions" dev issue can be
+  a false positive** with the custom image loader: the rendered `<img>` already
+  has `width`/`height` attributes. Do not chase it by deleting the dimensions.
+- **A custom image loader must vary its output with `width`.** Next.js warns
+  `Image with src ... has a "loader" property that does not implement width`
+  when the loader returns the same URL for every width. Google user content
+  accepts a size suffix (`=s96-c`), so `loader.js` rewrites it to `=s<width>-c`;
+  that both silences the warning and produces a meaningful `srcSet`. External
+  hosts without such a suffix would still warn, so use `unoptimized` for those.
