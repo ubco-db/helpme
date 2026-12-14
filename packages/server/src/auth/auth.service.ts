@@ -607,8 +607,14 @@ export class AuthService {
     organizationId: number,
   ): Promise<number> {
     const user = await UserModel.findOne({
+      relations: {
+        organizationUser: true,
+      },
       where: {
         email: mail,
+        organizationUser: {
+          organizationId: organizationId,
+        },
       },
     });
 
@@ -764,13 +770,21 @@ export class AuthService {
   >): Promise<number> {
     try {
       const user = await UserModel.findOne({
+        relations: {
+          organizationUser: true,
+        },
         where: {
           email: email,
+          organizationUser: {
+            organizationId: organizationId,
+          },
         },
       });
 
       if (user) {
-        throw new BadRequestException('Email already exists');
+        throw new BadRequestException(
+          'An account with this email and organization already exists',
+        );
       }
 
       let newUser: UserModel;

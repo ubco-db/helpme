@@ -1,3 +1,14 @@
+## Version 1.10.8
+
+*Dec 15th, 2026*
+
+
+#### Improvements
+- Fixed issue where choosing "Continue with UBC" would result in you logging in to the wrong organization
+- Fixed issue where registering an account with an email that already exists in a different organization would not work
+
+***
+
 ## Version 1.10.7
 
 *Oct 12th, 2026*
