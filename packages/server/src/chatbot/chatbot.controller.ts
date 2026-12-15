@@ -94,14 +94,11 @@ import {
 } from '../interceptors/IgnoreableClassSerializerInterceptor';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import * as checkDiskSpaceModule from 'check-disk-space';
+import { checkDiskSpace } from 'utils/diskSpace';
 import * as fs from 'fs';
 import * as path from 'path';
 import { ChatbotDocumentUploadJobData } from './chatbot-document-upload.consumer';
 import { memoryStorage } from 'multer';
-
-const checkDiskSpace =
-  (checkDiskSpaceModule as any).default || checkDiskSpaceModule;
 
 @Controller('chatbot')
 @UseGuards(JwtAuthGuard, EmailVerifiedGuard)
@@ -1065,9 +1062,12 @@ export class ChatbotController {
   @Roles(OrganizationRole.ADMIN)
   async createLLMType(@Body() body: CreateLLMTypeBody): Promise<LLMType> {
     const { providerId } = body;
-    const existingProvider = await ChatbotProviderModel.findOne({
-      where: { id: providerId },
-    });
+    const existingProvider =
+      providerId == null
+        ? null
+        : await ChatbotProviderModel.findOne({
+            where: { id: providerId },
+          });
     if (!existingProvider) {
       throw new NotFoundException(
         ERROR_MESSAGES.chatbotController.chatbotProviderNotFound,

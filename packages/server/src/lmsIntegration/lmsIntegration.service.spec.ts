@@ -366,9 +366,12 @@ describe('LMSIntegrationService', () => {
       const spy = jest.spyOn(AbstractLMSAdapter, 'logoutAuth');
       spy.mockResolvedValue(bool);
       const token = await LMSAccessTokenFactory.create();
+      // TypeORM 1 clears the primary key on the entity passed to remove(), so
+      // capture it before destroying the token.
+      const tokenId = token.id;
       expect(await service.destroyAccessToken(token)).toBe(bool);
       const find = await LMSAccessTokenModel.findOne({
-        where: { id: token.id },
+        where: { id: tokenId },
       });
 
       if (bool) {

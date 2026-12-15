@@ -1,22 +1,25 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import FullCalendar from '@fullcalendar/react';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import listPlugin from '@fullcalendar/list';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import { message, Spin } from 'antd';
-import { API } from '@/app/api';
-import { format } from 'date-fns';
-import type { Calendar } from '@koh/common';
-import type { Event } from '@/app/typings/types';
-import { getErrorMessage } from '@/app/utils/generalUtils';
-import { useMediaQuery } from '@/app/hooks/useMediaQuery';
-import tinycolor from 'tinycolor2';
-import EventTooltip from './EventTooltip';
+import { useState, useEffect, useRef, useCallback } from 'react'
+import type { ComponentRef } from 'react'
+import FullCalendar from '@fullcalendar/react'
+import timeGridPlugin from '@fullcalendar/react/timegrid'
+import listPlugin from '@fullcalendar/react/list'
+import dayGridPlugin from '@fullcalendar/react/daygrid'
+import themePlugin from '@fullcalendar/react/themes/classic'
+import { Spin } from 'antd'
+import { message } from '@/app/utils/antdApp'
+import { API } from '@/app/api'
+import { format } from 'date-fns'
+import type { Calendar } from '@koh/common'
+import type { Event } from '@/app/typings/types'
+import { getErrorMessage } from '@/app/utils/generalUtils'
+import { useMediaQuery } from '@/app/hooks/useMediaQuery'
+import tinycolor from 'tinycolor2'
+import EventTooltip from './EventTooltip'
 
 type ScheduleProps = {
-  courseId: number;
-  defaultView?: 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
-};
+  courseId: number
+  defaultView?: 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek'
+}
 
 /**
  * Note that for mobile, the defaultView gets ovverriden to 'timeGridDay'
@@ -25,39 +28,39 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
   courseId,
   defaultView = 'timeGridWeek',
 }) => {
-  const isMobile = useMediaQuery('(max-width: 768px)');
-  const [events, setEvents] = useState<any>([]);
-  const calendarRef = useRef<FullCalendar>(null);
-  const spinnerRef = useRef<HTMLDivElement | null>(null);
+  const isMobile = useMediaQuery('(max-width: 768px)')
+  const [events, setEvents] = useState<any>([])
+  const [loadingEvents, setLoadingEvents] = useState(true)
+  const calendarRef = useRef<ComponentRef<typeof FullCalendar>>(null)
 
   const getEvent = useCallback(async () => {
+    setLoadingEvents(true)
     try {
-      const result = await API.calendar.getEvents(Number(courseId));
-      const modifiedEvents = result.map((event) => parseEvent(event));
-      setEvents(modifiedEvents);
+      const result = await API.calendar.getEvents(Number(courseId))
+      const modifiedEvents = result.map((event) => parseEvent(event))
+      setEvents(modifiedEvents)
     } catch (error) {
-      const errorMessage = getErrorMessage(error);
-      message.error('An error occurred while fetching events:' + errorMessage);
+      const errorMessage = getErrorMessage(error)
+      message.error('An error occurred while fetching events:' + errorMessage)
+    } finally {
+      setLoadingEvents(false)
     }
-  }, [courseId, setEvents]);
+  }, [courseId, setEvents])
 
   useEffect(() => {
     if (courseId) {
-      getEvent();
+      void getEvent()
     }
-  }, [courseId, getEvent]);
+  }, [courseId, getEvent])
 
   const parseEvent = (event: Calendar) => {
-    const startTime = new Date(event.start);
-    const endTime = new Date(event.end);
-    const textColor = event.color
+    const startTime = new Date(event.start)
+    const endTime = new Date(event.end)
+    const contrastColor = event.color
       ? tinycolor(event.color).isDark()
         ? '#fff'
         : '#000'
-      : '#fff';
-    const borderColor = event.color
-      ? tinycolor(event.color).darken(10).toString()
-      : '#3788d8';
+      : '#fff'
     const returnEvent: Event = {
       id: event.id,
       title: event.title,
@@ -67,35 +70,34 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
       locationType: event.locationType,
       locationInPerson: event.locationInPerson || null,
       locationOnline: event.locationOnline || null,
-      backgroundColor: event.color ?? '#3788d8',
-      borderColor: borderColor,
-      textColor: textColor,
+      color: event.color ?? '#3788d8',
+      contrastColor,
       staffNames: event.staffNames ?? [],
-    };
-    if (event.endDate) {
-      returnEvent['endRecur'] = event.endDate;
-      returnEvent['daysOfWeek'] = event.daysOfWeek;
-      returnEvent['startTime'] = format(startTime, 'HH:mm');
-      returnEvent['endTime'] = format(endTime, 'HH:mm');
-      return returnEvent;
-    } else {
-      return returnEvent;
     }
-  };
+    if (event.endDate) {
+      returnEvent['endRecur'] = event.endDate
+      returnEvent['daysOfWeek'] = event.daysOfWeek
+      returnEvent['startTime'] = format(startTime, 'HH:mm')
+      returnEvent['endTime'] = format(endTime, 'HH:mm')
+      return returnEvent
+    } else {
+      return returnEvent
+    }
+  }
 
   // sets default view to timeGridDay on mobile
   useEffect(() => {
     if (calendarRef.current) {
-      const calendarApi = calendarRef.current.getApi();
-      calendarApi.changeView(isMobile ? 'timeGridDay' : defaultView);
+      const calendarApi = calendarRef.current.getApi()
+      calendarApi.changeView(isMobile ? 'timeGridDay' : defaultView)
     }
-  }, [isMobile, defaultView]);
+  }, [isMobile, defaultView])
 
   return (
     <div>
       <div
-        ref={spinnerRef}
-        className="absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-[#f8f9fb99]"
+        className="absolute top-0 left-0 z-10 flex h-full w-full items-center justify-center bg-[#f8f9fb99]"
+        style={{ display: loadingEvents ? 'flex' : 'none' }}
       >
         <Spin />
       </div>
@@ -104,7 +106,7 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
           selectable={false}
           editable={false}
           ref={calendarRef}
-          plugins={[dayGridPlugin, timeGridPlugin, listPlugin]}
+          plugins={[dayGridPlugin, timeGridPlugin, listPlugin, themePlugin]}
           events={events}
           scrollTime="10:00:00"
           nowIndicator={true}
@@ -117,17 +119,15 @@ const StudentSchedulePanel: React.FC<ScheduleProps> = ({
             center: `dayGridMonth timeGridWeek ${isMobile ? 'timeGridDay ' : ''}listWeek`, // only show timeGridDay on mobile since it's kinda unnecessary on desktop
             end: 'today prev,next',
           }}
-          loading={(loading) => {
-            if (spinnerRef.current)
-              spinnerRef.current.style.display = loading ? 'flex' : 'none';
-          }}
           height="57em"
           timeZone="local"
+          // FullCalendar v7's classic theme no longer bolds day headers (v6 did).
+          dayHeaderClass="font-bold"
           eventContent={(info) => <EventTooltip info={info} />} // custom event tooltip
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default StudentSchedulePanel;
+export default StudentSchedulePanel

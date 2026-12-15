@@ -3,7 +3,7 @@ import { each } from 'async';
 import { serialize } from 'class-transformer';
 import { Response } from 'express';
 import { ERROR_MESSAGES } from '@koh/common';
-import { RedisService } from '@liaoliaots/nestjs-redis';
+import { RedisService } from 'redis/redis.service';
 
 /**
  * A connection to a particular frontend client

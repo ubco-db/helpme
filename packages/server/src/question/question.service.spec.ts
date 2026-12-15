@@ -34,7 +34,7 @@ import { AlertsService } from 'alerts/alerts.service';
 import { ApplicationConfigService } from '../config/application_config.service';
 import { QueueChatService } from 'queueChats/queue-chats.service';
 import { QueueSSEService } from 'queue/queue-sse.service';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from 'redis/redis.module';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 
@@ -193,11 +193,15 @@ describe('QuestionService', () => {
 
       const updatedGroup = await QuestionGroupModel.findOne({
         where: { id: group.id },
-        relations: ['questions'],
+        relations: {
+          questions: true,
+        },
       });
       const updatedQ2 = await QuestionModel.findOne({
         where: { id: g1q2.id },
-        relations: ['group'],
+        relations: {
+          group: true,
+        },
       });
       expect(updatedGroup.questions.length).toEqual(1);
       expect(updatedGroup.questions[0].id).toEqual(g1q1.id);

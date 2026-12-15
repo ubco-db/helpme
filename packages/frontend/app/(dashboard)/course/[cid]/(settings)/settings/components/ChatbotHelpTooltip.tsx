@@ -1,41 +1,40 @@
-import { InfoCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons';
-import { Tooltip } from 'antd';
-import type React from 'react';
+import { InfoCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { Tooltip } from 'antd'
+import type React from 'react'
 
 type TooltipLocations =
   | 'chatbot_settings'
   | 'chatbot_knowledge_base'
   | 'edit_chatbot_questions'
   | 'add_chatbot_document'
-  | 'chatbot_settings_modal';
+  | 'chatbot_settings_modal'
 
 interface ChatbotHelpTooltipProps {
-  forPage: TooltipLocations;
-  className?: string;
+  forPage: TooltipLocations
+  className?: string
 }
 
 const ChatbotConfigurationTutorial: React.FC<{
-  startAtSeconds?: number;
-  startAtMinutes?: number;
+  startAtSeconds?: number
+  startAtMinutes?: number
 }> = ({ startAtSeconds = 0, startAtMinutes = 0 }) => {
   // I was too lazy to do the conversions by hand so I did it like this so I could basically just feed in the timestamp
   const startAt =
     startAtSeconds && startAtMinutes
       ? startAtSeconds + startAtMinutes * 60
-      : startAtSeconds || startAtMinutes * 60;
+      : startAtSeconds || startAtMinutes * 60
   return (
     <div className="youtube-video-container">
       <iframe
-        src={`https://www.youtube.com/embed/Y8v8HfEpkqo?si=ZgDnpjBhiIp1RRCT${startAt ? `&amp;start=${startAt}` : ''}`}
+        src={`https://www.youtube.com/embed/Y8v8HfEpkqo?si=ZgDnpjBhiIp1RRCT${startAt ? `&start=${startAt}` : ''}`}
         title="YouTube video player"
-        frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerPolicy="strict-origin-when-cross-origin"
         allowFullScreen
       />
     </div>
-  );
-};
+  )
+}
 
 const ChatbotPageTooltips: Record<TooltipLocations, React.ReactNode> = {
   chatbot_settings: (
@@ -134,7 +133,7 @@ const ChatbotPageTooltips: Record<TooltipLocations, React.ReactNode> = {
       </div>
     </div>
   ),
-};
+}
 
 /* Same thing to hover, just gives different tooltip text based on what forPage is */
 const ChatbotHelpTooltip: React.FC<ChatbotHelpTooltipProps> = ({
@@ -148,7 +147,7 @@ const ChatbotHelpTooltip: React.FC<ChatbotHelpTooltipProps> = ({
       <Tooltip
         title={ChatbotPageTooltips[forPage]}
         classNames={{
-          body: 'md:w-80',
+          container: 'md:w-80',
         }}
         trigger="click" // On-click rather than hover because it causes problems with fullscreen embed video
         destroyOnHidden
@@ -156,7 +155,7 @@ const ChatbotHelpTooltip: React.FC<ChatbotHelpTooltipProps> = ({
         Help <QuestionCircleOutlined />
       </Tooltip>
     </div>
-  );
-};
+  )
+}
 
-export default ChatbotHelpTooltip;
+export default ChatbotHelpTooltip

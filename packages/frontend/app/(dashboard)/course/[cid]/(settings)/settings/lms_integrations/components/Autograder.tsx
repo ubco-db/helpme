@@ -13,8 +13,8 @@ import {
   Space,
   Tag,
   Tooltip,
-  message,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { ExportOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons'
 import useSWR from 'swr'
 import useSWRImmutable from 'swr/immutable'
@@ -313,14 +313,14 @@ export default function AutograderPage({
         className="mb-4"
         type="warning"
         showIcon
-        message="Do not edit the quiz or post grades while the autograder is running."
+        title="Do not edit the quiz or post grades while the autograder is running."
       />
       {loadError && (
         <Alert
           className="mb-4"
           type="error"
           showIcon
-          message={`Failed to load ${lmsPlatform} quizzes`}
+          title={`Failed to load ${lmsPlatform} quizzes`}
           description={getErrorMessage(loadError)}
           action={
             <Button
@@ -341,7 +341,7 @@ export default function AutograderPage({
           className="mb-4"
           type="error"
           showIcon
-          message="Could not refresh grading progress"
+          title="Could not refresh grading progress"
           description={`The run may still be processing. Retry to see its current status before posting grades. ${getErrorMessage(reportRequest.error)}`}
           action={
             <Button
@@ -369,11 +369,10 @@ export default function AutograderPage({
           setSelectedRunId(undefined)
         }}
         loading={quizzesRequest.isLoading}
-        showSearch
         notFoundContent={
           <Empty description="No quizzes found. They might not be published?" />
         }
-        optionFilterProp="label"
+        showSearch={{ optionFilterProp: 'label' }}
         options={quizzes.map((quiz) => ({
           value: quiz.canvasQuizId,
           label: `${quiz.title} (${quiz.essayQuestions.length} essay ${
@@ -389,7 +388,7 @@ export default function AutograderPage({
               className="mb-4"
               type="error"
               showIcon
-              message="This quiz is not ready"
+              title="This quiz is not ready"
               description={blockingReason}
             />
           ) : (
@@ -397,7 +396,7 @@ export default function AutograderPage({
               className="mb-4"
               type="success"
               showIcon
-              message={`${selectedQuiz.detectedQuestions} of ${questionCount} HelpMe questions detected from ${lmsPlatform}.`}
+              title={`${selectedQuiz.detectedQuestions} of ${questionCount} HelpMe questions detected from ${lmsPlatform}.`}
             />
           )}
 
@@ -406,7 +405,7 @@ export default function AutograderPage({
               className="mb-4"
               type="info"
               showIcon
-              message="A grading run is in progress for this quiz"
+              title="A grading run is in progress for this quiz"
               description="It was not started from this page, so it may have been interrupted. Resume it to continue grading, or cancel it to stop. Its grading options were frozen when it started."
             />
           )}
@@ -583,7 +582,7 @@ export default function AutograderPage({
               className="mt-4"
               type="error"
               showIcon
-              message="Prefill failed"
+              title="Prefill failed"
               description={run.error}
             />
           )}
@@ -592,7 +591,7 @@ export default function AutograderPage({
               className="mt-4"
               type="error"
               showIcon
-              message="Some items need attention before you post grades"
+              title="Some items need attention before you post grades"
               description={
                 <div>
                   <p>
@@ -625,7 +624,7 @@ export default function AutograderPage({
               className="mt-4"
               type="warning"
               showIcon
-              message="Some responses were flagged for review"
+              title="Some responses were flagged for review"
               description={
                 <ul className="list-disc pl-5">
                   {flags.map((flag) => (

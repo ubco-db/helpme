@@ -88,13 +88,16 @@ export class ChatbotSettingsSubscriber implements EntitySubscriberInterface {
             let propValue = event.entity[column];
 
             if (column == 'defaultProviderId') {
-              const provider = await event.manager.findOne(
-                ChatbotProviderModel,
-                {
-                  where: { id: event.entity[column] },
-                },
-              );
-              propValue = provider?.defaultModelId;
+              // The provider can be cleared, in which case there is no default
+              // model. TypeORM 1 rejects null/undefined where values.
+              propValue =
+                event.entity[column] == null
+                  ? undefined
+                  : (
+                      await event.manager.findOne(ChatbotProviderModel, {
+                        where: { id: event.entity[column] },
+                      })
+                    )?.defaultModelId;
             }
 
             if (

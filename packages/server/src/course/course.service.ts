@@ -87,7 +87,9 @@ export class CourseService {
         time: Between(startDateAsDate, endDateAsDate),
         courseId,
       },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     const [checkinEvents, otherEvents] = partition(
@@ -395,7 +397,10 @@ export class CourseService {
 
     // strip out the total from the rawUsers (not a huge performance hit since n is always going to be <= 50, and adding another DB query for count would be much more expensive)
     const users: UserPartial[] = rawUsers.map(
-      ({ total, ...rest }) => ({ ...rest }) as UserPartial,
+      ({ total, ...rest }) =>
+        ({
+          ...rest,
+        }) as UserPartial,
     );
 
     return { users, total };
@@ -458,7 +463,9 @@ export class CourseService {
     // get the user to see if they are in the course
     const user = await UserModel.findOne({
       where: { id: userId },
-      relations: ['courses'],
+      relations: {
+        courses: true,
+      },
     });
 
     if (!user) {
@@ -848,7 +855,10 @@ export class CourseService {
 
       const originalAgentCourse = await manager.findOne(CourseModel, {
         where: { id: groupCourse.id },
-        relations: ['courseSettings', 'semester'],
+        relations: {
+          courseSettings: true,
+          semester: true,
+        },
       });
       if (!originalAgentCourse) {
         continue;

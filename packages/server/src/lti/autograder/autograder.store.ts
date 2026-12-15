@@ -30,7 +30,7 @@ export class AutograderStore {
   async withRunLock(runId: number, work: () => Promise<void>): Promise<void> {
     // One database connection is held for the duration of an active run.
     const connection =
-      AutograderRunModel.getRepository().manager.connection.createQueryRunner();
+      AutograderRunModel.getRepository().manager.dataSource.createQueryRunner();
     let locked = false;
     try {
       const rows: { locked: boolean }[] = await connection.query(

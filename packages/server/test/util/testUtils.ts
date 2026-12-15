@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule, TestingModuleBuilder } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationService } from 'notification/notification.service';
-import * as supertest from 'supertest';
+import supertest = require('supertest');
 import { DataSource } from 'typeorm';
 import { addGlobalsToApp } from '../../src/bootstrap';
 import { LoginModule } from '../../src/login/login.module';
@@ -15,8 +15,8 @@ import { BullModule } from '@nestjs/bullmq';
 import { RedisQueueService } from 'redisQueue/redis-queue.service';
 import { MailService } from 'mail/mail.service';
 import { Redis } from 'ioredis';
-import { RedisModule, RedisService } from '@liaoliaots/nestjs-redis';
-import { PostgresConnectionOptions } from 'typeorm/driver/postgres/PostgresConnectionOptions';
+import { RedisModule } from '../../src/redis/redis.module';
+import { RedisService } from '../../src/redis/redis.service';
 import { FactoryModule } from 'factory/factory.module';
 import { FactoryService } from 'factory/factory.service';
 import {
@@ -42,6 +42,7 @@ import {
   getTestDatabaseName,
   getTestRedisDb,
 } from '../setup/testEnvironment';
+import type { DataSourceOptions } from 'typeorm';
 
 // Re-exported for specs that build their own Redis modules/clients.
 export { getTestRedisDb };
@@ -49,8 +50,15 @@ export { getTestRedisDb };
 export interface SupertestOptions {
   userId?: number;
 }
+
+// Supertest's `agent()` returns a `TestAgent` (not a `SuperTest`), so use its
+// actual return type wherever a test helper hands one back.
+export type SupertestAgent = ReturnType<typeof supertest.agent>;
 export type ModuleModifier = (t: TestingModuleBuilder) => TestingModuleBuilder;
-export const TestTypeOrmConfig: PostgresConnectionOptions = {
+export const TestTypeOrmConfig: Extract<
+  DataSourceOptions,
+  { type: 'postgres' }
+> = {
   type: 'postgres',
   host: process.env.POSTGRES_HOST || 'localhost',
   port: Number.parseInt(process.env.POSTGRES_PORT || '5432', 10),
@@ -65,7 +73,10 @@ export const TestTypeOrmConfig: PostgresConnectionOptions = {
 };
 export const TestTypeOrmModule = TypeOrmModule.forRoot(TestTypeOrmConfig);
 
-export const TestChatbotConnectionOptions: PostgresConnectionOptions = {
+export const TestChatbotConnectionOptions: Extract<
+  DataSourceOptions,
+  { type: 'postgres' }
+> = {
   ...TestTypeOrmConfig,
   database: getTestDatabaseName('chatbot_test'),
   entities: undefined,
@@ -405,7 +416,7 @@ export function setupIntegrationTest(
     next: express.NextFunction,
   ) => any)[] = [],
 ): {
-  supertest: (u?: SupertestOptions) => supertest.SuperTest<supertest.Test>;
+  supertest: (u?: SupertestOptions) => SupertestAgent;
   getTestModule: () => TestingModule;
 } {
   let app: INestApplication;
@@ -601,9 +612,7 @@ export function setupIntegrationTest(
 
   return {
     // Supertest agent
-    supertest: (
-      options?: SupertestOptions,
-    ): supertest.SuperTest<supertest.Test> => {
+    supertest: (options?: SupertestOptions): SupertestAgent => {
       const agent = supertest.agent(app.getHttpServer());
       if (options?.userId) {
         const token = jwtService.sign({ userId: options.userId });
@@ -777,9 +786,7 @@ export const failedPermsCheckForCourse = async (
   route: (courseId: number) => string,
   courseRole: Role,
   method: 'GET' | 'POST' | 'DELETE',
-  supertest: (
-    options?: SupertestOptions,
-  ) => supertest.SuperTest<supertest.Test>,
+  supertest: (options?: SupertestOptions) => SupertestAgent,
 ) => {
   const user = await UserFactory.create();
   const course = await CourseFactory.create();
@@ -815,9 +822,7 @@ export const failedPermsCheckForQueue = async (
   route: (queueId: number) => string,
   courseRole: Role,
   method: 'GET' | 'POST' | 'DELETE',
-  supertest: (
-    options?: SupertestOptions,
-  ) => supertest.SuperTest<supertest.Test>,
+  supertest: (options?: SupertestOptions) => SupertestAgent,
 ) => {
   const user = await UserFactory.create();
   const course = await CourseFactory.create();

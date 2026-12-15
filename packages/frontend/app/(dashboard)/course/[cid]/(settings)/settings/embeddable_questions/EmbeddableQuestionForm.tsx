@@ -11,8 +11,8 @@ import {
   Modal,
   Select,
   Space,
-  message,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { DeleteOutlined } from '@ant-design/icons'
 import type {
   EmbeddableQuestion,
@@ -205,8 +205,8 @@ function GradingSettingsEditor(): ReactElement {
                               <InputNumber
                                 min={1}
                                 max={1000}
-                                addonBefore="At least"
-                                addonAfter="sentences"
+                                prefix="At least"
+                                suffix="sentences"
                                 aria-label="Minimum sentence count"
                                 className="w-full"
                               />
@@ -217,8 +217,8 @@ function GradingSettingsEditor(): ReactElement {
                               <InputNumber
                                 min={1}
                                 max={1000}
-                                addonBefore="At most"
-                                addonAfter="sentences"
+                                prefix="At most"
+                                suffix="sentences"
                                 aria-label="Maximum sentence count"
                                 className="w-full"
                               />
@@ -227,7 +227,7 @@ function GradingSettingsEditor(): ReactElement {
                           {check.kind === 'capitalization' && (
                             <Form.Item name={[name, 'term']}>
                               <Input
-                                addonBefore="Term"
+                                prefix="Term"
                                 aria-label="Term to capitalize"
                               />
                             </Form.Item>
@@ -260,7 +260,7 @@ function GradingSettingsEditor(): ReactElement {
                                 min={0}
                                 max={settings.scoreScale.max}
                                 step={settings.scoreScale.step}
-                                addonBefore="Cap score at"
+                                prefix="Cap score at"
                                 aria-label="Score cap"
                               />
                             </Form.Item>
@@ -354,7 +354,9 @@ export default function EmbeddableQuestionForm({
         <Form
           form={form}
           initialValues={initialValues}
-          onFinish={handleSave}
+          onFinish={(values) => {
+            void handleSave(values)
+          }}
           layout="vertical"
           clearOnDestroy
         >

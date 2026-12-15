@@ -1,27 +1,24 @@
-'use client';
+'use client'
 
-import { useMemo, useState } from 'react';
-import { Button, Form, message, Modal, Popconfirm } from 'antd';
+import { useEffect, useMemo, useState } from 'react'
+import { Button, Form, Modal, Popconfirm } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import type {
   CourseCloneAttributes,
   GetOrganizationResponse,
-} from '@koh/common';
-import {
-  defaultCourseCloneAttributes,
-  OrganizationRole,
-  UserCourse,
-} from '@koh/common';
-import { API } from '@/app/api';
-import { useUserInfo } from '@/app/contexts/userContext';
-import { ExclamationCircleFilled } from '@ant-design/icons';
-import CourseCloneForm from './CourseCloneForm';
+} from '@koh/common'
+import { defaultCourseCloneAttributes, OrganizationRole } from '@koh/common'
+import { API } from '@/app/api'
+import { useUserInfo } from '@/app/contexts/userContext'
+import { ExclamationCircleFilled } from '@ant-design/icons'
+import CourseCloneForm from './CourseCloneForm'
 
 type CourseCloneFormModalProps = {
-  organization: GetOrganizationResponse;
-  courseId: number;
-  courseSemesterId?: number;
-  courseSectionGroupName: string;
-};
+  organization: GetOrganizationResponse
+  courseId: number
+  courseSemesterId?: number
+  courseSectionGroupName: string
+}
 
 const CourseCloneFormModal: React.FC<CourseCloneFormModalProps> = ({
   organization,
@@ -29,46 +26,7 @@ const CourseCloneFormModal: React.FC<CourseCloneFormModalProps> = ({
   courseSemesterId,
   courseSectionGroupName,
 }) => {
-  const [visible, setVisible] = useState(false);
-  const [form] = Form.useForm<CourseCloneAttributes>();
-  const { userInfo } = useUserInfo();
-  const courseName = userInfo?.courses.find((uc) => uc.course.id === courseId)
-    ?.course.name;
-
-  const openModal = () => {
-    form.setFieldsValue(defaultCourseCloneAttributes);
-    setVisible(true);
-  };
-
-  const isAdmin = useMemo(
-    () =>
-      userInfo &&
-      userInfo.organization?.organizationRole === OrganizationRole.ADMIN,
-    [userInfo],
-  );
-
-  const handleClone = async () => {
-    const cloneData = form.getFieldsValue();
-
-    if (isAdmin && (cloneData.professorIds ?? []).length === 0) {
-      message.error('Please select a professor');
-      return;
-    } else {
-      cloneData.professorIds = [userInfo.id];
-    }
-    API.course.createClone(courseId, cloneData);
-    message.info(
-      'Cloning process has started. It is safe to close this tab',
-      4.5,
-    );
-
-    form.resetFields();
-    setVisible(false);
-  };
-
-  const handleCancelCloneModal = () => {
-    setVisible(false);
-  };
+  const [visible, setVisible] = useState(false)
 
   return (
     <>
@@ -85,85 +43,152 @@ const CourseCloneFormModal: React.FC<CourseCloneFormModalProps> = ({
             professors.
           </p>
         </div>
-        <Button type="primary" onClick={openModal}>
+        <Button type="primary" onClick={() => setVisible(true)}>
           Clone Course
         </Button>
       </div>
-      <Modal
-        title={`Clone ${courseName}`}
-        open={visible}
-        onOk={handleClone}
-        onCancel={handleCancelCloneModal}
-        okText="Clone"
-        footer={[
-          <Button key="back" onClick={handleCancelCloneModal}>
-            Cancel
-          </Button>,
-          <Popconfirm
-            key="submit"
-            title="Notice"
-            description={
-              <div className="flex w-80 flex-col gap-1">
-                {(form.getFieldValue(['toClone', 'chatbot', 'documents']) ||
-                  form.getFieldValue([
-                    'toClone',
-                    'chatbot',
-                    'manuallyCreatedChunks',
-                  ]) ||
-                  form.getFieldValue([
-                    'toClone',
-                    'chatbot',
-                    'insertedQuestions',
-                  ]) ||
-                  form.getFieldValue([
-                    'toClone',
-                    'chatbot',
-                    'insertedLMSData',
-                  ])) && (
-                  <p>
-                    Note that you may want to review and remove any out-of-date
-                    or irrelevant chatbot documents and chunks after the course
-                    is cloned (under &quot;Chatbot Settings&quot; and
-                    &quot;Knowledge Base&quot; pages).
-                  </p>
-                )}
-                <p>
-                  This process may take a minute to complete. You will be
-                  notified once finished.
-                </p>
-              </div>
-            }
-            okText="Continue"
-            cancelText="Cancel"
-            icon={<ExclamationCircleFilled className="text-blue-500" />}
-            onConfirm={handleClone}
-            okButtonProps={{ className: 'px-4' }}
-            cancelButtonProps={{ className: 'px-4' }}
-          >
-            <Button key="submit" type="primary">
-              Clone
-            </Button>
-          </Popconfirm>,
-        ]}
-        width={{
-          xs: '90%',
-          sm: '85%',
-          md: '80%',
-          lg: '70%',
-          xl: '65%',
-          xxl: '50%',
-        }}
-      >
-        <CourseCloneForm
-          form={form}
-          isAdmin={isAdmin}
+      {/* Mount the modal (and its `Form.useForm` instance) only while it is
+          open. Creating the form at the parent level while the modal is closed
+          logs antd's "useForm is not connected to any Form element" warning. */}
+      {visible && (
+        <CloneCourseModal
+          onClose={() => setVisible(false)}
           organization={organization}
+          courseId={courseId}
           courseSemesterId={courseSemesterId}
           courseSectionGroupName={courseSectionGroupName}
         />
-      </Modal>
+      )}
     </>
-  );
-};
+  )
+}
 
-export default CourseCloneFormModal;
+type CloneCourseModalProps = CourseCloneFormModalProps & {
+  onClose: () => void
+}
+
+const CloneCourseModal: React.FC<CloneCourseModalProps> = ({
+  onClose,
+  organization,
+  courseId,
+  courseSemesterId,
+  courseSectionGroupName,
+}) => {
+  const [form] = Form.useForm<CourseCloneAttributes>()
+  const { userInfo } = useUserInfo()
+  const courseName = userInfo?.courses.find((uc) => uc.course.id === courseId)
+    ?.course.name
+
+  const isAdmin = useMemo(
+    () =>
+      userInfo &&
+      userInfo.organization?.organizationRole === OrganizationRole.ADMIN,
+    [userInfo],
+  )
+
+  // `CourseCloneForm` sets the semester/section on mount, so preserve those
+  // values while seeding the rest of the clone attributes.
+  useEffect(() => {
+    form.setFieldsValue({
+      ...defaultCourseCloneAttributes,
+      newSemesterId: courseSemesterId,
+      newSection: courseSectionGroupName,
+    })
+  }, [form, courseSemesterId, courseSectionGroupName])
+
+  const handleClone = async () => {
+    const cloneData = form.getFieldsValue()
+
+    if (isAdmin && (cloneData.professorIds ?? []).length === 0) {
+      message.error('Please select a professor')
+      return
+    } else {
+      cloneData.professorIds = [userInfo.id]
+    }
+    API.course.createClone(courseId, cloneData)
+    message.info(
+      'Cloning process has started. It is safe to close this tab',
+      4.5,
+    )
+
+    onClose()
+  }
+
+  return (
+    <Modal
+      title={`Clone ${courseName}`}
+      open
+      onOk={handleClone}
+      onCancel={onClose}
+      okText="Clone"
+      footer={[
+        <Button key="back" onClick={onClose}>
+          Cancel
+        </Button>,
+        <Popconfirm
+          key="submit"
+          title="Notice"
+          description={
+            <div className="flex w-80 flex-col gap-1">
+              {(form.getFieldValue(['toClone', 'chatbot', 'documents']) ||
+                form.getFieldValue([
+                  'toClone',
+                  'chatbot',
+                  'manuallyCreatedChunks',
+                ]) ||
+                form.getFieldValue([
+                  'toClone',
+                  'chatbot',
+                  'insertedQuestions',
+                ]) ||
+                form.getFieldValue([
+                  'toClone',
+                  'chatbot',
+                  'insertedLMSData',
+                ])) && (
+                <p>
+                  Note that you may want to review and remove any out-of-date or
+                  irrelevant chatbot documents and chunks after the course is
+                  cloned (under &quot;Chatbot Settings&quot; and &quot;Knowledge
+                  Base&quot; pages).
+                </p>
+              )}
+              <p>
+                This process may take a minute to complete. You will be notified
+                once finished.
+              </p>
+            </div>
+          }
+          okText="Continue"
+          cancelText="Cancel"
+          icon={<ExclamationCircleFilled className="text-blue-500" />}
+          onConfirm={handleClone}
+          okButtonProps={{ className: 'px-4' }}
+          cancelButtonProps={{ className: 'px-4' }}
+        >
+          <Button key="submit" type="primary">
+            Clone
+          </Button>
+        </Popconfirm>,
+      ]}
+      width={{
+        xs: '90%',
+        sm: '85%',
+        md: '80%',
+        lg: '70%',
+        xl: '65%',
+        xxl: '50%',
+      }}
+    >
+      <CourseCloneForm
+        form={form}
+        isAdmin={isAdmin}
+        organization={organization}
+        courseSemesterId={courseSemesterId}
+        courseSectionGroupName={courseSectionGroupName}
+      />
+    </Modal>
+  )
+}
+
+export default CourseCloneFormModal

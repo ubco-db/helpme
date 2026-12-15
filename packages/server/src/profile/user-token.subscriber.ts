@@ -31,7 +31,9 @@ export class UserTokenSubscriber implements EntitySubscriberInterface<UserTokenM
       // If user relationship is not loaded, we need to query for it
       const userToken = await UserTokenModel.findOne({
         where: { id: event.entity.id },
-        relations: ['user'],
+        relations: {
+          user: true,
+        },
       });
       if (userToken?.user?.id) {
         userId = userToken.user.id;
@@ -57,7 +59,9 @@ export class UserTokenSubscriber implements EntitySubscriberInterface<UserTokenM
       // If user relationship is not loaded, we need to query for it
       const userToken = await UserTokenModel.findOne({
         where: { id: event.entity.id },
-        relations: ['user'],
+        relations: {
+          user: true,
+        },
       });
       if (userToken?.user?.id) {
         userId = userToken.user.id;

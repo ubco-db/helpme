@@ -257,13 +257,18 @@ export class ProfInviteService {
       profInvite.makeOrgProf &&
       user.organizationUser.role === OrganizationRole.MEMBER
     ) {
-      await OrganizationUserModel.update(
-        {
+      // Load and save instead of update-by-criteria so the entity subscriber
+      // receives a full entity (and can invalidate the cached profile).
+      const orgUser = await OrganizationUserModel.findOne({
+        where: {
           userId: userId,
           organizationId: user.organizationUser.organizationId,
         },
-        { role: OrganizationRole.PROFESSOR },
-      );
+      });
+      if (orgUser) {
+        orgUser.role = OrganizationRole.PROFESSOR;
+        await orgUser.save();
+      }
       await this.organizationService.addRoleHistory(
         // I didn't forget to do this because I'm one smart cookie
         user.organizationUser.organizationId,

@@ -1,7 +1,10 @@
 import * as fs from 'fs';
 // Node.js require hook to load .md files as strings when using ts-node for the CLI
+ 
 if (typeof require !== 'undefined' && require.extensions) {
-  // .extensions is deprecated but the main way to do it now is with a dedicated loader but i don't want to set that up right now
+  // `.extensions` is deprecated; the replacement is a dedicated Node loader,
+  // which is not worth adding just for the CLI's Markdown imports.
+   
   require.extensions['.md'] = (module: any, filename: string) => {
     module.exports = fs.readFileSync(filename, 'utf8');
   };

@@ -28,7 +28,7 @@ import { LMSAccessToken, LMSAccessTokenModel } from './lms-access-token.entity';
 import * as crypto from 'crypto';
 import { convert as convertHTMLToText } from 'html-to-text';
 import { load as convertStringHTMLToTraversableObject } from 'cheerio';
-import { validate as isUuid } from 'uuid';
+import { isUUID } from 'class-validator';
 import { getFetchErrorMessage } from 'utils';
 import {
   canvasAssignmentSchema,
@@ -165,7 +165,7 @@ export function resourceLinkLookupUuids(html: unknown): string[] {
       const uuid = new URL(src, 'https://canvas.invalid').searchParams.get(
         'resource_link_lookup_uuid',
       );
-      if (uuid && isUuid(uuid)) {
+      if (uuid && isUUID(uuid)) {
         uuids.add(uuid.toLowerCase());
       }
     } catch {

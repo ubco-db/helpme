@@ -1,16 +1,8 @@
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { QueueTypes, Role, validateQueueConfigInput } from '@koh/common'
-import {
-  Button,
-  Form,
-  Input,
-  message,
-  Modal,
-  Radio,
-  Segmented,
-  Tooltip,
-} from 'antd'
-import TextArea from 'antd/lib/input/TextArea'
+import { Button, Form, Input, Modal, Radio, Segmented, Tooltip } from 'antd'
+const { TextArea } = Input
+import { message } from '@/app/utils/antdApp'
 import { useState } from 'react'
 import { useCourse } from '@/app/hooks/useCourse'
 import QueueConfigHelp from './QueueConfigHelp'
@@ -231,7 +223,7 @@ const CreateQueueModal: React.FC<CreateQueueModalProps> = ({
         ]}
       >
         <TextArea
-          className="!h-[30rem] w-full"
+          className="h-120! w-full"
           spellCheck="false"
           allowClear
           placeholder={JSON.stringify(

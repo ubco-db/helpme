@@ -1,9 +1,9 @@
-'use client';
+'use client'
 
-import type { HTMLAttributeAnchorTarget } from 'react';
-import React, { useCallback, useMemo, useState } from 'react';
-import { useUserInfoOptional } from '@/app/contexts/userContext';
-import { usePathname, useRouter } from 'next/navigation';
+import type { HTMLAttributeAnchorTarget } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
+import { useUserInfoOptional } from '@/app/contexts/userContext'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -13,18 +13,18 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
   navigationMenuTriggerStyleForSubMenu,
-} from '@/app/components/ui/navigation-menu';
-import NextLink from 'next/link';
-import { SelfAvatar } from './UserAvatar';
+} from '@/app/components/ui/navigation-menu'
+import NextLink from 'next/link'
+import { SelfAvatar } from './UserAvatar'
 import {
   checkCourseCreatePermissions,
   cn,
   getRoleInCourse,
-} from '../utils/generalUtils';
-import type { GetCourseResponse, User } from '@koh/common';
-import { OrganizationRole, Role, UserRole } from '@koh/common';
-import { useMediaQuery } from '../hooks/useMediaQuery';
-import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from './ui/drawer';
+} from '../utils/generalUtils'
+import type { GetCourseResponse, User } from '@koh/common'
+import { OrganizationRole, Role, UserRole } from '@koh/common'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from './ui/drawer'
 import {
   CalendarDays,
   LineChart,
@@ -34,22 +34,22 @@ import {
   Settings,
   Undo2,
   UsersRound,
-} from 'lucide-react';
+} from 'lucide-react'
 import {
   HomeOutlined,
   LogoutOutlined,
   MailOutlined,
   SyncOutlined,
-} from '@ant-design/icons';
-import { Badge, Popconfirm } from 'antd';
-import { sortQueues } from '../(dashboard)/course/[cid]/utils/commonCourseFunctions';
-import { useCourseFeatures } from '../hooks/useCourseFeatures';
-import CenteredSpinner from './CenteredSpinner';
-import NotificationBell from './NotificationBell';
-import Image from 'next/image';
-import { useOrganizationSettings } from '@/app/hooks/useOrganizationSettings';
-import { useCourse } from '@/app/hooks/useCourse';
-import { useAlerts, useAlertsOptional } from '../contexts/AlertsContext';
+} from '@ant-design/icons'
+import { Badge, Popconfirm } from 'antd'
+import { sortQueues } from '../(dashboard)/course/[cid]/utils/commonCourseFunctions'
+import { useCourseFeatures } from '../hooks/useCourseFeatures'
+import CenteredSpinner from './CenteredSpinner'
+import NotificationBell from './NotificationBell'
+import Image from 'next/image'
+import { useOrganizationSettings } from '@/app/hooks/useOrganizationSettings'
+import { useCourse } from '@/app/hooks/useCourse'
+import { useAlerts, useAlertsOptional } from '../contexts/AlertsContext'
 
 /**
  * This custom Link is wrapped around nextjs's Link to improve accessibility and styling. Not to be used outside of this navigation menu.
@@ -63,17 +63,17 @@ const Link = ({
   onClick,
   target,
 }: {
-  ref?: React.Ref<HTMLAnchorElement>;
-  href: string;
-  className?: string;
-  children: React.ReactNode;
-  isSubMenuLink?: boolean;
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-  target?: HTMLAttributeAnchorTarget;
+  ref?: React.Ref<HTMLAnchorElement>
+  href: string
+  className?: string
+  children: React.ReactNode
+  isSubMenuLink?: boolean
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void
+  target?: HTMLAttributeAnchorTarget
 }) => {
-  const pathname = usePathname();
-  const isActive = href === pathname;
-  const isLogout = href.startsWith('/api/v1/logout');
+  const pathname = usePathname()
+  const isActive = href === pathname
+  const isLogout = href.startsWith('/api/v1/logout')
 
   return (
     <NavigationMenuLink ref={ref} asChild active={isActive}>
@@ -93,15 +93,15 @@ const Link = ({
         {children}
       </NextLink>
     </NavigationMenuLink>
-  );
-};
+  )
+}
 
 const ListItem = React.forwardRef<
-  React.ElementRef<'a'>,
+  React.ComponentRef<'a'>,
   React.ComponentPropsWithoutRef<'a'> & {
-    title: string;
-    href: string;
-    titleElement?: React.ReactNode;
+    title: string
+    href: string
+    titleElement?: React.ReactNode
   }
 >(({ className, title, children, href, titleElement, ...props }, ref) => {
   return (
@@ -110,23 +110,23 @@ const ListItem = React.forwardRef<
         ref={ref}
         href={href}
         className={cn(
-          'hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors',
+          'block space-y-1 rounded-md p-3 leading-none no-underline outline-hidden transition-colors select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground',
           className,
         )}
         isSubMenuLink={true}
         {...props}
       >
-        <div className="text-sm font-medium leading-none">
+        <div className="text-sm leading-none font-medium">
           {titleElement ?? title}
         </div>
-        <p className="text-muted-foreground line-clamp-2 text-sm leading-snug">
+        <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
           {children}
         </p>
       </Link>
     </li>
-  );
-});
-ListItem.displayName = 'ListItem';
+  )
+})
+ListItem.displayName = 'ListItem'
 
 /**
  * This is the Navbar (i.e. all the nav bar tabs). It is separate from the other components in the header.
@@ -144,49 +144,51 @@ const NavBar = ({
   isProfilePage = false,
   orientation = 'horizontal',
   isLti = false,
+  showNotifications = false,
 }: {
-  userInfo?: User;
-  courseId?: number;
-  course?: GetCourseResponse;
-  isAQueuePage: boolean;
-  isACourseSettingsPage: boolean;
-  isAnOrganizationSettingsPage: boolean;
-  isAnAdminPanelPage: boolean;
-  setIsDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
-  isProfilePage?: boolean;
-  orientation?: 'horizontal' | 'vertical';
-  isLti?: boolean;
+  userInfo?: User
+  courseId?: number
+  course?: GetCourseResponse
+  isAQueuePage: boolean
+  isACourseSettingsPage: boolean
+  isAnOrganizationSettingsPage: boolean
+  isAnAdminPanelPage: boolean
+  setIsDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>
+  isProfilePage?: boolean
+  orientation?: 'horizontal' | 'vertical'
+  isLti?: boolean
+  /** Only pages inside AlertsProvider (dashboard/LTI) can render the bell. */
+  showNotifications?: boolean
 }) => {
   const organizationSettings = useOrganizationSettings(
     userInfo?.organization?.orgId ?? -1,
-  );
-  const router = useRouter();
-  const courseFeatures = useCourseFeatures(courseId);
-  const role =
-    courseId && userInfo ? getRoleInCourse(userInfo, courseId) : null;
+  )
+  const router = useRouter()
+  const courseFeatures = useCourseFeatures(courseId)
+  const role = courseId && userInfo ? getRoleInCourse(userInfo, courseId) : null
   const sortedQueues = useMemo(() => {
-    if (!course?.queues) return [];
-    return sortQueues(course.queues);
-  }, [course?.queues]);
+    if (!course?.queues) return []
+    return sortQueues(course.queues)
+  }, [course?.queues])
 
   // This is to move the "Queues" and "Profile" submenu to show on the left or right side (there is only one component, so it needs to be moved around like this)
   const setNavigationSubMenuRightSide = useCallback(() => {
-    const viewportElement = document.getElementById('navigation-menu-viewport');
+    const viewportElement = document.getElementById('navigation-menu-viewport')
     if (viewportElement) {
-      viewportElement.classList.remove('left-0');
-      viewportElement.classList.add('right-0');
+      viewportElement.classList.remove('left-0')
+      viewportElement.classList.add('right-0')
     }
-  }, []);
+  }, [])
   const setNavigationSubMenuLeftSide = useCallback(() => {
     if (isLti) {
-      return;
+      return
     }
-    const viewportElement = document.getElementById('navigation-menu-viewport');
+    const viewportElement = document.getElementById('navigation-menu-viewport')
     if (viewportElement) {
-      viewportElement.classList.remove('right-0');
-      viewportElement.classList.add('left-0');
+      viewportElement.classList.remove('right-0')
+      viewportElement.classList.add('left-0')
     }
-  }, []);
+  }, [])
 
   // Could this redirect be put elsewhere? Yes it can. However, since all of the data needed is already here and this component is on all course pages, this way is easiest and most efficient.
   if (
@@ -197,11 +199,11 @@ const NavBar = ({
     userInfo &&
     userInfo.organization?.organizationRole !== OrganizationRole.ADMIN
   ) {
-    router.push(isLti ? '/lti' : '/courses');
-    return <CenteredSpinner tip="Course is archived. Redirecting..." />;
+    router.push(isLti ? '/lti' : '/courses')
+    return <CenteredSpinner tip="Course is archived. Redirecting..." />
   } else {
-    const coursePrefix = isLti ? '/lti' : '/course';
-    const logoutUrl = '/api/v1/logout' + (isLti ? '?lti=true' : '');
+    const coursePrefix = isLti ? '/lti' : '/course'
+    const logoutUrl = '/api/v1/logout' + (isLti ? '?lti=true' : '')
     return (
       <NavigationMenu orientation={orientation}>
         <NavigationMenuList>
@@ -225,7 +227,7 @@ const NavBar = ({
               </NextLink>
               <NavigationMenuItem>
                 <Link
-                  className="pl-12 !font-bold md:pl-8"
+                  className="pl-12 font-bold! md:pl-8"
                   href={`/`}
                   onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                 >
@@ -235,7 +237,7 @@ const NavBar = ({
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <Link
-                  className="pl-12 !font-bold md:pl-8"
+                  className="pl-12 font-bold! md:pl-8"
                   href={`/about`}
                   onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                 >
@@ -244,13 +246,13 @@ const NavBar = ({
                 </Link>
               </NavigationMenuItem>
 
-              <NavigationMenuItem className="mb-2 md:mb-0 md:ml-auto ">
+              <NavigationMenuItem className="mb-2 md:mb-0 md:ml-auto">
                 <Link
                   href={'/login'}
-                  className="!font-bold "
+                  className="font-bold!"
                   onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                 >
-                  <LogIn strokeWidth={1.5} className="mr-3 " />
+                  <LogIn strokeWidth={1.5} className="mr-3" />
                   Log In
                 </Link>
               </NavigationMenuItem>
@@ -286,7 +288,7 @@ const NavBar = ({
                 <>
                   <NavigationMenuItem>
                     <Link
-                      className="!font-bold "
+                      className="font-bold!"
                       href={`${coursePrefix}/${courseId}`}
                       onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                     >
@@ -316,7 +318,7 @@ const NavBar = ({
                           <NavigationMenuTrigger
                             className={
                               isAQueuePage
-                                ? 'md:border-helpmeblue bg-zinc-300/80 md:border-b-2 md:bg-white'
+                                ? 'bg-zinc-300/80 md:border-b-2 md:border-helpmeblue md:bg-white'
                                 : ''
                             }
                             onFocus={setNavigationSubMenuLeftSide}
@@ -419,7 +421,7 @@ const NavBar = ({
                           className={
                             isACourseSettingsPage
                               ? // the hover:border-none is because the inner link has a hover effect that adds another border
-                                'md:border-helpmeblue bg-zinc-300/80 md:border-b-2 md:bg-white md:hover:border-none md:focus:border-none'
+                                'bg-zinc-300/80 md:border-b-2 md:border-helpmeblue md:bg-white md:hover:border-none md:focus:border-none'
                               : ''
                           }
                         >
@@ -467,8 +469,8 @@ const NavBar = ({
                         href=""
                         className="md:pl-8"
                         onClick={() => {
-                          router.back();
-                          if (setIsDrawerOpen) setIsDrawerOpen(false);
+                          router.back()
+                          if (setIsDrawerOpen) setIsDrawerOpen(false)
                         }}
                       >
                         <Undo2 strokeWidth={1.5} className="mr-3" />
@@ -495,7 +497,7 @@ const NavBar = ({
                           className={cn(
                             '!md:pl-8',
                             isAnOrganizationSettingsPage
-                              ? 'md:border-helpmeblue md:border-b-2'
+                              ? 'md:border-b-2 md:border-helpmeblue'
                               : '',
                           )}
                           href={
@@ -522,7 +524,7 @@ const NavBar = ({
                         className={cn(
                           'md:pl-8',
                           isAnAdminPanelPage
-                            ? 'md:border-helpmeblue md:border-b-2'
+                            ? 'md:border-b-2 md:border-helpmeblue'
                             : '',
                         )}
                         onClick={() =>
@@ -536,14 +538,16 @@ const NavBar = ({
                 </>
               ) : null}
               {/* DESKTOP ONLY PART OF NAVBAR */}
-              <NavigationMenuItem className="!ml-auto hidden md:block">
-                <NotificationBell />
-              </NavigationMenuItem>
+              {showNotifications && (
+                <NavigationMenuItem className="ml-auto! hidden md:block">
+                  <NotificationBell />
+                </NavigationMenuItem>
+              )}
               <NavigationMenuItem className="hidden md:block">
                 <NavigationMenuTrigger
                   className={cn(
-                    '!pl-4',
-                    isProfilePage ? 'md:border-helpmeblue md:border-b-2' : '',
+                    'pl-4!',
+                    isProfilePage ? 'md:border-b-2 md:border-helpmeblue' : '',
                   )}
                   onFocus={setNavigationSubMenuRightSide}
                   onClick={setNavigationSubMenuRightSide}
@@ -563,7 +567,7 @@ const NavBar = ({
                     {isLti && (
                       <>
                         <NavigationMenuItem className="hidden w-full md:block">
-                          <div className="!ml-2 flex flex-col px-2 text-xs text-gray-500">
+                          <div className="ml-2! flex flex-col px-2 text-xs text-gray-500">
                             <span className={'flex items-center'}>
                               <MailOutlined className={'mr-2'} />
                               {userInfo.email}
@@ -585,12 +589,12 @@ const NavBar = ({
                 </NavigationMenuContent>
               </NavigationMenuItem>
               {/* MOBILE ONLY PART OF NAVBAR */}
-              <div className="!mb-2 !mt-auto -mr-5 block w-[calc(100%+1.25rem)] border-b border-b-zinc-200 md:hidden" />
+              <div className="mt-auto! -mr-5 mb-2! block w-[calc(100%+1.25rem)] border-b border-b-zinc-200 md:hidden" />
               {!isLti && (
                 <NavigationMenuItem className="md:hidden">
                   <Link
                     href="/profile"
-                    className="!pl-0"
+                    className="pl-0!"
                     onClick={() => setIsDrawerOpen && setIsDrawerOpen(false)}
                   >
                     <SelfAvatar size={40} className="mr-2" />
@@ -601,7 +605,7 @@ const NavBar = ({
               {isLti && (
                 <>
                   <NavigationMenuItem className="w-full md:hidden">
-                    <div className="!ml-2 flex flex-col gap-2 px-2 text-xs text-gray-500">
+                    <div className="ml-2! flex flex-col gap-2 px-2 text-xs text-gray-500">
                       <div className="flex items-center">
                         <SelfAvatar size={20} className="mr-2" />
                         <span>
@@ -629,8 +633,8 @@ const NavBar = ({
                 <Popconfirm
                   title="Are you sure you want to log out?"
                   onConfirm={() => {
-                    router.push(logoutUrl);
-                    if (setIsDrawerOpen) setIsDrawerOpen(false);
+                    router.push(logoutUrl)
+                    if (setIsDrawerOpen) setIsDrawerOpen(false)
                   }}
                   okText="Yes"
                   cancelText="No"
@@ -643,7 +647,7 @@ const NavBar = ({
                     href={logoutUrl}
                     className="text-red-700"
                     onClick={(e) => {
-                      e.preventDefault();
+                      e.preventDefault()
                     }}
                   >
                     <LogoutOutlined
@@ -658,52 +662,52 @@ const NavBar = ({
           )}
         </NavigationMenuList>
       </NavigationMenu>
-    );
+    )
   }
-};
+}
 
 /**
  * Navbar component that is rendered on each page.
  */
 const HeaderBar: React.FC = () => {
-  const { userInfo } = useUserInfoOptional();
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+  const { userInfo } = useUserInfoOptional()
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const isDesktop = useMediaQuery('(min-width: 768px)')
   // This is not the usual way to get the courseId from the URL
   // (normally you're supposed to use `params` for the page.tsx and then pass it down as a prop).
   // However, doing it this way makes it much easier to add the navbar to layout.tsx.
-  const pathname = usePathname();
-  const isLti = pathname.startsWith('/lti');
-  const URLSegments = pathname.split('/');
+  const pathname = usePathname()
+  const isLti = pathname.startsWith('/lti')
+  const URLSegments = pathname.split('/')
 
   const courseId = useMemo(() => {
     // LTI only uses a numeric parameter in segment 2 for courses
     if (!isLti && URLSegments[1] !== 'course') {
-      return undefined;
+      return undefined
     }
-    const temp = parseInt(URLSegments[2]);
-    if (!isNaN(temp)) return temp;
-    return undefined;
-  }, [URLSegments, isLti]);
+    const temp = parseInt(URLSegments[2])
+    if (!isNaN(temp)) return temp
+    return undefined
+  }, [URLSegments, isLti])
 
-  const { course } = useCourse(courseId ?? null);
+  const { course } = useCourse(courseId ?? null)
 
   const queueId =
     URLSegments[3] === 'queue' && URLSegments[4] && Number(URLSegments[4])
       ? Number(URLSegments[4])
-      : null;
-  const isAQueuePage = URLSegments[3] === 'queue';
+      : null
+  const isAQueuePage = URLSegments[3] === 'queue'
   const isACourseSettingsPage =
-    URLSegments[3] === 'settings' && !!URLSegments[4];
-  const isAnOrganizationSettingsPage = URLSegments[1] === 'organization';
-  const isAnAdminPanelPage = URLSegments[1] === 'admin';
-  const isProfilePage = URLSegments[1] === 'profile';
+    URLSegments[3] === 'settings' && !!URLSegments[4]
+  const isAnOrganizationSettingsPage = URLSegments[1] === 'organization'
+  const isAnAdminPanelPage = URLSegments[1] === 'admin'
+  const isProfilePage = URLSegments[1] === 'profile'
 
   const queueRoom = queueId
     ? course?.queues?.find((queue) => queue.id === queueId)?.room
-    : '';
+    : ''
 
-  const alertsContextValue = useAlertsOptional();
+  const alertsContextValue = useAlertsOptional()
 
   // DESKTOP HEADER
   return isDesktop ? (
@@ -717,6 +721,7 @@ const HeaderBar: React.FC = () => {
       isAnAdminPanelPage={isAnAdminPanelPage}
       isProfilePage={isProfilePage}
       isLti={isLti}
+      showNotifications={Boolean(alertsContextValue)}
     />
   ) : (
     // MOBILE HEADER AND NAV DRAWER
@@ -812,13 +817,13 @@ const HeaderBar: React.FC = () => {
                     src={`/api/v1/organization/${userInfo.organization?.orgId}/get_logo`}
                   />
                 )}
-                <span className="text-2xl font-semibold leading-none">
+                <span className="text-2xl leading-none font-semibold">
                   {!userInfo
                     ? 'HelpMe'
                     : userInfo.organization?.organizationName}
                 </span>
               </div>
-              {userInfo && (
+              {userInfo && alertsContextValue && (
                 <div className="">
                   <NotificationBell />
                 </div>
@@ -836,12 +841,13 @@ const HeaderBar: React.FC = () => {
               isProfilePage={isProfilePage}
               setIsDrawerOpen={setIsDrawerOpen}
               isLti={isLti}
+              showNotifications={Boolean(alertsContextValue)}
             />
           </div>
         </DrawerContent>
       </Drawer>
     </div>
-  );
-};
+  )
+}
 
-export default HeaderBar;
+export default HeaderBar

@@ -1,4 +1,5 @@
-import { Button, Input, List, message } from 'antd'
+import { Button, Input, List } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import {
   CheckOutlined,
   CloseOutlined,

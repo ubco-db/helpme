@@ -1,34 +1,36 @@
-import type { ReactElement, SetStateAction } from 'react';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { Badge, Button, Card, message, Space } from 'antd';
-import UserAvatar from '@/app/components/UserAvatar';
-import TextArea from 'antd/es/input/TextArea';
-import { API } from '@/app/api';
-import { useQueueChat } from '@/app/hooks/useQueueChat';
-import { CloseOutlined } from '@ant-design/icons';
-import { Tooltip } from 'antd';
-import { cn } from '@/app/utils/generalUtils';
-import type { MessageCount } from './QueueChats';
+import type { ReactElement, SetStateAction } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import type { ComponentRef } from 'react'
+import { Badge, Button, Card, Input, Space, Tooltip } from 'antd'
+import { message } from '@/app/utils/antdApp'
+import UserAvatar from '@/app/components/UserAvatar'
+import { API } from '@/app/api'
+import { useQueueChat } from '@/app/hooks/useQueueChat'
+import { CloseOutlined } from '@ant-design/icons'
+import { cn, getErrorMessage } from '@/app/utils/generalUtils'
+
+const { TextArea } = Input
+import type { MessageCount } from './QueueChats'
 
 interface QueueChatProps {
-  queueId: number;
-  questionId: number;
-  staffId: number;
-  isMobile: boolean;
-  hidden: boolean;
-  bubbleHidden: boolean;
-  isStaff: boolean;
-  messageCounts: Record<string, MessageCount>;
+  queueId: number
+  questionId: number
+  staffId: number
+  isMobile: boolean
+  hidden: boolean
+  bubbleHidden: boolean
+  isStaff: boolean
+  messageCounts: Record<string, MessageCount>
   setMessageCounts: (
     messageCounts: SetStateAction<Record<string, MessageCount>>,
-  ) => void;
-  isChatbotOpen?: boolean;
-  onOpen?: () => void;
-  onClose?: () => void;
-  disableTheButton?: boolean; // used to disable the onClick and hover effects of the button
-  className?: string;
-  style?: React.CSSProperties;
-  showNameTooltip?: boolean;
+  ) => void
+  isChatbotOpen?: boolean
+  onOpen?: () => void
+  onClose?: () => void
+  disableTheButton?: boolean // used to disable the onClick and hover effects of the button
+  className?: string
+  style?: React.CSSProperties
+  showNameTooltip?: boolean
 }
 
 const QueueChat: React.FC<QueueChatProps> = ({
@@ -47,84 +49,84 @@ const QueueChat: React.FC<QueueChatProps> = ({
   isChatbotOpen = false,
   showNameTooltip,
   onOpen = () => {
-    return;
+    return
   },
   onClose = () => {
-    return;
+    return
   },
 }): ReactElement => {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [input, setInput] = useState<string>('');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const [input, setInput] = useState<string>('')
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const inputRef = useRef<ComponentRef<typeof Input.TextArea>>(null)
   const {
     queueChatData,
     queueChatError,
     mutateQueueChat,
     newMessageCount,
     resetNewMessageCount,
-  } = useQueueChat(queueId, questionId, staffId);
+  } = useQueueChat(queueId, questionId, staffId)
 
   const openChat = useCallback(() => {
-    setIsOpen(true);
-    resetNewMessageCount();
-    onOpen();
-  }, [onOpen, resetNewMessageCount, setIsOpen]);
+    setIsOpen(true)
+    resetNewMessageCount()
+    onOpen()
+  }, [onOpen, resetNewMessageCount, setIsOpen])
 
   const closeChat = useCallback(() => {
-    setIsOpen(false);
-    resetNewMessageCount();
-    onClose();
-  }, [onClose, resetNewMessageCount, setIsOpen]);
+    setIsOpen(false)
+    resetNewMessageCount()
+    onClose()
+  }, [onClose, resetNewMessageCount, setIsOpen])
 
-  const messagesEndRef = useRef<HTMLDivElement | null>(null); // This handles auto scrolling
+  const messagesEndRef = useRef<HTMLDivElement | null>(null) // This handles auto scrolling
   // To always auto scroll to the bottom of the page when new messages are added
   useEffect(() => {
     if (messagesEndRef.current && (isOpen || newMessageCount > 0)) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' })
     }
-  }, [isOpen, newMessageCount]);
+  }, [isOpen, newMessageCount])
 
   // To handle new message events
   useEffect(() => {
     if (newMessageCount == 0 || isOpen) {
-      return;
+      return
     }
     if (!isMobile) {
       // This is for desktop's default behavior (auto open the chat) -- mobile has css to handle this
-      openChat();
+      openChat()
     } else {
-      const chatId = `${questionId}-${staffId}`;
+      const chatId = `${questionId}-${staffId}`
       if (newMessageCount !== messageCounts[chatId]?.newMessages) {
         setMessageCounts({
           // For mobile "view chats" button in queue page to know there are new messages
           ...messageCounts,
           [chatId]: { newMessages: newMessageCount },
-        });
+        })
       }
     }
-  }, [isMobile, newMessageCount, openChat, isOpen]);
+  }, [isMobile, newMessageCount, openChat, isOpen])
 
   const sendMessage = async () => {
-    setIsLoading(true);
+    setIsLoading(true)
     if (questionId) {
       await API.queueChats
         .sendMessage(queueId, questionId, staffId, input)
         .then(async () => {
-          await mutateQueueChat();
-          setInput('');
+          await mutateQueueChat()
+          setInput('')
         })
         .catch((e) => {
-          message.error(e);
+          message.error(getErrorMessage(e))
         })
         .finally(() => {
-          setIsLoading(false);
-        });
+          setIsLoading(false)
+        })
     }
-  };
+  }
 
   if (!queueChatData || queueChatError) {
-    return <></>;
+    return <></>
   }
 
   return isOpen ? (
@@ -144,14 +146,14 @@ const QueueChat: React.FC<QueueChatProps> = ({
           header: 'pr-3',
           body: 'px-4 pb-4 pt-1 flex flex-col flex-auto',
         }}
-        className="grow-1 flex min-h-[20vh] w-full flex-auto flex-col"
+        className="flex min-h-[20vh] w-full flex-auto grow flex-col"
         extra={
           <Button onClick={closeChat} type="text" icon={<CloseOutlined />} />
         }
       >
         <div className="flex flex-auto flex-col justify-between md:h-full">
           <div className="no-scrollbar max-h-[50vh] overflow-y-auto">
-            <div className="mb-2 w-full pt-1 text-center text-xs italic text-gray-500">
+            <div className="mb-2 w-full pt-1 text-center text-xs text-gray-500 italic">
               Your chat messages will not be recorded for your privacy but
               please remain respectful. Chat messages will remain until your
               question is resolved.
@@ -164,7 +166,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
                     {message.isStaff == isStaff ? (
                       <div className="mb-2 flex flex-row items-start justify-end gap-2">
                         <div className="flex max-w-[70%] flex-col rounded-xl bg-blue-900 p-2 text-white">
-                          <span className="break-words text-sm">
+                          <span className="text-sm wrap-break-word">
                             {message.message}
                           </span>
                           <span className="text-xs">
@@ -220,7 +222,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
                           }
                         />
                         <div className="flex max-w-[70%] flex-col rounded-xl bg-slate-100 p-2 text-slate-900">
-                          <span className="break-words text-sm">
+                          <span className="text-sm wrap-break-word">
                             {message.message}
                           </span>
                           <span className="text-xs">
@@ -239,7 +241,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
                       </div>
                     )}
                   </Fragment>
-                );
+                )
               })}
             <div ref={messagesEndRef} />
           </div>
@@ -255,9 +257,9 @@ const QueueChat: React.FC<QueueChatProps> = ({
                 placeholder={`Message ${isStaff ? `${queueChatData.student.firstName} ${queueChatData.student.lastName ?? ''}` : `${queueChatData.staff.firstName} ${queueChatData.staff.lastName ?? ''}`}...`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
+                    e.preventDefault()
                     if (input.trim().length > 0 && !isLoading) {
-                      sendMessage();
+                      sendMessage()
                     }
                   }
                 }}
@@ -279,7 +281,7 @@ const QueueChat: React.FC<QueueChatProps> = ({
     // if not open, show the pfp of the other person as the button
     <div
       className={cn(
-        hidden ? 'hidden ' : '',
+        hidden ? 'hidden' : '',
         // isChatbotOpen ? 'md:right-[408px]' : 'md:right-40',
         // 'relative bottom-0 md:bottom-4 ',
         'md:mb-7',
@@ -312,13 +314,13 @@ const QueueChat: React.FC<QueueChatProps> = ({
             className={cn(
               disableTheButton
                 ? 'pointer-events-none'
-                : 'ring-helpmeblue-light ring-offset-2 hover:ring focus:ring',
+                : 'ring-helpmeblue-light ring-offset-2 hover:ring-3 focus:ring-3',
               'shadow-lg shadow-slate-400',
-              'md:outline-3 outline-helpmeblue/50 outline outline-4',
-              'rounded-full p-5 md:p-6 ',
+              'outline outline-4 outline-helpmeblue/50 md:outline-3',
+              'rounded-full p-5 md:p-6',
             )}
             // className={cn(
-            //   disableTheButton ? '' : 'hover:ring focus:ring',
+            //   disableTheButton ? '' : 'hover:ring-3 focus:ring-3',
             //   'ring-helpmeblue-light ring-offset-2',
             //   'shadow-lg shadow-slate-400',
             //   'outline-3 outline-helpmeblue/50 outline md:outline-2',
@@ -345,9 +347,9 @@ const QueueChat: React.FC<QueueChatProps> = ({
             }
             onClick={() => {
               if (disableTheButton) {
-                return;
+                return
               }
-              openChat();
+              openChat()
               if (!isMobile) {
                 // if not on mobile, auto-focus the input right away.
                 // I don't want to focus it on mobile since that would cause the
@@ -355,15 +357,15 @@ const QueueChat: React.FC<QueueChatProps> = ({
                 // just want to read your messages
                 setTimeout(() => {
                   if (inputRef.current) {
-                    inputRef.current.focus();
+                    inputRef.current.focus()
                   }
-                }, 100);
+                }, 100)
               }
             }}
           />
         </Badge>
       </Tooltip>
     </div>
-  );
-};
-export default QueueChat;
+  )
+}
+export default QueueChat

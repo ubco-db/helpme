@@ -1,9 +1,13 @@
-import { Avatar, Card } from 'antd';
-import type { ReactElement } from 'react';
-import Meta from 'antd/es/card/Meta';
-import { GithubOutlined, MailOutlined } from '@ant-design/icons';
-import AboutPageModals from './AboutPageModals';
-import Link from 'next/link';
+'use client'
+
+import { Avatar, Card } from 'antd'
+import type { ReactElement } from 'react'
+
+import { GithubOutlined, MailOutlined } from '@ant-design/icons'
+import AboutPageModals from './AboutPageModals'
+import Link from 'next/link'
+
+const { Meta } = Card
 
 /* Placing this inside the global app components since it's used in multiple spots (on landing page and inside login - which has a 'back' button) */
 const AboutPage: React.FC = (): ReactElement => {
@@ -260,7 +264,7 @@ const AboutPage: React.FC = (): ReactElement => {
         </div>
       </div>
     </>
-  );
-};
+  )
+}
 
-export default AboutPage;
+export default AboutPage

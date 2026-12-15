@@ -9,8 +9,8 @@ import {
   Popconfirm,
   Select,
   Tooltip,
-  message,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import {
   type QueueInvite,
   type QueueInviteParams,
@@ -178,7 +178,7 @@ const QueueInviteListItem: React.FC<QueueInviteProps> = ({
                     </p>
                   </div>
                 ),
-                overlayStyle: { maxWidth: '25rem' },
+                styles: { root: { maxWidth: '25rem' } },
               }}
               name="QRCodeErrorLevel"
             >
@@ -228,7 +228,7 @@ const QueueInviteListItem: React.FC<QueueInviteProps> = ({
                       </p>
                     </div>
                   ),
-                  overlayStyle: { maxWidth: '22rem' },
+                  styles: { root: { maxWidth: '22rem' } },
                 }}
                 name="willInviteToCourse"
                 valuePropName="checked"

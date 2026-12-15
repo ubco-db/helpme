@@ -28,7 +28,7 @@ import { QuestionModel } from 'question/question.entity';
 import { QuestionService } from 'question/question.service';
 import { QueueService } from 'queue/queue.service';
 import { RedisQueueService } from 'redisQueue/redis-queue.service';
-import * as Sentry from '@sentry/node';
+import * as Sentry from '@sentry/nestjs';
 
 type StaffHelpingInOtherQueues = {
   queueId: number;

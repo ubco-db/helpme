@@ -14,7 +14,7 @@ import { LtiService } from '../lti/lti.service';
 import { AuthService } from './auth.service';
 import { DevSsoController } from './dev-sso.controller';
 import { DevSsoService } from './dev-sso.service';
-import * as supertest from 'supertest';
+import supertest = require('supertest');
 
 // Keep the real controllers, shared service, and guards without loading their
 // database/external-service dependency graphs. Static cookie options are a fixture.

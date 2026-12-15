@@ -6,7 +6,8 @@ import { useCourseFeatures } from '@/app/hooks/useCourseFeatures'
 import { cn } from '@/app/utils/generalUtils'
 import { getErrorMessage } from '@/app/utils/generalUtils'
 import { InboxOutlined, UploadOutlined } from '@ant-design/icons'
-import { Alert, Button, Input, Typography, Upload, message } from 'antd'
+import { Alert, Button, Input, Typography, Upload } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import { useCallback, useMemo, useState, use } from 'react'
 import { FUNCTION_LABELS, LEVEL_LABELS } from './assignmentFeedbackConstants'
 import {
@@ -124,7 +125,7 @@ export default function AssignmentFeedbackClient(props: {
         <Alert
           type="warning"
           showIcon
-          message="AI Assignment Evaluation is not enabled for this course."
+          title="AI Assignment Evaluation is not enabled for this course."
           description="Ask your instructor to enable it under Course Settings → Scroll down to Advanced -> LLED AI Assignment Evaluation"
         />
       </div>
@@ -146,8 +147,8 @@ export default function AssignmentFeedbackClient(props: {
           </Button>
         </div>
         <div className="grid min-h-[calc(100vh-120px)] grid-cols-1 lg:grid-cols-[1fr_min(460px,40vw)]">
-          <div className="overflow-y-auto bg-[#c8c4bc] px-6 pb-12 pt-6">
-            <div className="mx-auto w-full max-w-3xl rounded-sm bg-[#fffff8] px-10 py-12 shadow-lg">
+          <div className="overflow-y-auto bg-[#c8c4bc] px-6 pt-6 pb-12">
+            <div className="mx-auto w-full max-w-3xl rounded-xs bg-[#fffff8] px-10 py-12 shadow-lg">
               <div className="font-serif text-base leading-relaxed text-stone-900">
                 <AssignmentBodyView
                   paragraphs={feedback.essay.paragraphs}
@@ -160,7 +161,7 @@ export default function AssignmentFeedbackClient(props: {
           </div>
           <div className="flex flex-col overflow-hidden border-l border-stone-300 bg-white">
             <div className="border-b border-stone-200 p-3.5">
-              <Typography.Title level={5} className="!mb-3">
+              <Typography.Title level={5} className="mb-3!">
                 Feedback
               </Typography.Title>
               <div className="mb-2 flex flex-wrap gap-1">
@@ -169,7 +170,7 @@ export default function AssignmentFeedbackClient(props: {
                   className={cn(
                     'cursor-pointer rounded-lg border bg-transparent px-3.5 py-2 text-sm font-semibold text-stone-500',
                     viewerState.currentTab === 'annotations'
-                      ? 'bg-fb-teal-light border-fb-teal-mid text-teal-700'
+                      ? 'border-fb-teal-mid bg-fb-teal-light text-teal-700'
                       : 'border-transparent',
                   )}
                   onClick={() =>
@@ -183,7 +184,7 @@ export default function AssignmentFeedbackClient(props: {
                   className={cn(
                     'cursor-pointer rounded-lg border bg-transparent px-3.5 py-2 text-sm font-semibold text-stone-500',
                     viewerState.currentTab === 'summary'
-                      ? 'bg-fb-teal-light border-fb-teal-mid text-teal-700'
+                      ? 'border-fb-teal-mid bg-fb-teal-light text-teal-700'
                       : 'border-transparent',
                   )}
                   onClick={() => setViewerState((s) => switchTab(s, 'summary'))}
@@ -194,7 +195,7 @@ export default function AssignmentFeedbackClient(props: {
               {viewerState.currentTab === 'annotations' && (
                 <>
                   <div className="mb-2">
-                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-400">
+                    <span className="mb-1 block text-xs font-semibold tracking-wider text-stone-400 uppercase">
                       Function
                     </span>
                     <div>
@@ -212,7 +213,7 @@ export default function AssignmentFeedbackClient(props: {
                           className={cn(
                             'm-0.5 inline-block cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold',
                             viewerState.functionFilter === k
-                              ? 'bg-fb-teal-light border-teal-700 text-teal-700'
+                              ? 'border-teal-700 bg-fb-teal-light text-teal-700'
                               : 'border-stone-300 bg-stone-50 text-stone-500',
                           )}
                           onClick={() =>
@@ -227,7 +228,7 @@ export default function AssignmentFeedbackClient(props: {
                     </div>
                   </div>
                   <div>
-                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-400">
+                    <span className="mb-1 block text-xs font-semibold tracking-wider text-stone-400 uppercase">
                       Level
                     </span>
                     <div>
@@ -239,7 +240,7 @@ export default function AssignmentFeedbackClient(props: {
                             className={cn(
                               'm-0.5 inline-block cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold',
                               viewerState.levelFilter === k
-                                ? 'bg-fb-teal-light border-teal-700 text-teal-700'
+                                ? 'border-teal-700 bg-fb-teal-light text-teal-700'
                                 : 'border-stone-300 bg-stone-50 text-stone-500',
                             )}
                             onClick={() =>
@@ -274,14 +275,14 @@ export default function AssignmentFeedbackClient(props: {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <Typography.Title level={3} className="!mb-2">
+      <Typography.Title level={3} className="mb-2!">
         Assignment feedback
       </Typography.Title>
       <Typography.Paragraph type="secondary" className="mb-1">
         Upload a file or paste your LLED Descriptive Report to get structured,
         formative feedback from the AI.
       </Typography.Paragraph>
-      <Typography.Paragraph type="secondary" className="!mb-6">
+      <Typography.Paragraph type="secondary" className="mb-6!">
         Uses UBC-hosted AI models and doesn&apos;t collect any data.
       </Typography.Paragraph>
 
@@ -353,7 +354,7 @@ export default function AssignmentFeedbackClient(props: {
       {statusErr && (
         <Alert
           type="error"
-          message="Error generating feedback. Please try again."
+          title="Error generating feedback. Please try again."
           description={'Full Error Message: ' + statusErr}
           className="mb-4"
           showIcon

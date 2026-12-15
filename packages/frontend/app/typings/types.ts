@@ -21,9 +21,9 @@ export interface Event {
   daysOfWeek?: string[] | null;
   startTime?: string | null;
   endTime?: string | null;
-  backgroundColor?: string;
-  borderColor?: string;
-  textColor?: string;
+  color?: string;
+  // v7 has no separate border color; use color
+  contrastColor?: string;
   staffIds?: number[];
   staffNames?: string[]; // just used for display purposes
 }
@@ -49,9 +49,9 @@ export interface FullCalendarEvent {
   constraint?: any;
   overlap?: boolean;
   allow?: any;
-  backgroundColor?: string;
-  borderColor?: string;
-  textColor?: string;
+  color?: string;
+  // v7 has no separate border color; use color
+  contrastColor?: string;
   classNames?: string[];
   extendedProps?: any;
   setProp?(name: string, val: any): void;

@@ -1,23 +1,22 @@
-'use client';
+'use client'
 
-import type React from 'react';
-import { useState, useEffect } from 'react';
-import { Modal, Select, Typography, Spin, Alert, Button } from 'antd';
-import { EyeOutlined } from '@ant-design/icons';
-import type { LMSQuiz } from '@koh/common';
-import { LMSQuizAccessLevel } from '@koh/common';
-import { API } from '@/app/api';
-import { getErrorMessage } from '@/app/utils/generalUtils';
+import type React from 'react'
+import { useState, useEffect } from 'react'
+import { Modal, Select, Typography, Spin, Alert, Button } from 'antd'
+import { EyeOutlined } from '@ant-design/icons'
+import type { LMSQuiz } from '@koh/common'
+import { LMSQuizAccessLevel } from '@koh/common'
+import { API } from '@/app/api'
+import { getErrorMessage } from '@/app/utils/generalUtils'
 
-const { Option } = Select;
-const { Text } = Typography;
+const { Text } = Typography
 
 interface QuizContentPreviewModalProps {
-  quiz: LMSQuiz;
-  courseId: number;
-  currentAccessLevel: LMSQuizAccessLevel;
-  open: boolean;
-  onClose: () => void;
+  quiz: LMSQuiz
+  courseId: number
+  currentAccessLevel: LMSQuizAccessLevel
+  open: boolean
+  onClose: () => void
 }
 
 const ACCESS_LEVEL_LABELS = {
@@ -26,7 +25,7 @@ const ACCESS_LEVEL_LABELS = {
   [LMSQuizAccessLevel.LOGISTICS_QUESTIONS_GENERAL_COMMENTS]:
     'Logistics, Questions & Comments',
   [LMSQuizAccessLevel.FULL_ACCESS]: 'Full Access',
-};
+}
 
 const ACCESS_LEVEL_DESCRIPTIONS = {
   [LMSQuizAccessLevel.LOGISTICS_ONLY]:
@@ -37,47 +36,47 @@ const ACCESS_LEVEL_DESCRIPTIONS = {
     'Basic info + questions + general comments',
   [LMSQuizAccessLevel.FULL_ACCESS]:
     'Complete quiz content including answers and feedback',
-};
+}
 
 export const QuizContentPreviewModal: React.FC<
   QuizContentPreviewModalProps
 > = ({ quiz, courseId, currentAccessLevel, open, onClose }) => {
   const [selectedAccessLevel, setSelectedAccessLevel] =
-    useState<LMSQuizAccessLevel>(currentAccessLevel);
-  const [previewContent, setPreviewContent] = useState<string>('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+    useState<LMSQuizAccessLevel>(currentAccessLevel)
+  const [previewContent, setPreviewContent] = useState<string>('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (open) {
-      setSelectedAccessLevel(currentAccessLevel);
-      fetchPreview(currentAccessLevel);
+      setSelectedAccessLevel(currentAccessLevel)
+      fetchPreview(currentAccessLevel)
     }
-  }, [open, currentAccessLevel]);
+  }, [open, currentAccessLevel])
 
   const fetchPreview = async (accessLevel: LMSQuizAccessLevel) => {
-    setLoading(true);
-    setError(null);
+    setLoading(true)
+    setError(null)
 
     try {
       const response = await API.lmsIntegration.getQuizContentPreview(
         courseId,
         quiz.id,
         accessLevel,
-      );
-      setPreviewContent(response.content);
+      )
+      setPreviewContent(response.content)
     } catch (err) {
-      setError(`Failed to load preview content: ${getErrorMessage(err)}.`);
-      console.error('Preview error:', err);
+      setError(`Failed to load preview content: ${getErrorMessage(err)}.`)
+      console.error('Preview error:', err)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const handleAccessLevelChange = (accessLevel: LMSQuizAccessLevel) => {
-    setSelectedAccessLevel(accessLevel);
-    fetchPreview(accessLevel);
-  };
+    setSelectedAccessLevel(accessLevel)
+    fetchPreview(accessLevel)
+  }
 
   return (
     <Modal
@@ -104,13 +103,11 @@ export const QuizContentPreviewModal: React.FC<
           value={selectedAccessLevel}
           onChange={handleAccessLevelChange}
           style={{ width: '100%', marginBottom: 8 }}
-        >
-          {Object.values(LMSQuizAccessLevel).map((level) => (
-            <Option key={level} value={level}>
-              {ACCESS_LEVEL_LABELS[level]}
-            </Option>
-          ))}
-        </Select>
+          options={Object.values(LMSQuizAccessLevel).map((level) => ({
+            value: level,
+            label: ACCESS_LEVEL_LABELS[level],
+          }))}
+        />
         <Text type="secondary" style={{ fontSize: '12px' }}>
           {ACCESS_LEVEL_DESCRIPTIONS[selectedAccessLevel]}
         </Text>
@@ -118,7 +115,7 @@ export const QuizContentPreviewModal: React.FC<
 
       {selectedAccessLevel !== currentAccessLevel && (
         <Alert
-          message="Preview Mode"
+          title="Preview Mode"
           description={`This shows what the chatbot would see if access level was changed to "${ACCESS_LEVEL_LABELS[selectedAccessLevel]}". Current level is "${ACCESS_LEVEL_LABELS[currentAccessLevel]}" (You can change it on the page below).`}
           type="info"
           showIcon
@@ -128,7 +125,7 @@ export const QuizContentPreviewModal: React.FC<
 
       {selectedAccessLevel === currentAccessLevel && (
         <Alert
-          message="Preview Mode"
+          title="Preview Mode"
           description={`This is the current access level for this quiz.`}
           type="info"
           showIcon
@@ -146,7 +143,7 @@ export const QuizContentPreviewModal: React.FC<
           <div style={{ marginTop: 16 }}>Loading preview...</div>
         </div>
       ) : error ? (
-        <Alert message="Error" description={error} type="error" showIcon />
+        <Alert title="Error" description={error} type="error" showIcon />
       ) : (
         <div
           style={{
@@ -166,7 +163,7 @@ export const QuizContentPreviewModal: React.FC<
         </div>
       )}
     </Modal>
-  );
-};
+  )
+}
 
-export default QuizContentPreviewModal;
+export default QuizContentPreviewModal

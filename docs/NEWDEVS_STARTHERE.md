@@ -25,50 +25,50 @@
         - [Next.js](#nextjs) (L318)
           - [What's with all these `'use client'` & `'use server'` things?](#whats-with-all-these-use-client--use-server-things) (L330)
       - [Tailwind and CSS](#tailwind-and-css) (L350)
-    - [Backend](#backend) (L363)
-      - [Nest.js files](#nestjs-files) (L365)
-      - [Redis](#redis) (L383)
-      - [Endpoints](#endpoints) (L391)
-        - [Guards and `@Roles`](#guards-and-roles) (L393)
-        - [`@User` and `@UserId` decorators](#user-and-userid-decorators) (L404)
-        - [File Uploads](#file-uploads) (L410)
-        - [Gotchas while naming your endpoint - Routing mismatches](#gotchas-while-naming-your-endpoint---routing-mismatches) (L449)
-        - [Endpoints that change their behavior based on role](#endpoints-that-change-their-behavior-based-on-role) (L462)
-        - [Why some endpoints have `@Res` and some don't](#why-some-endpoints-have-res-and-some-dont) (L492)
-          - [Ways to return errors/http status codes + messages](#ways-to-return-errorshttp-status-codes--messages) (L508)
-      - [Data Transfer Objects (DTOs), Serialization, and Sending Data from Frontend to Backend (and vise-versa)](#data-transfer-objects-dtos-serialization-and-sending-data-from-frontend-to-backend-and-vise-versa) (L521)
-        - [Backend Deserialization and Validation](#backend-deserialization-and-validation) (L531)
-        - [Frontend Deserialization (and Validation)](#frontend-deserialization-and-validation) (L598)
-      - [TypeORM](#typeorm) (L659)
-        - [Entities (Database Schema)](#entities-database-schema) (L665)
-          - [Editing Entities (& Migrations)](#editing-entities--migrations) (L671)
-        - [Queries](#queries) (L689)
-          - [Queries using Model methods](#queries-using-model-methods) (L695)
-          - [Queries using QueryBuilder](#queries-using-querybuilder) (L701)
-          - [Queries using QueryRunner](#queries-using-queryrunner) (L717)
-          - [Raw SQL queries](#raw-sql-queries) (L733)
-          - [Always include tiebreakers in your SELECT queries](#always-include-tiebreakers-in-your-select-queries) (L749)
-        - [Examples of typeorm runtime errors](#examples-of-typeorm-runtime-errors) (L754)
-          - [Missing relations](#missing-relations) (L756)
-          - [Querying with models and IsNull()](#querying-with-models-and-isnull) (L789)
-          - [.find() returns null not undefined if not found](#find-returns-null-not-undefined-if-not-found) (L818)
-        - [.save()](#save) (L824)
-        - [Transactions](#transactions) (L830)
-          - [Important edge case with transactions](#important-edge-case-with-transactions) (L869)
-      - [Testing](#testing) (L905)
-        - [What is mocking?](#what-is-mocking) (L909)
-        - [To mock or not to mock?](#to-mock-or-not-to-mock) (L913)
-        - [Parallel tests and determinism](#parallel-tests-and-determinism) (L921)
-      - [Event Subscribers](#event-subscribers) (L942)
-  - [Known Quirks when Developing](#known-quirks-when-developing) (L958)
-- [History](#history) (L973)
-  - [Contributors (by commit count, not including merges)](#contributors-by-commit-count-not-including-merges) (L1014)
-    - [Chatbot Repo](#chatbot-repo) (L1020)
-    - [Current HelpMe Repo](#current-helpme-repo) (L1032)
-    - [Old HelpMe Repo](#old-helpme-repo) (L1060)
-- [TODO](#todo) (L1108)
-  - [For the whole project](#for-the-whole-project) (L1110)
-  - [For this document](#for-this-document) (L1115)
+    - [Backend](#backend) (L366)
+      - [Nest.js files](#nestjs-files) (L368)
+      - [Redis](#redis) (L388)
+      - [Endpoints](#endpoints) (L396)
+        - [Guards and `@Roles`](#guards-and-roles) (L398)
+        - [`@User` and `@UserId` decorators](#user-and-userid-decorators) (L409)
+        - [File Uploads](#file-uploads) (L415)
+        - [Gotchas while naming your endpoint - Routing mismatches](#gotchas-while-naming-your-endpoint---routing-mismatches) (L454)
+        - [Endpoints that change their behavior based on role](#endpoints-that-change-their-behavior-based-on-role) (L467)
+        - [Why some endpoints have `@Res` and some don't](#why-some-endpoints-have-res-and-some-dont) (L497)
+          - [Ways to return errors/http status codes + messages](#ways-to-return-errorshttp-status-codes--messages) (L513)
+      - [Data Transfer Objects (DTOs), Serialization, and Sending Data from Frontend to Backend (and vise-versa)](#data-transfer-objects-dtos-serialization-and-sending-data-from-frontend-to-backend-and-vise-versa) (L526)
+        - [Backend Deserialization and Validation](#backend-deserialization-and-validation) (L536)
+        - [Frontend Deserialization (and Validation)](#frontend-deserialization-and-validation) (L603)
+      - [TypeORM](#typeorm) (L664)
+        - [Entities (Database Schema)](#entities-database-schema) (L672)
+          - [Editing Entities (& Migrations)](#editing-entities--migrations) (L678)
+        - [Queries](#queries) (L696)
+          - [Queries using Model methods](#queries-using-model-methods) (L702)
+          - [Queries using QueryBuilder](#queries-using-querybuilder) (L708)
+          - [Queries using QueryRunner](#queries-using-queryrunner) (L724)
+          - [Raw SQL queries](#raw-sql-queries) (L740)
+          - [Always include tiebreakers in your SELECT queries](#always-include-tiebreakers-in-your-select-queries) (L756)
+        - [Examples of typeorm runtime errors](#examples-of-typeorm-runtime-errors) (L761)
+          - [Missing relations](#missing-relations) (L763)
+          - [Querying with models and IsNull()](#querying-with-models-and-isnull) (L796)
+          - [.find() returns null not undefined if not found](#find-returns-null-not-undefined-if-not-found) (L825)
+        - [.save()](#save) (L831)
+        - [Transactions](#transactions) (L837)
+          - [Important edge case with transactions](#important-edge-case-with-transactions) (L876)
+      - [Testing](#testing) (L912)
+        - [What is mocking?](#what-is-mocking) (L916)
+        - [To mock or not to mock?](#to-mock-or-not-to-mock) (L920)
+        - [Parallel tests and determinism](#parallel-tests-and-determinism) (L928)
+      - [Event Subscribers](#event-subscribers) (L949)
+  - [Known Quirks when Developing](#known-quirks-when-developing) (L965)
+- [History](#history) (L980)
+  - [Contributors (by commit count, not including merges)](#contributors-by-commit-count-not-including-merges) (L1022)
+    - [Chatbot Repo](#chatbot-repo) (L1028)
+    - [Current HelpMe Repo](#current-helpme-repo) (L1040)
+    - [Old HelpMe Repo](#old-helpme-repo) (L1068)
+- [TODO](#todo) (L1116)
+  - [For the whole project](#for-the-whole-project) (L1118)
+  - [For this document](#for-this-document) (L1123)
 <!-- toc:end -->
 
 # Preface
@@ -349,7 +349,9 @@ More info here https://nextjs.org/learn/react-foundations/server-and-client-comp
 
 #### Tailwind and CSS
 
-`Tailwind` basically creates a className for every single css property (and culls unused ones). Helps keep styling close to where the code was written (LoC) and prevents worrying about changing a css file and breaking something else. While it covers about 99.9% of cases, there are still some scenarios where you will need to create custom css (such as animations). You can either add said custom css inside `globals.css`, put the css in a custom `myComponent.module.css` that you import (Next.js thing), or you can modify the `tailwind.config.js` file to add custom css classes.
+`Tailwind` basically creates a className for every single css property (and culls unused ones). Helps keep styling close to where the code was written (LoC) and prevents worrying about changing a css file and breaking something else. While it covers about 99.9% of cases, there are still some scenarios where you will need to create custom css (such as animations). You can either add said custom css inside `globals.css`, put the css in a custom `myComponent.module.css` that you import (Next.js thing), or add a `@theme`/`@utility` block to `globals.css`.
+
+The frontend uses **Tailwind CSS 4**. The JS config is still `packages/frontend/tailwind.config.ts`, but it is loaded explicitly from `globals.css` with `@config '../tailwind.config.ts'`; v4 does not auto-detect it. The `container` utility and `--font-sans` live in `globals.css` now, and antd's reset is imported into the `base` layer.
 
 Some things to note about tailwind:
 
@@ -357,12 +359,15 @@ Some things to note about tailwind:
 - All colors/numbers/etc can be replaced with a custom value with square brackets (e.g. `py-[0.125rem]` will give vertical padding of 0.125rem)
 - media-queries are _min-width_ and not _max-width_. So, doing `md:flex` will give flex for medium (~768px) screens and up. So, if you want something to have less width on mobile, you do `classname="w-10 md:w-20"`
 - LLMs will often times mess up all of these things above, so _please_ double-check.
+- v4 syntax differences: the important modifier is a suffix (`font-bold!`), opacity uses a slash (`bg-black/50`), and the old `flex-grow`/`flex-shrink`, `shadow-sm`/`rounded-sm`, and `outline-none` utilities are now `grow`/`shrink`, `shadow-xs`/`rounded-xs`, and `outline-hidden`.
 - We use the `md:` breakpoint to designate mobile and desktop breakpoints. If you use `sm:`, you will get a weird scenario where some UI components are displaying their mobile version while other's their desktop version. Ideally at some point we have more than just 2 breakpoints (mobile + tablet + desktop).
-- **IMPORTANT**: If the class that you are trying to use does _not_ explicitly exist in the codebase anywhere, tailwind's compiler will not recognize it and create the class name for it. This is a common pitfall when trying to do custom colors or lengths, e.g. `bg-${randomColor}` or `w-[${100/numItems}px]` or `text-${error ? 'red' : 'green'}-600`. See [here for more info](https://tailwindcss.com/docs/detecting-classes-in-source-files). To get around this, you can use tailwind's [safelisting](https://tailwindcss.com/docs/detecting-classes-in-source-files#safelisting-specific-utilities), set a global CSS class that changes based on a CSS variable and use inline CSS to change said CSS variable, or just use inline CSS directly. The latter is probably easiest, but using inline CSS may come with some performance issues with React (?)
+- **IMPORTANT**: If the class that you are trying to use does _not_ explicitly exist in the codebase anywhere, tailwind's compiler will not recognize it and create the class name for it. This is a common pitfall when trying to do custom colors or lengths, e.g. `bg-${randomColor}` or `w-[${100/numItems}px]` or `text-${error ? 'red' : 'green'}-600`. See [here for more info](https://tailwindcss.com/docs/detecting-classes-in-source-files). To get around this, use v4's `@source inline("...")` safelisting directive (the old JS `safelist` option was removed), set a global CSS class that changes based on a CSS variable and use inline CSS to change said CSS variable, or just use inline CSS directly. The latter is probably easiest, but using inline CSS may come with some performance issues with React (?)
 
 ### Backend
 
 #### Nest.js files
+
+The backend runs Nest 12. Nest 12 packages are ESM-only, but the server stays CommonJS and Node 24's `require(esm)` loads them; Jest needs `NODE_OPTIONS=--experimental-vm-modules` to do the same, which the test scripts already set. `@nestjs/cli` 12 deprecates the webpack builder (the build currently works through `webpack.config.js`); moving to Rspack is a follow-up.
 
 `module` - Used by nest.js to figure out what services each controller/service needs. You usually don't need to touch these unless you are making a new controller or service file.
 
@@ -382,7 +387,7 @@ Some things to note about tailwind:
 
 #### Redis
 
-`redis` - A fast, in-memory database that we use for caching frequently accessed data. Sometimes, there can be issues where the redis database is not in sync with the actual database. If this happens, follow these steps to flush the redis cache:
+`redis` - A fast, in-memory database that we use for caching frequently accessed data. Access it through the local `RedisService` (`packages/server/src/redis`): `RedisModule.forRoot({ config: [{ namespace: 'db' }, { namespace: 'pub' }, { namespace: 'sub' }], commonOptions })` is registered once at the app root, and services call `redisService.getClient('db')`. Sometimes, there can be issues where the redis database is not in sync with the actual database. If this happens, follow these steps to flush the redis cache:
 
 1. Open the redis container in docker desktop and go to the "Exec" tab
 2. Run `redis-cli` to open the redis command line
@@ -662,6 +667,8 @@ ORM stands for Object-Relational Mapping. It's used to transform database rows i
 
 This section may be expanded upon in the future, but for now it might be best to just look at how other services/controllers do queries and kinda copy that.
 
+**TypeORM 1 notes:** `relations` and `select` use object syntax (`relations: { queue: true }`, `select: { userId: true }`); string arrays no longer work. `manager.connection` is `manager.dataSource`. The default `invalidWhereValuesBehavior` **throws** on `null`/`undefined` where values, so build optional filters conditionally (or use `IsNull()` when you mean SQL NULL). Do not set it to `ignore`. `nullable: false` relations are joined with INNER JOIN.
+
 ##### Entities (Database Schema)
 
 The `table_name.entity.ts` files define the tables of our database schema and their relationships with one another.
@@ -737,7 +744,7 @@ Sometimes you're doing something so niche that the query builder doesn't support
 ```ts
 const users = await this.dataSource.query(
   `
-  SELECT * FROM users 
+  SELECT * FROM users
   WHERE id = $1 AND status = $2
 `,
   [userId, status],
@@ -1008,6 +1015,7 @@ During the 2024 Summer, a massive undertaking was done to refactor and re-write 
 
 [2026-11] Some dev upgrades. Including parallelized tests, a "dev-only SSO" to make logging into accounts easier, new eslint configs for better warnings and faster commits, and fixing some long-standing dev-only bugs.
 Upgraded Next.js v16.3.3 -> v16.4.6 (and React 19.2 -> 19.3). Notes:
+
 - The React Compiler is now **actually enabled** (`reactCompiler: true` + `experimental.turbopackRustReactCompiler`). The 2025-05 note above was a misconception: React 19 does not turn on the compiler by itself; it has to be opted into.
 - Cache Components / Partial Prefetching (the new 16.4 default model) was **not** adopted. This app is client-heavy and talks to a separate Nest.js backend, so the `'use cache'`/server-component model would be a large behavioral change with little benefit.
 

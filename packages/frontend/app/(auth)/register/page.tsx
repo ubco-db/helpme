@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, Card, Col, Form, Input, message, Row } from 'antd'
+import { Button, Card, Col, Form, Input, Row } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import type { ReactElement } from 'react'
 import React, { Suspense, use, useEffect, useMemo, useState } from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'

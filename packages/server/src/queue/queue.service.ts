@@ -575,7 +575,10 @@ export class QueueService {
 
     // query the questions helped questions for this queue (select helpedAt and taHelpedId)
     const helpedQuestions = await QuestionModel.find({
-      select: ['helpedAt', 'taHelpedId'],
+      select: {
+        helpedAt: true,
+        taHelpedId: true,
+      },
       where: {
         queueId,
         status: OpenQuestionStatus.Helping,

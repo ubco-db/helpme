@@ -11,7 +11,7 @@ import {
 import { asyncQuestionStatus } from '@koh/common';
 import Redis from 'ioredis';
 import { DataSource } from 'typeorm';
-import { RedisModule } from '@liaoliaots/nestjs-redis';
+import { RedisModule } from 'redis/redis.module';
 
 describe('RedisQueueService', () => {
   let service: RedisQueueService;

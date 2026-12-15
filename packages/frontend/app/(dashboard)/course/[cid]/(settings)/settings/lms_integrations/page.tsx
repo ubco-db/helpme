@@ -9,7 +9,6 @@ import {
   Col,
   Divider,
   List,
-  message,
   Modal,
   Row,
   Skeleton,
@@ -17,6 +16,7 @@ import {
   Tabs,
   Tooltip,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type {
@@ -472,7 +472,7 @@ export default function CourseLMSIntegrationPage() {
                 This course is currently not integrated with a learning
                 management system (LMS).
               </p>
-              <p className="mb-[-0.25rem]">
+              <p className="-mb-1">
                 Advantages of connecting your HelpMe course with your LMS
                 include:
               </p>

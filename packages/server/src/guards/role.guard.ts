@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { UserModel } from '../profile/user.entity';
-import * as Sentry from '@sentry/browser';
+import * as Sentry from '@sentry/nestjs';
 
 /**
  * This is an abstract guard that gets extended by other guards (e.g. CourseRolesGuard and QueueRolesGuard)

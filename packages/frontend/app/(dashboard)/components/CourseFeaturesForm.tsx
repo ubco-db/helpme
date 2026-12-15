@@ -1,40 +1,39 @@
-'use client';
+'use client'
 
 import type {
   CourseSettingsResponse,
   OrganizationCourseResponse,
-} from '@koh/common';
-import { Divider, Form } from 'antd';
-import { useEffect, useState } from 'react';
-import CourseFeatureSwitch from './CourseFeatureSwitch';
-import { API } from '@/app/api';
+} from '@koh/common'
+import { Divider, Form } from 'antd'
+import { useEffect, useState } from 'react'
+import CourseFeatureSwitch from './CourseFeatureSwitch'
+import { API } from '@/app/api'
 
 type CourseFeaturesFormProps = {
-  courseData: OrganizationCourseResponse;
-};
+  courseData: OrganizationCourseResponse
+}
 
 const CourseFeaturesForm: React.FC<CourseFeaturesFormProps> = ({
   courseData,
 }) => {
-  const [courseFeatures, setCourseFeatures] =
-    useState<CourseSettingsResponse>();
-  const courseId = Number(courseData.course?.id);
+  const [courseFeatures, setCourseFeatures] = useState<CourseSettingsResponse>()
+  const courseId = Number(courseData.course?.id)
 
   useEffect(() => {
     const fetchFeatures = async () => {
       await API.course
         .getCourseFeatures(Number(courseData.course?.id))
         .then((features) => {
-          setCourseFeatures(features);
+          setCourseFeatures(features)
         })
-        .catch(() => undefined);
-    };
-    fetchFeatures();
-  }, [courseData.course?.id]);
+        .catch(() => undefined)
+    }
+    fetchFeatures()
+  }, [courseData.course?.id])
 
   return (
     courseFeatures && (
-      <Form className="flex min-w-full flex-col gap-2 md:min-w-[34rem]">
+      <Form className="flex min-w-full flex-col gap-2 md:min-w-136">
         <div>
           <CourseFeatureSwitch
             featureName="chatBotEnabled"
@@ -44,7 +43,7 @@ const CourseFeaturesForm: React.FC<CourseFeaturesFormProps> = ({
             courseId={courseId}
           />
           <Divider
-            className="mx-auto w-1/2 min-w-40 border-gray-300 "
+            className="mx-auto w-1/2 min-w-40 border-gray-300"
             size="small"
             variant="dashed"
           />
@@ -68,7 +67,7 @@ const CourseFeaturesForm: React.FC<CourseFeaturesFormProps> = ({
             courseId={courseId}
           />
           <Divider
-            className="mx-auto w-1/2 min-w-40 border-gray-300 "
+            className="mx-auto w-1/2 min-w-40 border-gray-300"
             size="small"
             variant="dashed"
           />
@@ -120,7 +119,7 @@ const CourseFeaturesForm: React.FC<CourseFeaturesFormProps> = ({
         </div>
       </Form>
     )
-  );
-};
+  )
+}
 
-export default CourseFeaturesForm;
+export default CourseFeaturesForm

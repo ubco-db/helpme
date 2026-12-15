@@ -1,7 +1,7 @@
 import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import { Request, Response } from 'express';
-import * as Sentry from '@sentry/node';
+import * as Sentry from '@sentry/nestjs';
 
 // Catch 429 errors, log them in sentry, and return a 429 status code with a message
 

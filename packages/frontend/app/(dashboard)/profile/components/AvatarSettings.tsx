@@ -1,7 +1,8 @@
 'use client'
 
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
-import { Button, Col, message, Popconfirm, Row, Skeleton } from 'antd'
+import { Button, Col, Popconfirm, Row, Skeleton } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import ImageCropperModal from '../../components/ImageCropperModal'
 import { useEffect, useState } from 'react'
 import { API } from '@/app/api'

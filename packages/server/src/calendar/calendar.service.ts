@@ -13,7 +13,7 @@ import { AlertModel } from '../alerts/alerts.entity';
 import { AlertDeliveryMode, AlertType, ERROR_MESSAGES } from '@koh/common';
 import { EventModel, EventType } from '../profile/event-model.entity';
 import { CronJob } from 'cron';
-import * as Sentry from '@sentry/browser';
+import * as Sentry from '@sentry/nestjs';
 import { QuestionService } from '../question/question.service';
 import { QueueStaffModel } from 'queue/queue-staff/queue-staff.entity';
 import { QueueStaffService } from 'queue/queue-staff/queue-staff.service';
@@ -154,6 +154,11 @@ export class CalendarService implements OnModuleInit {
       this.initializeAutoCheckout(userId, calendarId, courseId);
     });
     try {
+      // Nest 12's SchedulerRegistry throws when a cron name already exists.
+      // Re-creating an event should replace the previous job instead.
+      if (this.schedulerRegistry.doesExist('cron', jobName)) {
+        this.schedulerRegistry.deleteCronJob(jobName);
+      }
       this.schedulerRegistry.addCronJob(jobName, job);
       job.start();
     } catch (err) {
@@ -420,7 +425,11 @@ export class CalendarService implements OnModuleInit {
   async retroactivelyCreateAutoCheckoutJobs() {
     // get all calendar staff
     const calendarStaffList = await CalendarStaffModel.find({
-      relations: ['calendar', 'calendar.course'],
+      relations: {
+        calendar: {
+          course: true,
+        },
+      },
     });
     // for each calendar staff, create a cron job
     for (const calendarStaff of calendarStaffList) {

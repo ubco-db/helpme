@@ -13,7 +13,7 @@ export class DataEndec {
     const iv = Buffer.from(crypto.randomBytes(16));
     const cipher = crypto.createCipheriv(
       algorithm,
-      Buffer.from(this.encryptionKey).slice(0, 32),
+      Buffer.from(this.encryptionKey).subarray(0, 32),
       iv,
     );
     let encrypted = cipher.update(JSON.stringify(data));
@@ -34,7 +34,7 @@ export class DataEndec {
     const encrypted_buf = Buffer.from(data, 'hex');
     const decipher = crypto.createDecipheriv(
       algorithm,
-      Buffer.from(this.encryptionKey).slice(0, 32),
+      Buffer.from(this.encryptionKey).subarray(0, 32),
       iv_buf,
     );
     let decrypted = decipher.update(encrypted_buf);

@@ -2,6 +2,7 @@ import type {
   OrganizationSettingsResponse,
   StandardAntdTagColor,
   User,
+  antdTagColor,
 } from '@koh/common';
 import {
   LLMType,
@@ -85,6 +86,26 @@ export default function stringToHexColor(str: string): string {
  * @param str The string to convert (e.g. a course name)
  * @returns A StandardAntdTagColor value
  */
+/**
+ * antd 6 deprecates `color="<name>-inverse"`; its replacement is the base color
+ * with `variant="solid"`. Semesters can still have legacy inverse values
+ * stored in the database, so normalize them where they are rendered instead of
+ * passing the deprecated value straight to `Tag`.
+ */
+export function getAntdTagProps(color: antdTagColor | undefined): {
+  color: string;
+  variant: 'filled' | 'solid';
+} {
+  const INVERSE_SUFFIX = '-inverse';
+  if (color?.endsWith(INVERSE_SUFFIX)) {
+    return {
+      color: color.slice(0, -INVERSE_SUFFIX.length),
+      variant: 'solid',
+    };
+  }
+  return { color: color ?? 'blue', variant: 'filled' };
+}
+
 export function stringToAntdTagColor(str: string): StandardAntdTagColor {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {

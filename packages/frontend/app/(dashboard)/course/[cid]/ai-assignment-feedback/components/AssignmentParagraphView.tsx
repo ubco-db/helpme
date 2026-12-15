@@ -4,9 +4,9 @@ import { buildParagraphSegments } from '../assignmentFeedbackParagraphUtils'
 
 /** Tailwind classes for highlight severity backgrounds + bottom borders */
 const HL_SEVERITY: Record<string, string> = {
-  low: 'bg-green-700/[0.12] border-b-2 border-green-700/50',
-  medium: 'bg-amber-700/[0.12] border-b-2 border-amber-700/50',
-  high: 'bg-rose-700/[0.12] border-b-2 border-rose-700/[0.55]',
+  low: 'bg-green-700/12 border-b-2 border-green-700/50',
+  medium: 'bg-amber-700/12 border-b-2 border-amber-700/50',
+  high: 'bg-rose-700/12 border-b-2 border-rose-700/[0.55]',
 }
 
 /** Tailwind classes for annotation-pin severity backgrounds */
@@ -47,9 +47,9 @@ export default function AssignmentParagraphView({
           <span
             key={`h-${annotation.id}-${index}`}
             className={cn(
-              'cursor-pointer rounded-sm px-0.5 py-px transition-[background] duration-150',
+              'cursor-pointer rounded-xs px-0.5 py-px transition-[background] duration-150',
               HL_SEVERITY[annotation.severity],
-              isActive && 'outline-fb-teal-mid outline outline-2',
+              isActive && 'outline outline-2 outline-fb-teal-mid',
             )}
             data-id={annotation.id}
             role="button"

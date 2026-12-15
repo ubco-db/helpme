@@ -26,7 +26,9 @@ export class MailController {
         token_type: TokenType.EMAIL_VERIFICATION,
         token_action: TokenAction.ACTION_PENDING,
       },
-      relations: ['user'],
+      relations: {
+        user: true,
+      },
     });
 
     if (!token) {

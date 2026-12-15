@@ -11,7 +11,7 @@ import type {
 import { LMSResourceType } from '@koh/common';
 import { API } from '@/app/api';
 import { getErrorMessage } from '@/app/utils/generalUtils';
-import { message } from 'antd';
+import { message } from '@/app/utils/antdApp';
 
 export type CourseLmsIntegration = {
   integration?: LMSCourseIntegrationPartial;

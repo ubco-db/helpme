@@ -5,6 +5,7 @@ This is the repo for the HelpMe system, which is currently being hosted at [http
 Check out the [Overview Video](https://www.youtube.com/watch?v=H9ywkvDdeZ0) or see the landing page for detailed info (packages/frontend/app/page.tsx), which has images. The production server's [landing page](https://coursehelp.ubc.ca/) should have all of this though. Also checkout our [About page](https://coursehelp.ubc.ca/about).
 
 Main features (all can be toggled off):
+
 - **Queues**: For managing office hours or labs.
   - Especially useful for busy Hybrid or Online sessions, but also supports In-Person queues.
   - Scales well for large courses. Supports multiple queues with multiple staff at the same time, with a built-in schedule to help manage everything (calendar events).
@@ -36,7 +37,7 @@ The Docker container uses an environment variable file that can be found [here](
 
 The Docker image should only be used on cloud service or developer to verify the final changes in pull request; this is because API service's image needs to be rebuild when new code changes are made. Instead, follow the steps in this [section](#running-locally-outside-of-docker-container) if you constantly making changes to the API.
 
-1. Set up your .env files (one in `packages/server` and one in `packages/app`) to match your environment. You can copy the `dev.env` (for `packages/frontend`) and `.env.docker` (for `packages/server`) files, rename them to `.env` and fill in the values. More details on the different environment variables and where you can get them are in the [ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) file in the docs directory.
+1. Set up your .env files (one in `packages/server` and one in `packages/frontend`) to match your environment. You can copy the `dev.env` (for `packages/frontend`) and `.env.docker` (for `packages/server`) files, rename them to `.env` and fill in the values. More details on the different environment variables and where you can get them are in the [ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) file in the docs directory.
 
 2. Start the database and api services within a Docker:
 
@@ -86,5 +87,5 @@ pm2 save
 [Backfill Vs Migrations](packages/server/src/backfill/README.md)
 
 ## License
-GPL-3.0
 
+GPL-3.0

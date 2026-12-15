@@ -10,7 +10,8 @@ if (process.env.NODE_ENV === 'production') {
     // Tracing
     tracesSampleRate: 1.0, //  Capture 100% of the transactions
 
-    // Set sampling rate for profiling - this is relative to tracesSampleRate
-    profilesSampleRate: 1.0,
+    // Sentry 11 replaced profilesSampleRate with session-based profiling.
+    profileSessionSampleRate: 1.0,
+    profileLifecycle: 'trace',
   });
 }

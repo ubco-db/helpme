@@ -1,12 +1,12 @@
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Install necessary system dependencies for sharp and libvips
 RUN apk update && apk add --no-cache chromium build-base python3 \
- glib-dev \
- libpng-dev \
- jpeg-dev \
- zlib-dev \
- vips-dev
+    glib-dev \
+    libpng-dev \
+    jpeg-dev \
+    zlib-dev \
+    vips-dev
 
 RUN mkdir /app
 ADD . /app/helpme

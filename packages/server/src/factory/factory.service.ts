@@ -31,7 +31,7 @@ import { AsyncQuestionVotesModel } from '../asyncQuestion/asyncQuestionVotes.ent
 import { ChatTokenModel } from '../chatbot/chat-token.entity';
 import { MailServiceModel } from '../mail/mail-services.entity';
 import { UserSubscriptionModel } from '../mail/user-subscriptions.entity';
-import { v4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { StudentTaskProgressModel } from '../studentTaskProgress/studentTaskProgress.entity';
 import { CalendarModel } from '../calendar/calendar.entity';
 import { QueueInviteModel } from '../queue/queue-invite.entity';
@@ -288,7 +288,7 @@ export class FactoryService {
       .attr('role', OrganizationRole.MEMBER);
 
     this.ChatTokenFactory = new Factory(ChatTokenModel, dataSource)
-      .sequence('token', () => v4())
+      .sequence('token', () => randomUUID())
       .attr('used', 0)
       .attr('max_uses', 300)
       .assocOne('user', this.UserFactory);
@@ -436,7 +436,7 @@ export class FactoryService {
 
     this.LtiCourseInviteFactory = new Factory(LtiCourseInviteModel, dataSource)
       .assocOne('course', this.CourseFactory)
-      .sequence('inviteCode', () => v4());
+      .sequence('inviteCode', () => randomUUID());
 
     this.AuthStateFactory = new Factory(AuthStateModel, dataSource)
       .assocOne('organization', this.OrganizationFactory)

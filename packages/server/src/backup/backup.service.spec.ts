@@ -234,7 +234,7 @@ describe('BackupService', () => {
         },
       ] as fs.Dirent<any>[]);
 
-      jest.spyOn(fs, 'statSync').mockImplementation((filePath: string) => {
+      jest.spyOn(fs, 'statSync').mockImplementation(() => {
         const mockStats = {
           isFile: jest.fn(() => true),
           isDirectory: jest.fn(() => false),

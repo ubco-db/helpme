@@ -10,8 +10,8 @@ import {
   Tag,
   Tooltip,
   type TableColumnsType,
-  message,
 } from 'antd'
+import { message } from '@/app/utils/antdApp'
 import {
   CopyOutlined,
   DeleteOutlined,

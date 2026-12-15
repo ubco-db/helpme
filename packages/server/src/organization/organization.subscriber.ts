@@ -42,7 +42,9 @@ export class OrganizationSubscriber implements EntitySubscriberInterface<Organiz
       // Find all users in the organization
       const organizationUsers = await OrganizationUserModel.find({
         where: { organizationId },
-        select: ['userId'],
+        select: {
+          userId: true,
+        },
       });
 
       // Clear profile cache for each user

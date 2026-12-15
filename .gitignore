@@ -4,6 +4,8 @@
 node_modules/
 /.pnp
 .pnp.js
+# Local Node 24 toolchain for running the upgraded TypeScript/ESLint tooling
+.node24/
 
 # testing
 **/coverage
