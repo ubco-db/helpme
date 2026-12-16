@@ -332,6 +332,11 @@ describe('CanvasLMSAdapter Classic quiz grading', () => {
           ],
         });
       }
+      if (url.pathname.endsWith('/users')) {
+        return response([
+          { id: 5, name: 'Student Five', email: 'student5@example.com' },
+        ]);
+      }
       if (url.pathname.endsWith('/assignments/700/submissions')) {
         return response([
           {
@@ -372,7 +377,12 @@ describe('CanvasLMSAdapter Classic quiz grading', () => {
       {
         quizSubmissionId: 1002,
         userId: 5,
+        user: {
+          name: 'Student Five',
+          email: 'student5@example.com',
+        },
         attempt: 1,
+        submittedAt: null,
         postedAt: null,
         excused: false,
         readable: true,
@@ -411,6 +421,9 @@ describe('CanvasLMSAdapter Classic quiz grading', () => {
             ],
           });
         }
+        if (url.pathname.endsWith('/users')) {
+          return response([]);
+        }
         if (url.pathname.endsWith('/assignments/700/submissions')) {
           return response([assignmentSubmission]);
         }
@@ -442,6 +455,9 @@ describe('CanvasLMSAdapter Classic quiz grading', () => {
             },
           ],
         });
+      }
+      if (url.pathname.endsWith('/users')) {
+        return response([]);
       }
       if (url.pathname.endsWith('/assignments/700/submissions')) {
         return response([

@@ -46,6 +46,7 @@ import { LMSAccessTokenModel } from './lms-access-token.entity';
 import { pick } from 'lodash';
 import { LMSAuthStateModel } from './lms-auth-state.entity';
 import { getFetchErrorMessage } from 'utils';
+import { In } from 'typeorm';
 
 export enum LMSGet {
   Course,
@@ -206,7 +207,23 @@ export class LMSIntegrationService {
         organizationIntegration,
       }).save();
       id = token.id;
-      return await token.encryptToken(raw);
+      const encrypted = await token.encryptToken(raw);
+      // Canvas developer keys can be configured to replace a user's previous
+      // tokens when they re-authorize. HelpMe may have linked other courses to
+      // those now-dead tokens, so move every course to the new one. This is
+      // best-effort: a failure here must not discard the freshly issued token.
+      try {
+        await this.consolidateAccessTokens(
+          encrypted,
+          user,
+          organizationIntegration,
+        );
+      } catch (error) {
+        console.error(
+          `Could not move course integrations to the new LMS token: ${(error as Error).message}`,
+        );
+      }
+      return encrypted;
     } catch (err) {
       if (id) {
         await LMSAccessTokenModel.delete({
@@ -215,6 +232,48 @@ export class LMSIntegrationService {
       }
       throw err;
     }
+  }
+
+  /**
+   * A user normally has one access token per LMS organization integration. After
+   * a re-authorization, repoint any courses that still reference an older token
+   * to the new token and remove the old rows. Without this, a Canvas "replace
+   * tokens" setting (or a manual revocation during re-auth) leaves those courses
+   * with a refresh token Canvas no longer recognizes.
+   */
+  private async consolidateAccessTokens(
+    token: LMSAccessTokenModel,
+    user: UserModel,
+    organizationIntegration: LMSOrganizationIntegrationModel,
+  ): Promise<void> {
+    const previousTokens = (
+      await LMSAccessTokenModel.find({
+        where: {
+          user: { id: user.id },
+          organizationIntegration: {
+            organizationId: organizationIntegration.organizationId,
+            apiPlatform: organizationIntegration.apiPlatform,
+          },
+        },
+        relations: { organizationIntegration: true },
+      })
+    ).filter((candidate) => candidate.id !== token.id);
+    if (previousTokens.length === 0) {
+      return;
+    }
+    await LMSCourseIntegrationModel.update(
+      { accessTokenId: In(previousTokens.map((candidate) => candidate.id)) },
+      { accessTokenId: token.id },
+    );
+    for (const previous of previousTokens) {
+      try {
+        // The token may already be dead; logoutAuth treats that as success.
+        await AbstractLMSAdapter.logoutAuth(previous);
+      } catch (_ignored) {
+        // The local row still needs to go; an orphaned Canvas token is harmless.
+      }
+    }
+    await LMSAccessTokenModel.remove(previousTokens);
   }
 
   public async destroyAccessToken(token: LMSAccessTokenModel) {
