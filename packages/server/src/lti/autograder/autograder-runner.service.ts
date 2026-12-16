@@ -142,7 +142,12 @@ export class AutograderRunnerService {
         runId: run.id,
         quizSubmissionId: attempt.quizSubmissionId,
         canvasUserId: attempt.userId,
+        canvasUserName: attempt.user?.name ?? null,
+        canvasUserEmail: attempt.user?.email ?? null,
         attemptNumber: attempt.attempt,
+        canvasSubmittedAt: attempt.submittedAt
+          ? new Date(attempt.submittedAt)
+          : null,
         status: AutograderAttemptStatus.Pending,
         readable: attempt.readable,
         questions,
@@ -308,6 +313,14 @@ export class AutograderRunnerService {
       (question) => question.status === AutograderQuestionStatus.Graded,
     );
     if (gradedQuestions.length === 0) {
+      return;
+    }
+    // Only an explicit false disables Canvas writes. Older fixtures and rows
+    // that predate the option behave exactly as before.
+    if (run.writeToCanvas === false) {
+      // CSV-only runs finalize the same in-memory grades without touching
+      // Canvas. The report's export endpoint renders them as a downloadable CSV.
+      this.markPosted(gradedQuestions);
       return;
     }
     const questions: Parameters<

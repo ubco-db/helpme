@@ -64,7 +64,12 @@ function canvasAttempt(): LMSClassicAttempt {
   return {
     quizSubmissionId: 500,
     userId: 42,
+    user: {
+      name: 'Canvas Student',
+      email: 'canvas.student@example.com',
+    },
     attempt: 1,
+    submittedAt: '2026-01-01T12:00:00.000Z',
     postedAt: null,
     excused: false,
     readable: true,
@@ -143,6 +148,11 @@ function harness(
         structuredClone(item);
       return item;
     }),
+    listLatestFeedbackForCourseQuestions: jest.fn().mockResolvedValue([]),
+    listFeedbackUsageSummariesForCourseQuestions: jest
+      .fn()
+      .mockResolvedValue([]),
+    findHelpMeUserIdsByEmails: jest.fn().mockResolvedValue(new Map()),
     isRunCancelled: jest.fn(
       async () => runModel.status === AutograderRunStatus.Cancelled,
     ),
@@ -182,6 +192,20 @@ function reportService(store: AutograderStore): AutograderService {
 }
 
 describe('AutograderRunnerService', () => {
+  it('stores the Canvas profile captured during discovery', async () => {
+    const { runner, attempts } = harness(
+      jest.fn().mockResolvedValue(evaluation(4)),
+    );
+
+    await runner.run(7);
+
+    expect(attempts[0]).toMatchObject({
+      canvasUserName: 'Canvas Student',
+      canvasUserEmail: 'canvas.student@example.com',
+      canvasSubmittedAt: new Date('2026-01-01T12:00:00.000Z'),
+    });
+  });
+
   it('does not show the recovery marker as a failure during an active write', async () => {
     const { runner, adapter, store } = harness(
       jest.fn().mockResolvedValue(evaluation(4)),
@@ -373,6 +397,32 @@ describe('AutograderRunnerService', () => {
         (item) => item.status === AutograderQuestionStatus.Written,
       ),
     ).toBe(true);
+  });
+
+  it('grades without writing to Canvas when the run is CSV-only', async () => {
+    const evaluate = jest
+      .fn()
+      .mockResolvedValueOnce(evaluation(4))
+      .mockResolvedValueOnce(evaluation(3));
+    const { runner, attempts, adapter, store } = harness(evaluate, {
+      run: { writeToCanvas: false },
+    });
+
+    await runner.run(7);
+
+    expect(adapter.putClassicAttemptGrades).not.toHaveBeenCalled();
+    expect(adapter.putSubmissionComment).not.toHaveBeenCalled();
+    expect(attempts[0].status).toBe(AutograderAttemptStatus.Prefilled);
+    expect(
+      attempts[0].questions.every(
+        (item) => item.status === AutograderQuestionStatus.Written,
+      ),
+    ).toBe(true);
+    const report = await reportService(
+      store as unknown as AutograderStore,
+    ).getReport(3, 7);
+    expect(report.run.writeToCanvas).toBe(false);
+    expect(report.run.counts.written).toBe(2);
   });
 
   it('writes nothing when any question cannot be graded', async () => {

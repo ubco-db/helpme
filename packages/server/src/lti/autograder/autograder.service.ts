@@ -11,10 +11,13 @@ import {
   AutograderAttemptStatus,
   AutograderErrorRecord,
   AutograderFlagRecord,
+  AutograderGradeExportRow,
   AutograderQuestionSnapshot,
   AutograderQuestionStatus,
+  AutograderQuestionWork,
   AutograderQuizOption,
   AutograderRunCounts,
+  AutograderRunPreview,
   AutograderRunReport,
   AutograderRunStatus,
   AutograderRunSummary,
@@ -31,6 +34,10 @@ import { EmbeddableQuestionModel } from '../embeddable-question/embeddable-quest
 import { AutograderRunModel } from './autograder-run.entity';
 import { AutograderAttemptModel } from './autograder-attempt.entity';
 import { AutograderStore } from './autograder.store';
+import {
+  buildFeedbackComparisons,
+  type FeedbackComparisonResult,
+} from './autograder-feedback';
 import { MANUAL_POSTING_REQUIRED_MESSAGE } from './autograder.messages';
 import type {
   AbstractLMSAdapter,
@@ -146,6 +153,7 @@ export class AutograderService {
 
     const regradeSubmissions = params.regradeSubmissions ?? false;
     const includePostedGrades = params.includePostedGrades ?? false;
+    const writeToCanvas = params.writeToCanvas ?? true;
     if (includePostedGrades && !regradeSubmissions) {
       throw new BadRequestException(
         'Include submissions with posted grades requires Regrade submissions to be checked.',
@@ -178,7 +186,8 @@ export class AutograderService {
     if (quiz.blockingReason) {
       throw new BadRequestException(quiz.blockingReason);
     }
-    if (!quiz.postManually) {
+    // CSV-only runs never touch Canvas, so manual posting is irrelevant.
+    if (writeToCanvas && !quiz.postManually) {
       throw new BadRequestException(MANUAL_POSTING_REQUIRED_MESSAGE);
     }
     if (quiz.assignmentId === null || quiz.speedGraderUrl === null) {
@@ -204,11 +213,161 @@ export class AutograderService {
       createdByUserId: userId,
       regradeSubmissions,
       includePostedGrades,
+      writeToCanvas,
       questionSnapshots: resolved.questions,
       completedAt: null,
     });
     await this.enqueue(run.id);
     return { ...(await this.buildSummary(run)), resumed: false };
+  }
+
+  /**
+   * Read-only Canvas inspection used by the confirmation dialog. It mirrors the
+   * runner's eligibility and skip rules so the counts match what will happen.
+   */
+  async previewRun(
+    courseId: number,
+    params: StartAutograderRunParams,
+  ): Promise<AutograderRunPreview> {
+    const adapter = await this.getAdapter(courseId);
+    const result = await adapter.getClassicQuizCatalog(params.canvasQuizId);
+    if (result.status !== LMSApiResponseStatus.Success) {
+      throw new BadRequestException(result.message ?? result.status);
+    }
+    const quiz = result.quizzes.find(
+      (candidate) => candidate.quizId === params.canvasQuizId,
+    );
+    if (!quiz) {
+      throw new BadRequestException(
+        'The selected Canvas quiz was not found in this course, or it is not a Classic quiz.',
+      );
+    }
+    if (quiz.blockingReason) {
+      throw new BadRequestException(quiz.blockingReason);
+    }
+    if (quiz.assignmentId === null) {
+      throw new BadRequestException(
+        'This Canvas quiz has no graded assignment, so it cannot be autograded.',
+      );
+    }
+    const resolved = await this.resolveQuestions(courseId, quiz);
+    if (resolved.status === 'error') {
+      throw new BadRequestException(resolved.error);
+    }
+    const snapshots = await adapter.getClassicAttemptSnapshots({
+      quizId: quiz.quizId,
+      assignmentId: quiz.assignmentId,
+    });
+    if (
+      snapshots.status !== LMSApiResponseStatus.Success ||
+      !snapshots.snapshot
+    ) {
+      throw new BadRequestException(snapshots.message ?? snapshots.status);
+    }
+
+    const regradeSubmissions = params.regradeSubmissions ?? false;
+    const includePostedGrades = params.includePostedGrades ?? false;
+    const canvasUserIds = new Set<number>();
+    let attempts = 0;
+    let existingGrades = 0;
+    let existingComments = 0;
+    let gradesToWrite = 0;
+    let unreadableAttempts = 0;
+    for (const attempt of snapshots.snapshot.attempts) {
+      if (attempt.excused) continue;
+      // Match the runner: posted attempts are excluded unless explicitly allowed.
+      if (attempt.postedAt != null && !includePostedGrades) continue;
+      attempts += 1;
+      canvasUserIds.add(attempt.userId);
+      if (!attempt.readable) {
+        unreadableAttempts += 1;
+        continue;
+      }
+      for (const question of resolved.questions) {
+        const answer = attempt.answers.find(
+          (candidate) => candidate.questionId === question.canvasQuestionId,
+        );
+        if (!answer) continue;
+        const hasExisting =
+          answer.points != null || (answer.comment ?? '').trim() !== '';
+        if (answer.points != null) existingGrades += 1;
+        if ((answer.comment ?? '').trim() !== '') existingComments += 1;
+        if (hasExisting && !regradeSubmissions) continue;
+        gradesToWrite += 1;
+      }
+    }
+
+    return {
+      quizTitle: quiz.title,
+      writeToCanvas: params.writeToCanvas ?? true,
+      attempts,
+      students: canvasUserIds.size,
+      questionsPerAttempt: resolved.questions.length,
+      existingGrades,
+      existingComments,
+      gradesToWrite,
+      unreadableAttempts,
+    };
+  }
+
+  /** Every grade/comment this run produced, for the downloadable CSV. */
+  async getGradeExport(
+    courseId: number,
+    runId: number,
+  ): Promise<AutograderGradeExportRow[]> {
+    const run = await this.findRunForCourse(courseId, runId);
+    const attempts = await this.store.listAttempts(run.id);
+    const latestAttemptByUser = new Map<number, number>();
+    for (const attempt of attempts) {
+      latestAttemptByUser.set(
+        attempt.canvasUserId,
+        Math.max(
+          latestAttemptByUser.get(attempt.canvasUserId) ?? 0,
+          attempt.attemptNumber,
+        ),
+      );
+    }
+
+    const rows = attempts.flatMap((attempt) =>
+      attempt.questions
+        .filter(
+          (
+            question,
+          ): question is AutograderQuestionWork & {
+            score: number;
+            comment: string;
+          } =>
+            (question.status === AutograderQuestionStatus.Graded ||
+              question.status === AutograderQuestionStatus.Written) &&
+            question.score !== null &&
+            question.comment !== null,
+        )
+        .map((question) => ({
+          studentName: attempt.canvasUserName,
+          studentEmail: attempt.canvasUserEmail,
+          canvasUserId: attempt.canvasUserId,
+          quizSubmissionId: attempt.quizSubmissionId,
+          attemptNumber: attempt.attemptNumber,
+          isLatestAttempt:
+            latestAttemptByUser.get(attempt.canvasUserId) ===
+            attempt.attemptNumber,
+          position: question.position,
+          canvasQuestionId: question.canvasQuestionId,
+          embeddableQuestionId: question.embeddableQuestionId,
+          score: question.score,
+          maxScore: question.maxScore,
+          comment: question.comment,
+          answer: question.answer,
+          humanReviewReason: question.humanReviewReason,
+        })),
+    );
+
+    return rows.sort(
+      (left, right) =>
+        left.canvasUserId - right.canvasUserId ||
+        left.attemptNumber - right.attemptNumber ||
+        left.position - right.position,
+    );
   }
 
   private async getAdapter(courseId: number): Promise<AbstractLMSAdapter> {
@@ -333,15 +492,122 @@ export class AutograderService {
     const run = await this.findRunForCourse(courseId, runId);
     const attempts = await this.store.listAttempts(run.id);
     const errors = this.errorRecords(attempts, run.status);
+    const studentNames = this.studentNames(attempts);
+    // Feedback matching reads historical feedback and identities. The UI hides
+    // the comparison until the run stops, so polling an active run should not
+    // pay for that work every couple of seconds.
+    const feedback =
+      run.status === AutograderRunStatus.Running
+        ? this.emptyFeedbackComparison(attempts)
+        : await this.feedbackComparison(run.courseId, attempts, studentNames);
     return {
       run: this.toSummary(run, attempts, errors),
       errors,
-      flags: this.flagRecords(attempts),
+      flags: this.flagRecords(attempts, studentNames),
+      feedbackComparisons: feedback.comparisons,
+      feedbackCoverage: feedback.coverage,
+      feedbackOutcomePoints: feedback.outcomePoints,
+      feedbackOutcomeComparison: feedback.outcomeComparison,
     };
+  }
+
+  private studentNames(
+    attempts: AutograderAttemptModel[],
+  ): Map<number, string> {
+    const names = new Map<number, string>();
+    for (const attempt of attempts) {
+      const name =
+        attempt.canvasUserName?.trim() || attempt.canvasUserEmail?.trim();
+      if (name && !names.has(attempt.canvasUserId)) {
+        names.set(attempt.canvasUserId, name);
+      }
+    }
+    return names;
+  }
+
+  private emptyFeedbackComparison(
+    attempts: AutograderAttemptModel[],
+  ): FeedbackComparisonResult {
+    return {
+      comparisons: [],
+      outcomePoints: [],
+      outcomeComparison: {
+        usedFeedback: { students: 0, averageScorePercent: null },
+        noFeedback: { students: 0, averageScorePercent: null },
+      },
+      coverage: {
+        compared: 0,
+        matches: 0,
+        mismatches: 0,
+        missingFeedback: 0,
+        unmatchedQuestions: 0,
+        studentsInRun: new Set(attempts.map((attempt) => attempt.canvasUserId))
+          .size,
+        matchedStudents: 0,
+        studentsWithFeedback: 0,
+        studentsWithoutFeedback: 0,
+        studentsUsedFeedbackBeforeSubmission: 0,
+      },
+    };
+  }
+
+  private async feedbackComparison(
+    courseId: number,
+    attempts: AutograderAttemptModel[],
+    studentNames: Map<number, string>,
+  ): Promise<FeedbackComparisonResult> {
+    const questionIds = [
+      ...new Set(
+        attempts.flatMap((attempt) =>
+          attempt.questions.map((question) => question.embeddableQuestionId),
+        ),
+      ),
+    ];
+    const emails = [
+      ...new Set(
+        attempts.flatMap((attempt) =>
+          attempt.canvasUserEmail ? [attempt.canvasUserEmail] : [],
+        ),
+      ),
+    ];
+    const [latestFeedback, feedbackSummaries, helpMeUserIdByEmail] =
+      await Promise.all([
+        this.store.listLatestFeedbackForCourseQuestions(courseId, questionIds),
+        this.store.listFeedbackUsageSummariesForCourseQuestions(
+          courseId,
+          questionIds,
+        ),
+        this.store.findHelpMeUserIdsByEmails(emails),
+      ]);
+    const helpMeUserIdByCanvasUserId = new Map<number, number>();
+    for (const attempt of attempts) {
+      const email = attempt.canvasUserEmail?.trim().toLowerCase();
+      const helpMeUserId = email ? helpMeUserIdByEmail.get(email) : undefined;
+      if (helpMeUserId !== undefined) {
+        helpMeUserIdByCanvasUserId.set(attempt.canvasUserId, helpMeUserId);
+      }
+    }
+    const feedbackUsesByUserQuestion = new Map<string, number>();
+    const firstFeedbackAtByUserQuestion = new Map<string, Date>();
+    for (const summary of feedbackSummaries) {
+      const key = `${summary.userId}:${summary.questionId}`;
+      feedbackUsesByUserQuestion.set(key, summary.uses);
+      firstFeedbackAtByUserQuestion.set(key, summary.firstFeedbackAt);
+    }
+
+    return buildFeedbackComparisons({
+      attempts,
+      latestFeedback,
+      helpMeUserIdByCanvasUserId,
+      studentNameByCanvasUserId: studentNames,
+      feedbackUsesByUserQuestion,
+      firstFeedbackAtByUserQuestion,
+    });
   }
 
   private flagRecords(
     attempts: AutograderAttemptModel[],
+    studentNames: Map<number, string>,
   ): AutograderFlagRecord[] {
     return attempts.flatMap((attempt) =>
       attempt.questions.flatMap((question) =>
@@ -353,6 +619,9 @@ export class AutograderService {
                 position: question.position,
                 canvasQuestionId: question.canvasQuestionId,
                 reason: question.humanReviewReason,
+                studentName:
+                  studentNames.get(attempt.canvasUserId) ??
+                  attempt.canvasUserName,
               },
             ]
           : [],
@@ -418,6 +687,7 @@ export class AutograderService {
       speedGraderUrl: run.speedGraderUrl,
       regradeSubmissions: run.regradeSubmissions,
       includePostedGrades: run.includePostedGrades,
+      writeToCanvas: run.writeToCanvas,
       createdAt: run.createdAt.toISOString(),
       completedAt: run.completedAt ? run.completedAt.toISOString() : null,
       counts: this.counts(attempts, errors),

@@ -2,6 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AutograderRunStatus } from '@koh/common';
 import { AutograderRunModel } from './autograder-run.entity';
 import { AutograderAttemptModel } from './autograder-attempt.entity';
+import { EmbeddableQuestionFeedbackModel } from '../embeddable-question/embeddable-question-feedback.entity';
+import { UserModel } from '../../profile/user.entity';
+import { UserLtiIdentityModel } from '../user_lti_identity.entity';
 
 /**
  * Arbitrary but stable key for the PostgreSQL advisory lock namespace. The
@@ -190,6 +193,124 @@ export class AutograderStore {
     attempt: AutograderAttemptModel,
   ): Promise<AutograderAttemptModel> {
     return attempt.save();
+  }
+
+  /**
+   * The most recent embeddable-question feedback for every student/question in
+   * a course. Postgres `DISTINCT ON` keeps this to one row per pair, so a
+   * report poll does not load every historical attempt.
+   */
+  async listLatestFeedbackForCourseQuestions(
+    courseId: number,
+    questionIds: number[],
+  ): Promise<EmbeddableQuestionFeedbackModel[]> {
+    if (questionIds.length === 0) {
+      return [];
+    }
+    return EmbeddableQuestionFeedbackModel.createQueryBuilder('feedback')
+      .distinctOn(['feedback.userId', 'feedback.questionId'])
+      .where('feedback.courseId = :courseId', { courseId })
+      .andWhere('feedback.questionId IN (:...questionIds)', { questionIds })
+      .orderBy('feedback.userId', 'ASC')
+      .addOrderBy('feedback.questionId', 'ASC')
+      .addOrderBy('feedback.createdAt', 'DESC')
+      .addOrderBy('feedback.id', 'DESC')
+      .getMany();
+  }
+
+  /**
+   * Total feedback uses and the first feedback timestamp per student/question.
+   * The report uses the count for the practice-vs-score chart and the first
+   * timestamp to tell whether feedback existed before the Canvas submission.
+   */
+  async listFeedbackUsageSummariesForCourseQuestions(
+    courseId: number,
+    questionIds: number[],
+  ): Promise<
+    {
+      userId: number;
+      questionId: number;
+      uses: number;
+      firstFeedbackAt: Date;
+    }[]
+  > {
+    if (questionIds.length === 0) {
+      return [];
+    }
+    const rows = await EmbeddableQuestionFeedbackModel.createQueryBuilder(
+      'feedback',
+    )
+      .select('feedback.userId', 'userId')
+      .addSelect('feedback.questionId', 'questionId')
+      .addSelect('COUNT(*)', 'uses')
+      .addSelect('MIN(feedback.createdAt)', 'firstFeedbackAt')
+      .where('feedback.courseId = :courseId', { courseId })
+      .andWhere('feedback.questionId IN (:...questionIds)', { questionIds })
+      .groupBy('feedback.userId')
+      .addGroupBy('feedback.questionId')
+      .orderBy('feedback.userId', 'ASC')
+      .addOrderBy('feedback.questionId', 'ASC')
+      .getRawMany<{
+        userId: number;
+        questionId: number;
+        uses: string;
+        firstFeedbackAt: Date;
+      }>();
+    return rows.map((row) => ({
+      userId: row.userId,
+      questionId: row.questionId,
+      uses: Number(row.uses),
+      firstFeedbackAt: row.firstFeedbackAt,
+    }));
+  }
+
+  /**
+   * Resolve Canvas emails to HelpMe users. Both the account email and the LTI
+   * launch email are considered because a student can register with a
+   * different HelpMe email than the one Canvas sends with an LTI launch.
+   * Contains matching is case-insensitive.
+   */
+  async findHelpMeUserIdsByEmails(
+    emails: string[],
+  ): Promise<Map<string, number>> {
+    const normalized = [
+      ...new Set(
+        emails.map((email) => email.trim().toLowerCase()).filter(Boolean),
+      ),
+    ];
+    const result = new Map<string, number>();
+    if (normalized.length === 0) {
+      return result;
+    }
+
+    const users = await UserModel.createQueryBuilder('user_model')
+      .where('LOWER(user_model.email) IN (:...emails)', { emails: normalized })
+      .orderBy('user_model.id', 'ASC')
+      .getMany();
+    for (const user of users) {
+      const email = user.email.trim().toLowerCase();
+      if (!result.has(email)) {
+        result.set(email, user.id);
+      }
+    }
+
+    const identities = await UserLtiIdentityModel.createQueryBuilder('identity')
+      .where('LOWER(identity.ltiEmail) IN (:...emails)', {
+        emails: normalized,
+      })
+      .orderBy('identity.userId', 'ASC')
+      .getMany();
+    for (const identity of identities) {
+      if (!identity.ltiEmail) {
+        continue;
+      }
+      const email = identity.ltiEmail.trim().toLowerCase();
+      if (!result.has(email)) {
+        result.set(email, identity.userId);
+      }
+    }
+
+    return result;
   }
 }
 
