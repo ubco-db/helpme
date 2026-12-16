@@ -13,6 +13,7 @@ import {
   message,
 } from 'antd'
 import {
+  BarChartOutlined,
   CopyOutlined,
   DeleteOutlined,
   EditOutlined,
@@ -193,13 +194,21 @@ export default function EmbeddableQuestionsPage(): ReactElement {
         title: 'whitespace-normal',
       }}
       extra={
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => openQuestionForm()}
-        >
-          Create Question
-        </Button>
+        <Space wrap>
+          <Button
+            icon={<BarChartOutlined />}
+            href={`/course/${courseId}/insights/embeddable_questions`}
+          >
+            View usage
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => openQuestionForm()}
+          >
+            Create Question
+          </Button>
+        </Space>
       }
     >
       <p className="mb-2 text-gray-600">

@@ -5,7 +5,9 @@ import type {
   AllStudentAssignmentProgress,
   AsyncQuestionCommentEndorseParams,
   AsyncQuestionCommentParams,
+  AutograderGradeExportRow,
   AutograderQuizOption,
+  AutograderRunPreview,
   AutograderRunReport,
   AutograderRunSummary,
   BatchCourseCloneAttributes,
@@ -41,6 +43,9 @@ import type {
   EditCourseInfoParams,
   EmbeddableQuestion,
   EmbeddableQuestionFeedback,
+  EmbeddableQuestionUsageExportRow,
+  EmbeddableQuestionUsageInsights,
+  ReasonClusterResult,
   StudentEmbeddableQuestion,
   UpsertEmbeddableQuestionParams,
   AssignmentFeedbackExtractTextResponse,
@@ -165,11 +170,13 @@ import {
 import type {
   AxiosError,
   AxiosInstance,
+  AxiosRequestConfig,
   AxiosResponse,
   Method,
   AxiosProgressEvent,
 } from 'axios';
 import Axios from 'axios';
+import { apiRequestQueue } from './requestQueue';
 import type { ClassConstructor } from 'class-transformer';
 import { plainToInstance } from 'class-transformer';
 import * as Sentry from '@sentry/nextjs';
@@ -217,7 +224,7 @@ export class APIClient {
   ): Promise<T> {
     const headers = this.authToken ? { cookie: this.authToken } : undefined;
     const res = (
-      await this.axios.request({
+      await this.send({
         method,
         url,
         data: body,
@@ -247,13 +254,37 @@ export class APIClient {
     params?: any,
   ): Promise<AxiosResponse> {
     const headers = this.authToken ? { cookie: this.authToken } : undefined;
-    return await this.axios.request({
+    return await this.send({
       method,
       url,
       data: body,
       params,
       headers,
     });
+  }
+
+  /**
+   * Send through the shared queue so a dashboard with many charts cannot burst
+   * past the server's per-IP throttle. A 429 means the request was rejected
+   * before it was handled, so retrying any method is safe; respect Retry-After.
+   */
+  private async send(config: AxiosRequestConfig): Promise<AxiosResponse> {
+    const maxRetries = 2;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await apiRequestQueue.schedule(() => this.axios.request(config));
+      } catch (error) {
+        const status = Axios.isAxiosError(error)
+          ? error.response?.status
+          : undefined;
+        if (status !== 429 || attempt >= maxRetries) {
+          throw error;
+        }
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs(error, attempt)),
+        );
+      }
+    }
   }
 
   login = {
@@ -1934,6 +1965,44 @@ export class APIClient {
           'DELETE',
           `/api/v1/lti/embeddable-question/${courseId}/${questionId}`,
         ),
+      getUsageInsights: async (
+        courseId: number,
+        excludeSingleUseStudents: boolean,
+      ): Promise<EmbeddableQuestionUsageInsights> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable-question/${courseId}/usage/insights`,
+          undefined,
+          undefined,
+          { excludeSingleUseStudents },
+        ),
+      getUsageExport: async (
+        courseId: number,
+        includePersonalInfo: boolean,
+      ): Promise<EmbeddableQuestionUsageExportRow[]> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable-question/${courseId}/usage/export`,
+          undefined,
+          undefined,
+          { includePersonalInfo },
+        ),
+      /**
+       * Semantically cluster a question's feedback reasons. The server lazily
+       * backfills missing sentence embeddings, so the first request can take a
+       * while; later requests are fast.
+       */
+      getReasonClusters: async (
+        courseId: number,
+        questionId: number,
+      ): Promise<ReasonClusterResult> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable-question/${courseId}/usage/reason-clusters`,
+          undefined,
+          undefined,
+          { questionId },
+        ),
     },
     autograder: {
       getQuizzes: async (courseId: number): Promise<AutograderQuizOption[]> =>
@@ -1952,6 +2021,24 @@ export class APIClient {
           `/api/v1/lti/embeddable/autograder/${courseId}/runs`,
           undefined,
           params,
+        ),
+      getPreview: async (
+        courseId: number,
+        params: StartAutograderRunParams,
+      ): Promise<AutograderRunPreview> =>
+        this.req(
+          'POST',
+          `/api/v1/lti/embeddable/autograder/${courseId}/runs/preview`,
+          undefined,
+          params,
+        ),
+      getGrades: async (
+        courseId: number,
+        runId: number,
+      ): Promise<AutograderGradeExportRow[]> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable/autograder/${courseId}/runs/${runId}/grades`,
         ),
       getReport: async (
         courseId: number,
@@ -2006,4 +2093,16 @@ export async function fetchUserDetails(
         onFinally();
       }
     });
+}
+
+/** Backoff for a 429. Numeric Retry-After is respected up to five seconds. */
+function retryDelayMs(error: unknown, attempt: number): number {
+  if (Axios.isAxiosError(error)) {
+    const raw = error.response?.headers?.['retry-after'];
+    const seconds = typeof raw === 'string' ? Number(raw) : Number.NaN;
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return Math.min(seconds * 1000, 5000);
+    }
+  }
+  return 750 * (attempt + 1);
 }
