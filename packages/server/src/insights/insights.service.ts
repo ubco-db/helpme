@@ -59,6 +59,7 @@ export class InsightsService {
         insightType,
         insightCategory,
         allowedFilters,
+        requiredFeatures,
       } = INSIGHTS_MAP[insightName];
       return {
         ...obj,
@@ -68,6 +69,7 @@ export class InsightsService {
           insightType,
           insightCategory,
           allowedFilters,
+          requiredFeatures,
         },
       };
     }, {});

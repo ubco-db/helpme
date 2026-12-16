@@ -204,6 +204,7 @@ export const TotalQuestionsAsked: InsightObject = {
   insightType: InsightType.Value,
   insightCategory: 'Questions',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ValueOutputType> {
     return await addFilters({
       query: QuestionModel.createQueryBuilder().select(),
@@ -222,6 +223,7 @@ export const MostActiveStudents: InsightObject = {
   insightType: InsightType.Table,
   insightCategory: 'Tool_Usage_Statistics',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters, cacheManager }): Promise<TableOutputType> {
     const dataSource = await getCachedActiveStudents(
       cacheManager,
@@ -398,6 +400,7 @@ export const MedianWaitTime: InsightObject = {
   insightType: InsightType.Value,
   insightCategory: 'Tool_Usage_Statistics',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ValueOutputType> {
     const questions = await addFilters({
       query: QuestionModel.createQueryBuilder()
@@ -426,6 +429,7 @@ export const AverageTimesByWeekDay: InsightObject = {
   insightType: InsightType.Chart,
   insightCategory: 'Queues',
   allowedFilters: ['courseId', 'timeframe', 'queues'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ChartOutputType> {
     type WaitTimesByDay = {
       avgWaitTime: number;
@@ -487,6 +491,7 @@ export const MostActiveTimes: InsightObject = {
   insightType: InsightType.GanttChart,
   insightCategory: 'Queues',
   allowedFilters: ['courseId', 'timeframe', 'queues'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<GanttChartOutputType> {
     type ActiveTimes = {
       quarterTime: number;
@@ -546,6 +551,7 @@ export const MedianHelpingTime: InsightObject = {
   insightType: InsightType.Value,
   insightCategory: 'Queues',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ValueOutputType> {
     const questions = await addFilters({
       query: QuestionModel.createQueryBuilder()
@@ -591,6 +597,7 @@ export const QuestionToStudentRatio: InsightObject = {
   insightType: InsightType.Value,
   insightCategory: 'Tool_Usage_Statistics',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['queueEnabled'],
   async compute(args): Promise<ValueOutputType> {
     const totalQuestions = await TotalQuestionsAsked.compute(args);
     const totalStudents = await TotalStudents.compute(args);
@@ -814,6 +821,7 @@ export const HumanVsChatbot: InsightObject = {
   insightType: InsightType.Chart,
   insightCategory: 'Chatbot',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['asyncQueueEnabled'],
   async compute({ insightFilters }): Promise<ChartOutputType> {
     type HumanVsChatbotData = {
       answered: string;
@@ -883,6 +891,7 @@ export const HumanVsChatbotVotes: InsightObject = {
   insightType: InsightType.Chart,
   insightCategory: 'Chatbot',
   allowedFilters: ['courseId', 'timeframe'],
+  requiredFeatures: ['asyncQueueEnabled'],
   async compute({ insightFilters }): Promise<ChartOutputType> {
     type HumanVsChatbotData = {
       totalScore: string;
@@ -978,6 +987,7 @@ export const StaffWorkload: InsightObject = {
   insightType: InsightType.MultipleGanttChart,
   insightCategory: 'Staff',
   allowedFilters: ['courseId', 'timeframe', 'queues', 'staff', 'role'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<MultipleGanttChartOutputType> {
     type HelpedQuestions = {
       quarterTime: number;
@@ -1061,6 +1071,7 @@ export const StaffEfficiency: InsightObject = {
   insightType: InsightType.Chart,
   insightCategory: 'Staff',
   allowedFilters: ['courseId', 'timeframe', 'queues', 'staff', 'role'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ChartOutputType> {
     type WaitTimesByTA = {
       avgWaitTime: number;
@@ -1132,6 +1143,7 @@ export const StaffTotalHelped: InsightObject = {
   insightType: InsightType.Chart,
   insightCategory: 'Staff',
   allowedFilters: ['courseId', 'timeframe', 'staff', 'role'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ChartOutputType> {
     const questions = await addFilters({
       query: QuestionModel.createQueryBuilder()
@@ -1244,6 +1256,7 @@ export const StaffQuestionTimesByDay: InsightObject = {
   insightType: InsightType.MultipleGanttChart,
   insightCategory: 'Staff',
   allowedFilters: ['courseId', 'timeframe', 'queues', 'staff', 'role'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<MultipleGanttChartOutputType> {
     type HelpedQuestions = {
       quarterTime: number;
@@ -1337,6 +1350,7 @@ export const QuestionTypesOverTime: InsightObject = {
   insightType: InsightType.Chart,
   insightCategory: 'Questions',
   allowedFilters: ['courseId', 'timeframe', 'queues'],
+  requiredFeatures: ['queueEnabled'],
   async compute({ insightFilters }): Promise<ChartOutputType> {
     type questionTypeDated = {
       questionId: number;
