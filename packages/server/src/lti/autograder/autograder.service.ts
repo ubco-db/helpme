@@ -742,6 +742,8 @@ export class AutograderService {
           source: 'question',
           quizSubmissionId: attempt.quizSubmissionId,
           attemptNumber: attempt.attemptNumber,
+          studentName:
+            attempt.canvasUserName ?? attempt.canvasUserEmail ?? null,
           position: question.position,
           canvasQuestionId: question.canvasQuestionId,
           status: question.status,
@@ -753,6 +755,8 @@ export class AutograderService {
           source: 'attempt',
           quizSubmissionId: attempt.quizSubmissionId,
           attemptNumber: attempt.attemptNumber,
+          studentName:
+            attempt.canvasUserName ?? attempt.canvasUserEmail ?? null,
           position: null,
           canvasQuestionId: null,
           status: AutograderQuestionStatus.Error,

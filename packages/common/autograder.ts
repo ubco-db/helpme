@@ -219,6 +219,8 @@ export interface AutograderQuestionWork {
 interface AutograderErrorBase {
   quizSubmissionId: number;
   attemptNumber: number;
+  /** Canvas display name of the student, when the run captured it. */
+  studentName: string | null;
   error: string | null;
   status: AutograderQuestionStatus.Error;
 }

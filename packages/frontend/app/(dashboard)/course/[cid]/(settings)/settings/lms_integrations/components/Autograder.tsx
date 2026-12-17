@@ -547,6 +547,15 @@ export default function AutograderPage({
       `${flag.quizSubmissionId}:${flag.attemptNumber}:${flag.position}`,
     )
   }
+  for (const error of report?.errors ?? []) {
+    addReviewItem(
+      error.studentName,
+      `Submission ${error.quizSubmissionId}`,
+      `${error.quizSubmissionId}:${error.attemptNumber}:${
+        error.position ?? 'attempt'
+      }`,
+    )
+  }
   for (const mismatch of feedbackMismatches) {
     addReviewItem(
       mismatch.studentName,
@@ -559,7 +568,10 @@ export default function AutograderPage({
     (left, right) => right[1] - left[1] || left[0].localeCompare(right[0]),
   )
   const total = counts?.questions ?? 0
-  const done = (counts?.written ?? 0) + (counts?.skipped ?? 0)
+  // Errors and skips are terminal states too; otherwise a finished run with
+  // errors looks stuck at less than 100%.
+  const done =
+    (counts?.written ?? 0) + (counts?.skipped ?? 0) + (counts?.errors ?? 0)
   const percent = total ? Math.min(100, Math.round((done / total) * 100)) : 0
   const loadError = quizzesRequest.error ?? runsRequest.error
 
@@ -959,6 +971,7 @@ export default function AutograderPage({
                       <li
                         key={`${record.quizSubmissionId}-${record.attemptNumber}-${record.source}-${record.canvasQuestionId ?? ''}`}
                       >
+                        {record.studentName ? `${record.studentName} — ` : ''}
                         Submission {record.quizSubmissionId}, attempt{' '}
                         {record.attemptNumber}
                         {record.source === 'question'
@@ -992,9 +1005,10 @@ export default function AutograderPage({
                   reviewTotal > 0 ? (
                     <div>
                       <p>
-                        These questions were either flagged by the model or have
-                        an autograder grade that differs from the
-                        embeddable-question feedback grade.
+                        These questions were flagged by the model, have an
+                        autograder grade that differs from the
+                        embeddable-question feedback grade, or could not be
+                        graded.
                       </p>
                       <ul className="max-h-48 list-disc overflow-y-auto pl-5">
                         {reviewStudentList.map(([name, count]) => (
@@ -1111,8 +1125,9 @@ export default function AutograderPage({
                     <p className="mb-3 text-sm text-gray-500">
                       Mean normalized autograder score for students who used the
                       embeddable-question feedback at least once versus students
-                      who did not. This is observational: students choose
-                      whether to use feedback.
+                      who did not. Only students with at least one graded
+                      response are counted. This is observational: students
+                      choose whether to use feedback.
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="rounded bg-green-50 p-3">
