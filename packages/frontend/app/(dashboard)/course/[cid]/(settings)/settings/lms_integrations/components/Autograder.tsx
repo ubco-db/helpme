@@ -569,6 +569,14 @@ export default function AutograderPage({
   const reviewStudentList = [...reviewStudents.entries()].sort(
     (left, right) => right[1] - left[1] || left[0].localeCompare(right[0]),
   )
+  // Students whose attempt had a technical error have no finalized grade rows,
+  // so they are absent from the Canvas gradebook export.
+  const gradebookErrorStudents = new Set(
+    (report?.errors ?? []).map(
+      (error) =>
+        error.studentName?.trim() || `Submission ${error.quizSubmissionId}`,
+    ),
+  )
   const total = counts?.questions ?? 0
   // Errors and skips are terminal states too; otherwise a finished run with
   // errors looks stuck at less than 100%.
@@ -899,16 +907,45 @@ export default function AutograderPage({
             >
               Download detailed CSV
             </Button>
-            <Button
-              size="small"
-              icon={<DownloadOutlined />}
-              loading={exportingCanvasGrades}
-              onClick={() => {
-                void exportCanvasGradebook()
-              }}
+            <Tooltip
+              placement="topRight"
+              styles={{ root: { maxWidth: 480 } }}
+              title={
+                <div className="flex flex-col gap-1 whitespace-normal">
+                  <span>
+                    Canvas matches rows by the ID column (Canvas user id) or SIS
+                    Login ID. Existing grades in this assignment column are
+                    overwritten; students missing from this file are left
+                    unchanged.
+                  </span>
+                  <span>
+                    This file only sets the total assignment score, not
+                    per-question scores or comments. The column header must
+                    match the Canvas assignment name.
+                  </span>
+                  {gradebookErrorStudents.size > 0 && (
+                    <span className="font-medium">
+                      {gradebookErrorStudents.size}{' '}
+                      {gradebookErrorStudents.size === 1
+                        ? 'student'
+                        : 'students'}{' '}
+                      with errors are excluded from this file.
+                    </span>
+                  )}
+                </div>
+              }
             >
-              Download Canvas gradebook CSV
-            </Button>
+              <Button
+                size="small"
+                icon={<DownloadOutlined />}
+                loading={exportingCanvasGrades}
+                onClick={() => {
+                  void exportCanvasGradebook()
+                }}
+              >
+                Download Canvas gradebook CSV
+              </Button>
+            </Tooltip>
             {reportRunning && (
               <span className="text-gray-500" role="status" aria-live="polite">
                 {nextUpdateIn && nextUpdateIn > 0
