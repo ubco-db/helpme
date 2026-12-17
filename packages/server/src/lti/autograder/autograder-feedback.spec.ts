@@ -219,6 +219,30 @@ describe('buildFeedbackComparisons', () => {
     });
   });
 
+  it('counts feedback used before submission even when no question could be graded', () => {
+    const result = buildFeedbackComparisons({
+      attempts: [
+        attempt(500, 1, [
+          question(101, null, {
+            status: AutograderQuestionStatus.Error,
+            error: 'The AI request timed out.',
+          }),
+        ]),
+      ],
+      latestFeedback: [],
+      helpMeUserIdByCanvasUserId: new Map([[1, 10]]),
+      studentNameByCanvasUserId: new Map([[1, 'Student One']]),
+      feedbackUsesByUserQuestion: new Map([['10:101', 2]]),
+      firstFeedbackAtByUserQuestion: new Map([
+        ['10:101', new Date('2026-01-01T00:00:00.000Z')],
+      ]),
+    });
+
+    expect(result.coverage.studentsUsedFeedbackBeforeSubmission).toBe(1);
+    expect(result.coverage.compared).toBe(0);
+    expect(result.coverage.missingFeedback).toBe(0);
+  });
+
   it('does not compare questions without an autograder score', () => {
     const result = buildFeedbackComparisons({
       attempts: [

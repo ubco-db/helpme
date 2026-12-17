@@ -140,6 +140,22 @@ export function buildFeedbackComparisons({
   for (const attempt of attempts) {
     const helpMeUserId = helpMeUserIdByCanvasUserId.get(attempt.canvasUserId);
     for (const question of attempt.questions) {
+      // Feedback-before-submission is about whether the student used feedback,
+      // not whether this particular question could be graded, so check it even
+      // for skipped/errored questions.
+      if (helpMeUserId !== undefined) {
+        const firstFeedbackAt = firstFeedbackAtByUserQuestion.get(
+          feedbackKey(helpMeUserId, question.embeddableQuestionId),
+        );
+        if (
+          attempt.canvasSubmittedAt &&
+          firstFeedbackAt &&
+          firstFeedbackAt.getTime() < attempt.canvasSubmittedAt.getTime()
+        ) {
+          studentsUsedFeedbackBeforeSubmission.add(attempt.canvasUserId);
+        }
+      }
+
       if (!isComparableQuestion(question)) {
         continue;
       }
@@ -147,20 +163,6 @@ export function buildFeedbackComparisons({
       const latest = latestScoredByStudentQuestion.get(latestKey);
       if (!latest || attempt.attemptNumber >= latest.attempt.attemptNumber) {
         latestScoredByStudentQuestion.set(latestKey, { attempt, question });
-      }
-
-      if (helpMeUserId === undefined) {
-        continue;
-      }
-      const firstFeedbackAt = firstFeedbackAtByUserQuestion.get(
-        feedbackKey(helpMeUserId, question.embeddableQuestionId),
-      );
-      if (
-        attempt.canvasSubmittedAt &&
-        firstFeedbackAt &&
-        firstFeedbackAt.getTime() < attempt.canvasSubmittedAt.getTime()
-      ) {
-        studentsUsedFeedbackBeforeSubmission.add(attempt.canvasUserId);
       }
     }
   }
