@@ -12,9 +12,9 @@
   - [Code style and review](#code-style-and-review) (L89)
   - [Canvas refresh tokens and `invalid_grant: refresh_token not found`](#canvas-refresh-tokens-and-invalid_grant-refresh_token-not-found) (L117)
   - [Chatbot embeddings for reason clustering](#chatbot-embeddings-for-reason-clustering) (L150)
-  - [Frontend request queue and 429s](#frontend-request-queue-and-429s) (L167)
-  - [Dummy embeddable-question usage data](#dummy-embeddable-question-usage-data) (L176)
-  - [Insights feature gating and anchors](#insights-feature-gating-and-anchors) (L187)
+  - [Frontend request queue and 429s](#frontend-request-queue-and-429s) (L171)
+  - [Dummy embeddable-question usage data](#dummy-embeddable-question-usage-data) (L180)
+  - [Insights feature gating and anchors](#insights-feature-gating-and-anchors) (L191)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -156,13 +156,17 @@ it through `ChatbotApiService.embedTexts`, which batches and validates that the
 number of vectors matches the number of texts.
 
 Embeddable-question reason clustering is deliberately **on demand**:
-`POST /lti/embeddable-question/:courseId/usage/reason-clusters` with
-`{ questionId }`. It aggregates reason sentences, embeds the most common 400,
-and runs deterministic greedy leader clustering (cosine threshold 0.85, at most
-30 clusters). Results are cached in memory by row count plus newest feedback id.
-Do not embed reasons inside the user-facing "Get Feedback" request: it adds
-latency for a feature almost nobody uses immediately, and production already has
-rows that would need lazy backfilling anyway.
+`GET /lti/embeddable-question/:courseId/usage/reason-clusters?questionId=...`.
+It aggregates reason sentences, embeds the most common 400, and runs
+deterministic greedy leader clustering (cosine threshold 0.85, at most 30
+clusters). Missing sentence embeddings are backfilled lazily: each feedback row
+stores its sentences and vectors in the nullable `reasonEmbeddings` JSONB
+column, so later reads only embed new sentences. It is a GET because the
+backfill write is an idempotent internal detail; concurrent requests for the
+same course/question are deduplicated in memory while in flight. Do not embed
+reasons inside the user-facing "Get Feedback" request: it adds latency for a
+feature almost nobody uses immediately, and production already has rows that
+would need lazy backfilling anyway.
 
 ## Frontend request queue and 429s
 
