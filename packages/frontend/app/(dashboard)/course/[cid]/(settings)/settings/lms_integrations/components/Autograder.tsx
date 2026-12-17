@@ -289,9 +289,11 @@ export default function AutograderPage({
       })
       const gradeWord = preview.gradesToWrite === 1 ? 'grade' : 'grades'
       const commentWord = preview.gradesToWrite === 1 ? 'comment' : 'comments'
+      // Missing answers or model timeouts can produce fewer final grades than
+      // the preview counted, so say "up to".
       const destination = writeToCanvas
-        ? `Write ${preview.gradesToWrite} ${gradeWord} and ${preview.gradesToWrite} ${commentWord} to ${lmsPlatform} SpeedGrader.`
-        : `Grade ${preview.gradesToWrite} response${
+        ? `Write up to ${preview.gradesToWrite} ${gradeWord} and ${preview.gradesToWrite} ${commentWord} to ${lmsPlatform} SpeedGrader.`
+        : `Grade up to ${preview.gradesToWrite} response${
             preview.gradesToWrite === 1 ? '' : 's'
           } and produce a downloadable CSV. ${lmsPlatform} will not be modified.`
       const existingTotal = preview.existingGrades + preview.existingComments
