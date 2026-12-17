@@ -1,4 +1,4 @@
-import { Logger, Injectable } from '@nestjs/common';
+import { HttpException, Logger, Injectable } from '@nestjs/common';
 import {
   AutograderAttemptStatus,
   AutograderQuestionStatus,
@@ -28,6 +28,24 @@ import {
   runFailureMessage,
   writeOutcomeMessage,
 } from './autograder.messages';
+
+/**
+ * One short retry is enough to ride out a transient local-model timeout without
+ * making a run with many failures unbounded. Extend this list for backoff.
+ */
+const GRADING_RETRY_DELAYS_MS = [2000];
+const RETRYABLE_GRADING_STATUSES = new Set([408, 429, 502, 503, 504]);
+
+function isRetryableGradingError(error: unknown): boolean {
+  return (
+    error instanceof HttpException &&
+    RETRYABLE_GRADING_STATUSES.has(error.getStatus())
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /**
  * The autograder worker. It discovers every eligible completed attempt, grades
@@ -253,14 +271,7 @@ export class AutograderRunnerService {
         continue;
       }
       try {
-        const evaluation = await this.questionGradingService.evaluate({
-          courseId: run.courseId,
-          questionText: question.gradingSnapshot.questionText,
-          gradingSettings: question.gradingSnapshot.gradingSettings,
-          submission: question.answer ?? '',
-          // gradingMode: 'final', // This would replace the prof-set "feedback instructions" with a short string containing the final grading instructions. I'm disabling it because I want the feedback to be the same for both embeddable questions and autograder.
-          // finalInstruction: run.instruction,
-        });
+        const evaluation = await this.evaluateWithRetry(run, question);
         question.score = evaluation.score;
         question.comment = [
           evaluation.comment,
@@ -286,6 +297,40 @@ export class AutograderRunnerService {
         );
         this.markPendingSkipped(attempt.questions);
         return;
+      }
+    }
+  }
+
+  /**
+   * Calls the model, retrying once on a timeout or transient gateway error.
+   * Validation and settings errors are not retried because they will not fix
+   * themselves and would only add latency.
+   */
+  private async evaluateWithRetry(
+    run: AutograderRunModel,
+    question: AutograderQuestionWork,
+  ) {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await this.questionGradingService.evaluate({
+          courseId: run.courseId,
+          questionText: question.gradingSnapshot.questionText,
+          gradingSettings: question.gradingSnapshot.gradingSettings,
+          submission: question.answer ?? '',
+          // gradingMode: 'final', // This would replace the prof-set "feedback instructions" with a short string containing the final grading instructions. I'm disabling it because I want the feedback to be the same for both embeddable questions and autograder.
+          // finalInstruction: run.instruction,
+        });
+      } catch (error) {
+        const delay = GRADING_RETRY_DELAYS_MS[attempt];
+        if (delay === undefined || !isRetryableGradingError(error)) {
+          throw error;
+        }
+        this.logger.warn(
+          `Autograder question ${question.canvasQuestionId} for run ${run.id} ` +
+            `failed with a transient error; retrying in ${delay}ms: ` +
+            `${errorMessage(error)}`,
+        );
+        await sleep(delay);
       }
     }
   }

@@ -1,3 +1,4 @@
+import { HttpException } from '@nestjs/common';
 import {
   AutograderAttemptStatus,
   AutograderQuestionStatus,
@@ -204,6 +205,35 @@ describe('AutograderRunnerService', () => {
       canvasUserEmail: 'canvas.student@example.com',
       canvasSubmittedAt: new Date('2026-01-01T12:00:00.000Z'),
     });
+  });
+
+  it('retries one transient grading timeout before failing the attempt', async () => {
+    const evaluate = jest
+      .fn()
+      .mockRejectedValueOnce(
+        new HttpException('The chatbot request timed out.', 504),
+      )
+      .mockResolvedValue(evaluation(4));
+    const { runner, attempts, adapter } = harness(evaluate);
+
+    await runner.run(7);
+
+    // One failed call, its retry, and then the second question.
+    expect(evaluate).toHaveBeenCalledTimes(3);
+    expect(attempts[0].status).toBe(AutograderAttemptStatus.Prefilled);
+    expect(adapter.putClassicAttemptGrades).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not retry non-transient grading errors', async () => {
+    const evaluate = jest
+      .fn()
+      .mockRejectedValue(new HttpException('Invalid settings.', 400));
+    const { runner, attempts } = harness(evaluate);
+
+    await runner.run(7);
+
+    expect(evaluate).toHaveBeenCalledTimes(1);
+    expect(attempts[0].status).toBe(AutograderAttemptStatus.Error);
   });
 
   it('does not show the recovery marker as a failure during an active write', async () => {
