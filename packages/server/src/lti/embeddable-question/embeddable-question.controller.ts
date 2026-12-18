@@ -67,6 +67,16 @@ export class EmbeddableQuestionController {
     return this.usageService.getExportRows(courseId, includePersonalInfo);
   }
 
+  /**
+   * Groups a question's reasons by meaning.
+   *
+   * Missing sentence embeddings are backfilled lazily, so the first request for
+   * a question can take 5-30 seconds; later requests only embed new sentences.
+   * It is a GET because the backfill is an idempotent internal detail, and
+   * concurrent requests are deduplicated in memory. If the embedding service is
+   * unavailable, the service returns exact-text groups with
+   * `usedEmbeddings: false`.
+   */
   @Get(':courseId/usage/reason-clusters')
   @Roles(Role.TA, Role.PROFESSOR)
   async getReasonClusters(
