@@ -90,6 +90,13 @@ export class AutograderRunModel extends BaseEntity {
   includePostedGrades: boolean;
 
   /**
+   * Write results to Canvas SpeedGrader. False means the run only produced the
+   * downloadable grade export and never modified Canvas.
+   */
+  @Column({ type: 'boolean', nullable: false, default: true })
+  writeToCanvas: boolean;
+
+  /**
    * Frozen question snapshots for this run. This is intentionally JSONB: it is
    * an immutable historical record of what the run graded, so adding fields to
    * the snapshot type does not affect old runs.

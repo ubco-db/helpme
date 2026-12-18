@@ -15,10 +15,15 @@ import { LtiModule } from '../src/lti/lti.module';
 import { setupIntegrationTest } from './util/testUtils';
 import {
   CourseFactory,
+  OrganizationCourseFactory,
+  OrganizationFactory,
+  OrganizationUserFactory,
   UserCourseFactory,
   UserFactory,
+  UserLtiIdentityFactory,
 } from './util/factories';
 import { EmbeddableQuestionModel } from '../src/lti/embeddable-question/embeddable-question.entity';
+import { EmbeddableQuestionFeedbackModel } from '../src/lti/embeddable-question/embeddable-question-feedback.entity';
 import { AutograderRunModel } from '../src/lti/autograder/autograder-run.entity';
 import { AutograderAttemptModel } from '../src/lti/autograder/autograder-attempt.entity';
 import { LMSIntegrationService } from '../src/lmsIntegration/lmsIntegration.service';
@@ -102,11 +107,15 @@ describe('Autograder endpoints', () => {
     Promise<LMSClassicQuizCatalogResult>,
     [number?]
   >();
+  const getClassicAttemptSnapshots = jest.fn();
   const { supertest, getTestModule } = setupIntegrationTest(
     LtiModule,
     (builder) =>
       builder.overrideProvider(LMSIntegrationService).useValue({
-        getAdapter: jest.fn().mockResolvedValue({ getClassicQuizCatalog }),
+        getAdapter: jest.fn().mockResolvedValue({
+          getClassicQuizCatalog,
+          getClassicAttemptSnapshots,
+        }),
       }),
   );
   let queue: Queue;
@@ -119,13 +128,22 @@ describe('Autograder endpoints', () => {
   beforeEach(() => {
     jest.mocked(queue.add).mockClear();
     getClassicQuizCatalog.mockReset();
+    getClassicAttemptSnapshots.mockReset();
   });
 
   const setupCourseMember = async (role: Role) => {
     const user = await UserFactory.create();
     const course = await CourseFactory.create();
     await UserCourseFactory.create({ user, course, role });
-    return { user, course };
+    // Feedback comparison resolves Canvas emails inside the course's
+    // organization, so every course member needs both links.
+    const organization = await OrganizationFactory.create();
+    await OrganizationCourseFactory.create({ organization, course });
+    await OrganizationUserFactory.create({
+      organization,
+      organizationUser: user,
+    });
+    return { user, course, organization };
   };
 
   it('does not expose the autograder to students', async () => {
@@ -283,6 +301,8 @@ describe('Autograder endpoints', () => {
       runId: run.id,
       quizSubmissionId: 500,
       canvasUserId: 42,
+      canvasUserName: 'Canvas Student',
+      canvasUserEmail: 'canvas.student@example.com',
       attemptNumber: 1,
       status: AutograderAttemptStatus.Error,
       readable: true,
@@ -346,6 +366,7 @@ describe('Autograder endpoints', () => {
       expect.objectContaining({
         position: 2,
         reason: 'Needs a human check.',
+        studentName: 'Canvas Student',
       }),
     ]);
     expect(response.body.run.counts).toMatchObject({
@@ -354,6 +375,407 @@ describe('Autograder endpoints', () => {
       written: 1,
       errors: 1,
       flagged: 1,
+    });
+  });
+
+  it('uses the latest feedback and matches students by their Canvas LTI email', async () => {
+    const { user, course, organization } = await setupCourseMember(
+      Role.PROFESSOR,
+    );
+    const student = await UserFactory.create({
+      email: 'helpme.student@example.com',
+    });
+    await OrganizationUserFactory.create({
+      organization,
+      organizationUser: student,
+    });
+    await UserLtiIdentityFactory.create({
+      user: student,
+      issuer: 'https://canvas.example.edu',
+      ltiUserId: 'canvas-sub-1',
+      ltiEmail: 'canvas.student@example.com',
+    });
+    const question = await EmbeddableQuestionModel.create({
+      courseId: course.id,
+      title: 'Essay question',
+      questionText: 'Explain the idea.',
+      gradingSettings,
+    }).save();
+    const run = await createRun(course.id, user.id, {
+      status: AutograderRunStatus.Completed,
+      completedAt: new Date(),
+    });
+    await AutograderAttemptModel.create({
+      runId: run.id,
+      quizSubmissionId: 701,
+      canvasUserId: 43,
+      canvasUserName: 'Canvas Student',
+      canvasUserEmail: 'canvas.student@example.com',
+      attemptNumber: 1,
+      canvasSubmittedAt: new Date('2026-01-03T12:00:00.000Z'),
+      status: AutograderAttemptStatus.Prefilled,
+      readable: true,
+      error: null,
+      questions: [
+        {
+          canvasQuestionId: 102,
+          position: 1,
+          embeddableQuestionId: question.id,
+          maxScore: 5,
+          answer: 'The Canvas answer.',
+          gradingSnapshot: {
+            questionText: question.questionText,
+            gradingSettings,
+            gradingMode: 'final',
+            instruction: FINAL_GRADING_INSTRUCTION,
+          },
+          status: AutograderQuestionStatus.Written,
+          score: 3,
+          comment: 'The autograder comment.',
+          model: 'test-model',
+          reasons: ['accurate'],
+          humanReviewReason: null,
+          error: null,
+        },
+      ],
+    }).save();
+    await EmbeddableQuestionFeedbackModel.create({
+      courseId: course.id,
+      questionId: question.id,
+      userId: student.id,
+      submission: 'Older feedback answer.',
+      aiFeedback: 'Older feedback comment.',
+      aiGrade: 3,
+      appliedRequirements: [],
+      aiModel: 'test-model',
+      maxScore: 5,
+      gradingSnapshot: {
+        questionText: question.questionText,
+        gradingSettings,
+      },
+      reasons: ['older'],
+      humanReviewReason: null,
+      createdAt: new Date('2026-01-01T12:00:00.000Z'),
+    }).save();
+    await EmbeddableQuestionFeedbackModel.create({
+      courseId: course.id,
+      questionId: question.id,
+      userId: student.id,
+      submission: 'Latest feedback answer.',
+      aiFeedback: 'Latest feedback comment.',
+      aiGrade: 1,
+      appliedRequirements: [],
+      aiModel: 'test-model',
+      maxScore: 5,
+      gradingSnapshot: {
+        questionText: question.questionText,
+        gradingSettings,
+      },
+      reasons: ['latest'],
+      humanReviewReason: null,
+      createdAt: new Date('2026-01-02T12:00:00.000Z'),
+    }).save();
+
+    const response = await supertest({ userId: user.id })
+      .get(`/lti/embeddable/autograder/${course.id}/runs/${run.id}/report`)
+      .expect(200);
+
+    expect(response.body.feedbackCoverage).toMatchObject({
+      compared: 1,
+      matches: 0,
+      mismatches: 1,
+      matchedStudents: 1,
+      studentsWithFeedback: 1,
+      studentsUsedFeedbackBeforeSubmission: 1,
+    });
+    expect(response.body.feedbackOutcomePoints).toEqual([
+      expect.objectContaining({
+        studentName: 'Canvas Student',
+        feedbackUses: 2,
+        questionCount: 1,
+        scorePercent: 60,
+      }),
+    ]);
+    expect(response.body.feedbackOutcomeComparison).toEqual({
+      usedFeedback: { students: 1, averageScorePercent: 60 },
+      noFeedback: { students: 0, averageScorePercent: null },
+    });
+    expect(response.body.feedbackComparisons).toEqual([
+      expect.objectContaining({
+        feedbackScore: 1,
+        feedbackSubmission: 'Latest feedback answer.',
+        feedbackComment: 'Latest feedback comment.',
+      }),
+    ]);
+  });
+
+  it('compares grades with the latest feedback from the course organization', async () => {
+    const { user, course, organization } = await setupCourseMember(
+      Role.PROFESSOR,
+    );
+    // Another tenant can have an account with the same email because emails are
+    // not globally unique. It must never be used for this course's comparison.
+    const otherOrganization = await OrganizationFactory.create();
+    const otherTenantStudent = await UserFactory.create({
+      email: 'canvas.student@example.com',
+    });
+    await OrganizationUserFactory.create({
+      organization: otherOrganization,
+      organizationUser: otherTenantStudent,
+    });
+    const student = await UserFactory.create({
+      email: 'canvas.student@example.com',
+    });
+    await OrganizationUserFactory.create({
+      organization,
+      organizationUser: student,
+    });
+    const question = await EmbeddableQuestionModel.create({
+      courseId: course.id,
+      title: 'Essay question',
+      questionText: 'Explain the idea.',
+      gradingSettings,
+    }).save();
+    const run = await createRun(course.id, user.id, {
+      status: AutograderRunStatus.Completed,
+      completedAt: new Date(),
+    });
+    await AutograderAttemptModel.create({
+      runId: run.id,
+      quizSubmissionId: 700,
+      canvasUserId: 42,
+      canvasUserName: 'Canvas Student',
+      canvasUserEmail: 'canvas.student@example.com',
+      attemptNumber: 1,
+      canvasSubmittedAt: new Date('2026-01-03T12:00:00.000Z'),
+      status: AutograderAttemptStatus.Prefilled,
+      readable: true,
+      error: null,
+      questions: [
+        {
+          canvasQuestionId: 101,
+          position: 1,
+          embeddableQuestionId: question.id,
+          maxScore: 5,
+          answer: 'The Canvas answer.',
+          gradingSnapshot: {
+            questionText: question.questionText,
+            gradingSettings,
+            gradingMode: 'final',
+            instruction: FINAL_GRADING_INSTRUCTION,
+          },
+          status: AutograderQuestionStatus.Written,
+          score: 3,
+          comment: 'The autograder comment.',
+          model: 'test-model',
+          reasons: ['accurate'],
+          humanReviewReason: null,
+          error: null,
+        },
+      ],
+    }).save();
+    await EmbeddableQuestionFeedbackModel.create({
+      courseId: course.id,
+      questionId: question.id,
+      userId: student.id,
+      submission: 'The embeddable answer.',
+      aiFeedback: 'The feedback comment.',
+      aiGrade: 2,
+      appliedRequirements: ['Cited a source.'],
+      aiModel: 'test-model',
+      maxScore: 5,
+      gradingSnapshot: {
+        questionText: question.questionText,
+        gradingSettings,
+      },
+      reasons: ['specific'],
+      humanReviewReason: null,
+      createdAt: new Date('2026-01-02T12:00:00.000Z'),
+    }).save();
+    // If the lookup were global, the lower-id tenant above would win and these
+    // assertions would see the wrong submission and score.
+    await EmbeddableQuestionFeedbackModel.create({
+      courseId: course.id,
+      questionId: question.id,
+      userId: otherTenantStudent.id,
+      submission: 'Wrong tenant answer.',
+      aiFeedback: 'Wrong tenant comment.',
+      aiGrade: 4,
+      appliedRequirements: [],
+      aiModel: 'test-model',
+      maxScore: 5,
+      gradingSnapshot: {
+        questionText: question.questionText,
+        gradingSettings,
+      },
+      reasons: ['wrong tenant'],
+      humanReviewReason: null,
+      createdAt: new Date('2026-01-02T12:00:00.000Z'),
+    }).save();
+
+    const response = await supertest({ userId: user.id })
+      .get(`/lti/embeddable/autograder/${course.id}/runs/${run.id}/report`)
+      .expect(200);
+
+    expect(response.body.feedbackCoverage).toEqual({
+      compared: 1,
+      matches: 0,
+      mismatches: 1,
+      missingFeedback: 0,
+      unmatchedQuestions: 0,
+      studentsInRun: 1,
+      matchedStudents: 1,
+      studentsWithFeedback: 1,
+      studentsWithoutFeedback: 0,
+      studentsUsedFeedbackBeforeSubmission: 1,
+    });
+    expect(response.body.feedbackComparisons).toEqual([
+      expect.objectContaining({
+        studentName: 'Canvas Student',
+        studentEmail: 'canvas.student@example.com',
+        autograderScore: 3,
+        feedbackScore: 2,
+        studentAnswer: 'The Canvas answer.',
+        feedbackSubmission: 'The embeddable answer.',
+        feedbackComment: 'The feedback comment.\n\nCited a source.',
+      }),
+    ]);
+  });
+
+  it('previews existing grades before a run starts', async () => {
+    const { user, course } = await setupCourseMember(Role.PROFESSOR);
+    const question = await EmbeddableQuestionModel.create({
+      courseId: course.id,
+      title: 'Essay question',
+      questionText: 'Explain the idea.',
+      gradingSettings,
+    }).save();
+    getClassicQuizCatalog.mockResolvedValue({
+      status: LMSApiResponseStatus.Success,
+      quizzes: [quiz(question.id)],
+    });
+    const attempt = (overrides: Record<string, unknown>) => ({
+      quizSubmissionId: 700,
+      userId: 42,
+      user: { name: 'Canvas Student', email: 'canvas@example.com' },
+      attempt: 1,
+      submittedAt: '2026-01-01T12:00:00.000Z',
+      postedAt: null,
+      excused: false,
+      readable: true,
+      answers: [],
+      ...overrides,
+    });
+    getClassicAttemptSnapshots.mockResolvedValue({
+      status: LMSApiResponseStatus.Success,
+      snapshot: {
+        quizId: 55,
+        attempts: [
+          attempt({
+            quizSubmissionId: 700,
+            userId: 42,
+            answers: [
+              {
+                questionId: 101,
+                text: 'First answer.',
+                points: 2,
+                comment: 'Existing comment',
+              },
+            ],
+          }),
+          attempt({
+            quizSubmissionId: 701,
+            userId: 43,
+            answers: [
+              {
+                questionId: 101,
+                text: 'Second answer.',
+                points: null,
+                comment: null,
+              },
+            ],
+          }),
+          attempt({ quizSubmissionId: 702, userId: 44, excused: true }),
+        ],
+      },
+    });
+
+    const response = await supertest({ userId: user.id })
+      .post(`/lti/embeddable/autograder/${course.id}/runs/preview`)
+      .send({ canvasQuizId: 55 })
+      .expect(201);
+
+    expect(response.body).toMatchObject({
+      attempts: 2,
+      students: 2,
+      questionsPerAttempt: 1,
+      existingGrades: 1,
+      existingComments: 1,
+      gradesToWrite: 1,
+      unreadableAttempts: 0,
+    });
+  });
+
+  it('exports finalized grades with the latest attempt marked', async () => {
+    const { user, course } = await setupCourseMember(Role.PROFESSOR);
+    const run = await createRun(course.id, user.id, {
+      status: AutograderRunStatus.Completed,
+      completedAt: new Date(),
+      writeToCanvas: false,
+    });
+    const attempt = (attemptNumber: number, score: number) =>
+      AutograderAttemptModel.create({
+        runId: run.id,
+        quizSubmissionId: 700,
+        canvasUserId: 42,
+        canvasUserName: 'Canvas Student',
+        canvasUserEmail: 'canvas@example.com',
+        attemptNumber,
+        canvasSubmittedAt: new Date('2026-01-03T12:00:00.000Z'),
+        status: AutograderAttemptStatus.Prefilled,
+        readable: true,
+        error: null,
+        questions: [
+          {
+            canvasQuestionId: 101,
+            position: 1,
+            embeddableQuestionId: 11,
+            maxScore: 5,
+            answer: 'The Canvas answer.',
+            gradingSnapshot: {
+              questionText: 'Explain the idea.',
+              gradingSettings,
+              gradingMode: 'final',
+              instruction: FINAL_GRADING_INSTRUCTION,
+            },
+            status: AutograderQuestionStatus.Written,
+            score,
+            comment: 'The autograder comment.',
+            model: 'test-model',
+            reasons: [],
+            humanReviewReason: null,
+            error: null,
+          },
+        ],
+      }).save();
+    await attempt(1, 3);
+    await attempt(2, 4);
+
+    const response = await supertest({ userId: user.id })
+      .get(`/lti/embeddable/autograder/${course.id}/runs/${run.id}/grades`)
+      .expect(200);
+
+    expect(response.body).toHaveLength(2);
+    expect(response.body[0]).toMatchObject({
+      attemptNumber: 1,
+      isLatestAttempt: false,
+      score: 3,
+      maxScore: 5,
+    });
+    expect(response.body[1]).toMatchObject({
+      attemptNumber: 2,
+      isLatestAttempt: true,
+      score: 4,
     });
   });
 });
