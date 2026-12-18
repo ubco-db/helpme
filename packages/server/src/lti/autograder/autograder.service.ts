@@ -570,15 +570,19 @@ export class AutograderService {
         ),
       ),
     ];
-    const [latestFeedback, feedbackSummaries, helpMeUserIdByEmail] =
+    const [latestFeedback, feedbackSummaries, organizationId] =
       await Promise.all([
         this.store.listLatestFeedbackForCourseQuestions(courseId, questionIds),
         this.store.listFeedbackUsageSummariesForCourseQuestions(
           courseId,
           questionIds,
         ),
-        this.store.findHelpMeUserIdsByEmails(emails),
+        this.store.findOrganizationIdForCourse(courseId),
       ]);
+    const helpMeUserIdByEmail = await this.store.findHelpMeUserIdsByEmails(
+      emails,
+      organizationId,
+    );
     const helpMeUserIdByCanvasUserId = new Map<number, number>();
     for (const attempt of attempts) {
       const email = attempt.canvasUserEmail?.trim().toLowerCase();

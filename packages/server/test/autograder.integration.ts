@@ -15,6 +15,9 @@ import { LtiModule } from '../src/lti/lti.module';
 import { setupIntegrationTest } from './util/testUtils';
 import {
   CourseFactory,
+  OrganizationCourseFactory,
+  OrganizationFactory,
+  OrganizationUserFactory,
   UserCourseFactory,
   UserFactory,
   UserLtiIdentityFactory,
@@ -132,7 +135,15 @@ describe('Autograder endpoints', () => {
     const user = await UserFactory.create();
     const course = await CourseFactory.create();
     await UserCourseFactory.create({ user, course, role });
-    return { user, course };
+    // Feedback comparison resolves Canvas emails inside the course's
+    // organization, so every course member needs both links.
+    const organization = await OrganizationFactory.create();
+    await OrganizationCourseFactory.create({ organization, course });
+    await OrganizationUserFactory.create({
+      organization,
+      organizationUser: user,
+    });
+    return { user, course, organization };
   };
 
   it('does not expose the autograder to students', async () => {
@@ -368,9 +379,15 @@ describe('Autograder endpoints', () => {
   });
 
   it('uses the latest feedback and matches students by their Canvas LTI email', async () => {
-    const { user, course } = await setupCourseMember(Role.PROFESSOR);
+    const { user, course, organization } = await setupCourseMember(
+      Role.PROFESSOR,
+    );
     const student = await UserFactory.create({
       email: 'helpme.student@example.com',
+    });
+    await OrganizationUserFactory.create({
+      organization,
+      organizationUser: student,
     });
     await UserLtiIdentityFactory.create({
       user: student,
@@ -492,10 +509,26 @@ describe('Autograder endpoints', () => {
     ]);
   });
 
-  it('compares autograder grades with the latest embeddable feedback', async () => {
-    const { user, course } = await setupCourseMember(Role.PROFESSOR);
+  it('compares grades with the latest feedback from the course organization', async () => {
+    const { user, course, organization } = await setupCourseMember(
+      Role.PROFESSOR,
+    );
+    // Another tenant can have an account with the same email because emails are
+    // not globally unique. It must never be used for this course's comparison.
+    const otherOrganization = await OrganizationFactory.create();
+    const otherTenantStudent = await UserFactory.create({
+      email: 'canvas.student@example.com',
+    });
+    await OrganizationUserFactory.create({
+      organization: otherOrganization,
+      organizationUser: otherTenantStudent,
+    });
     const student = await UserFactory.create({
       email: 'canvas.student@example.com',
+    });
+    await OrganizationUserFactory.create({
+      organization,
+      organizationUser: student,
     });
     const question = await EmbeddableQuestionModel.create({
       courseId: course.id,
@@ -556,6 +589,26 @@ describe('Autograder endpoints', () => {
         gradingSettings,
       },
       reasons: ['specific'],
+      humanReviewReason: null,
+      createdAt: new Date('2026-01-02T12:00:00.000Z'),
+    }).save();
+    // If the lookup were global, the lower-id tenant above would win and these
+    // assertions would see the wrong submission and score.
+    await EmbeddableQuestionFeedbackModel.create({
+      courseId: course.id,
+      questionId: question.id,
+      userId: otherTenantStudent.id,
+      submission: 'Wrong tenant answer.',
+      aiFeedback: 'Wrong tenant comment.',
+      aiGrade: 4,
+      appliedRequirements: [],
+      aiModel: 'test-model',
+      maxScore: 5,
+      gradingSnapshot: {
+        questionText: question.questionText,
+        gradingSettings,
+      },
+      reasons: ['wrong tenant'],
       humanReviewReason: null,
       createdAt: new Date('2026-01-02T12:00:00.000Z'),
     }).save();

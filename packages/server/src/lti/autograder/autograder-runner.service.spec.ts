@@ -153,6 +153,7 @@ function harness(
     listFeedbackUsageSummariesForCourseQuestions: jest
       .fn()
       .mockResolvedValue([]),
+    findOrganizationIdForCourse: jest.fn().mockResolvedValue(1),
     findHelpMeUserIdsByEmails: jest.fn().mockResolvedValue(new Map()),
     isRunCancelled: jest.fn(
       async () => runModel.status === AutograderRunStatus.Cancelled,
