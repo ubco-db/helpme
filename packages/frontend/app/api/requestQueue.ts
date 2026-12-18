@@ -2,10 +2,15 @@
  * A small global request scheduler for the browser.
  *
  * The Insights page issues one request per chart, so opening a dashboard can
- * fire dozens of requests at once and trip the server's per-IP throttle (429).
- * Routing every API call through this queue keeps request starts under that
- * limit and avoids overwhelming the backend when a user clicks through pages
- * quickly. It is intentionally dependency-free and per browser tab.
+ * fire dozens of GETs at once and trip the server's per-IP throttle (429).
+ * `APIClient` sends GET/HEAD requests through this queue by default and lets
+ * mutations bypass it, so a user action never waits behind a wall of chart
+ * requests. Server-Sent Events use `eventsource-client` directly and already
+ * bypass the queue.
+ *
+ * At 10 concurrent and 40 ms between starts the queue tops out at 25 starts
+ * per second, below the server's 30/s throttle, leaving headroom for unqueued
+ * requests. It is intentionally dependency-free and per browser tab.
  */
 export class RequestQueue {
   private active = 0;
@@ -15,9 +20,9 @@ export class RequestQueue {
 
   constructor(
     /** Maximum requests in flight at once. */
-    private readonly maxConcurrent = 6,
+    private readonly maxConcurrent = 10,
     /** Minimum time between request starts, in milliseconds. */
-    private readonly minIntervalMs = 50,
+    private readonly minIntervalMs = 40,
   ) {}
 
   schedule<T>(task: () => Promise<T>): Promise<T> {

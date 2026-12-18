@@ -187,6 +187,26 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 // Return type of array item, if T is an array
 type ItemIfArray<T> = T extends (infer I)[] ? I : T;
 
+type RequestOptions = {
+  /**
+   * Send this request through the shared queue. Defaults to true for GET/HEAD
+   * and false for mutations, so a user action never waits behind chart reads.
+   */
+  useRequestQueue?: boolean;
+  /**
+   * Retry a 429 after the server's short throttle window. Disable this for
+   * endpoints with their own long-window throttle (for example login), where a
+   * retry would only delay the error and consume another attempt.
+   */
+  retryOn429?: boolean;
+};
+
+/** GET/HEAD are the bursty, cacheable requests; mutations should not wait. */
+function isQueueableMethod(method?: string): boolean {
+  const normalized = (method ?? 'GET').toUpperCase();
+  return normalized === 'GET' || normalized === 'HEAD';
+}
+
 export class APIClient {
   private axios: AxiosInstance;
 
@@ -213,6 +233,7 @@ export class APIClient {
     body?: any,
     params?: any,
     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void,
+    options?: RequestOptions,
   ): Promise<T>;
   private async req<T>(
     method: Method,
@@ -221,17 +242,21 @@ export class APIClient {
     body?: any,
     params?: any,
     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void,
+    options?: RequestOptions,
   ): Promise<T> {
     const headers = this.authToken ? { cookie: this.authToken } : undefined;
     const res = (
-      await this.send({
-        method,
-        url,
-        data: body,
-        params,
-        headers,
-        onUploadProgress,
-      })
+      await this.send(
+        {
+          method,
+          url,
+          data: body,
+          params,
+          headers,
+          onUploadProgress,
+        },
+        options,
+      )
     ).data;
     return responseClass
       ? plainToInstance(responseClass, res, {
@@ -252,32 +277,50 @@ export class APIClient {
     url: string,
     body?: any,
     params?: any,
+    options?: RequestOptions,
   ): Promise<AxiosResponse> {
     const headers = this.authToken ? { cookie: this.authToken } : undefined;
-    return await this.send({
-      method,
-      url,
-      data: body,
-      params,
-      headers,
-    });
+    return await this.send(
+      {
+        method,
+        url,
+        data: body,
+        params,
+        headers,
+      },
+      options,
+    );
   }
 
   /**
-   * Send through the shared queue so a dashboard with many charts cannot burst
-   * past the server's per-IP throttle. A 429 means the request was rejected
-   * before it was handled, so retrying any method is safe; respect Retry-After.
+   * Send a request, optionally through the shared queue.
+   *
+   * GET/HEAD requests are queued by default so a dashboard with many charts
+   * cannot burst past the server's per-IP throttle. Mutations bypass the queue
+   * so a user action never waits behind chart reads. A 429 means the request was
+   * rejected before it was handled, so retrying is safe; respect Retry-After.
+   * Endpoints with their own long-window throttle (login) opt out because a
+   * retry would only delay the error and consume another attempt.
    */
-  private async send(config: AxiosRequestConfig): Promise<AxiosResponse> {
+  private async send(
+    config: AxiosRequestConfig,
+    options: RequestOptions = {},
+  ): Promise<AxiosResponse> {
+    const useRequestQueue =
+      options.useRequestQueue ?? isQueueableMethod(config.method);
+    const retryOn429 = options.retryOn429 ?? true;
+    const execute = () => this.axios.request(config);
     const maxRetries = 2;
     for (let attempt = 0; ; attempt += 1) {
       try {
-        return await apiRequestQueue.schedule(() => this.axios.request(config));
+        return useRequestQueue
+          ? await apiRequestQueue.schedule(execute)
+          : await execute();
       } catch (error) {
         const status = Axios.isAxiosError(error)
           ? error.response?.status
           : undefined;
-        if (status !== 429 || attempt >= maxRetries) {
+        if (status !== 429 || !retryOn429 || attempt >= maxRetries) {
           throw error;
         }
         await new Promise((resolve) =>
@@ -288,8 +331,12 @@ export class APIClient {
   }
 
   login = {
+    // Login has its own 7-per-minute throttle, so retrying a 429 would only
+    // delay the error and consume another attempt.
     index: (loginData: LoginParam) =>
-      this.request('POST', `/api/v1/login`, loginData),
+      this.request('POST', `/api/v1/login`, loginData, undefined, {
+        retryOn429: false,
+      }),
     entry: (params: URLSearchParams) =>
       `/api/v1/login/entry${params.size > 0 ? '?' + params.toString() : ''}`,
   };
