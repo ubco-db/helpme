@@ -40,7 +40,6 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/app/components/ui/chart'
-import EmbeddableUsageExportButton from './EmbeddableUsageExportButton'
 
 const usageConfig = {
   students: { label: 'Students', color: '#2563eb' },
@@ -587,7 +586,6 @@ export default function EmbeddableQuestionUsageInsights({
       <Card
         title="Embeddable Question Feedback Usage"
         classNames={{ body: 'p-3 md:p-6' }}
-        extra={<EmbeddableUsageExportButton courseId={courseId} />}
       >
         <p className="text-gray-600">
           These charts summarize every provisional feedback submission students

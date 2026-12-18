@@ -1405,6 +1405,12 @@ export const QuestionTypesOverTime: InsightObject = {
   },
 };
 
+/**
+ * Every insight the API can serve. `requiredFeatures` hides an insight (and the
+ * chart it renders) when the course has disabled any of those features; leave it
+ * out for insights that do not depend on a course feature. The frontend reads
+ * the same metadata from `GET /insights/list` and hides the chart itself.
+ */
 export const INSIGHTS_MAP = {
   TotalStudents,
   TotalQuestionsAsked,

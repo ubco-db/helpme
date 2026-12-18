@@ -84,6 +84,8 @@ export default function InsightsPage() {
 
   const featureRequirementsMet = useCallback(
     (requiredFeatures?: CourseFeatureKey[]) =>
+      // An insight without `requiredFeatures` is always available. While course
+      // features are still loading, show the insight rather than briefly hiding it.
       requiredFeatures == undefined ||
       courseFeatures == undefined ||
       requiredFeatures.every((feature) => courseFeatures[feature]),
@@ -95,17 +97,18 @@ export default function InsightsPage() {
     [featureRequirementsMet, insightDirectory],
   )
 
-  const visibleCategories = useMemo(() => {
-    // Wait for the insight directory, course features, and embeddable-question
-    // existence before hiding anything. An undefined result means "show all"
-    // while loading or when the feature request failed.
+  const categoryVisibility = useMemo(() => {
+    // These three requests load independently. Until all are available we
+    // cannot know which categories are valid, so report `ready: false` and let
+    // the menu show every category instead of briefly hiding valid ones.
     if (
       insightDirectory == undefined ||
       courseFeatures == undefined ||
       embeddableQuestions == undefined
     ) {
-      return undefined
+      return { ready: false as const, categories: undefined }
     }
+
     const categories = new Set<InsightCategory>(['Dashboard'])
     for (const insightName of Object.keys(insightDirectory)) {
       if (
@@ -114,10 +117,12 @@ export default function InsightsPage() {
         categories.add(insightDirectory[insightName].insightCategory)
       }
     }
+    // The Embeddable Questions category has no entry in the insight directory,
+    // so it is only added when the course actually has embeddable questions.
     if (embeddableQuestions.length > 0) {
       categories.add('Embeddable_Questions')
     }
-    return categories
+    return { ready: true as const, categories }
   }, [
     insightDirectory,
     courseFeatures,
@@ -126,11 +131,17 @@ export default function InsightsPage() {
   ])
 
   useEffect(() => {
-    if (visibleCategories != undefined && !visibleCategories.has(category)) {
+    // While categories are still loading, do not redirect: the URL may point at
+    // a category that is valid but not known yet. Once they are ready, a
+    // category with no available insight falls back to the dashboard.
+    if (!categoryVisibility.ready) {
+      return
+    }
+    if (!categoryVisibility.categories.has(category)) {
       setCategory('Dashboard')
       router.replace(`/course/${courseId}/insights`)
     }
-  }, [visibleCategories, category, courseId, router])
+  }, [categoryVisibility, category, courseId, router])
 
   // Insight cards render asynchronously (directory, feature flags, presets), so
   // the browser cannot scroll to a `#hash` target on its own. Retry briefly
@@ -255,7 +266,9 @@ export default function InsightsPage() {
         category={category}
         setCategory={setCategory}
         visibleCategories={
-          visibleCategories == undefined ? undefined : [...visibleCategories]
+          categoryVisibility.categories == undefined
+            ? undefined
+            : [...categoryVisibility.categories]
         }
       />
       <InsightContextProvider courseId={courseId}>
