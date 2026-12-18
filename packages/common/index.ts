@@ -498,7 +498,7 @@ export interface ChatbotAskSuggestedParams {
 }
 
 export * from './embeddable-assessment';
-export * from './embeddable-usage';
+export * from './embeddable-question-usage';
 export * from './autograder';
 
 export interface ChatbotAgentCourse {
@@ -3297,17 +3297,16 @@ export const InsightFilterOptions = [
 ] as const;
 export type InsightFilterOption = (typeof InsightFilterOptions)[number];
 
-/** Course feature flags that an insight can depend on. */
-export type CourseFeatureKey =
-  | 'chatBotEnabled'
-  | 'asyncQueueEnabled'
-  | 'adsEnabled'
-  | 'queueEnabled'
-  | 'scheduleOnFrontPage'
-  | 'asyncCentreAIAnswers'
-  | 'asyncCentreDefaultAnonymous'
-  | 'asyncCentreAuthorPublic'
-  | 'assignmentEvaluationEnabled';
+/**
+ * Course feature flags that an insight/chart can depend on.
+ *
+ * Derived from `validFeatures`, the same list the course feature endpoint
+ * accepts, so adding a feature cannot silently leave this type behind. Keep
+ * `validFeatures` in sync with the boolean fields on
+ * `packages/server/src/course/course_settings.entity.ts` and
+ * `CourseSettingsResponse`.
+ */
+export type CourseFeatureKey = (typeof validFeatures)[number];
 
 export type InsightDisplayInfo = {
   displayName: string;
@@ -3682,6 +3681,13 @@ export class CourseSettingsResponse {
   }
 }
 
+/**
+ * Course feature flags accepted by `PATCH /courses/:id/features`.
+ *
+ * Keep this in sync with the boolean fields on
+ * `packages/server/src/course/course_settings.entity.ts` and
+ * `CourseSettingsResponse`. `CourseFeatureKey` is derived from this list.
+ */
 export const validFeatures = [
   'chatBotEnabled',
   'asyncQueueEnabled',
@@ -3692,7 +3698,7 @@ export const validFeatures = [
   'asyncCentreDefaultAnonymous',
   'asyncCentreAuthorPublic',
   'assignmentEvaluationEnabled',
-];
+] as const;
 
 export class CourseSettingsRequestBody {
   @IsBoolean()
@@ -3701,8 +3707,8 @@ export class CourseSettingsRequestBody {
   @IsIn(validFeatures)
   feature!: string;
 
-  static isValidFeature(feature: string): boolean {
-    return validFeatures.includes(feature);
+  static isValidFeature(feature: string): feature is CourseFeatureKey {
+    return validFeatures.some((value) => value === feature);
   }
 }
 
