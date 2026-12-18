@@ -30,10 +30,11 @@ import {
 } from './autograder.messages';
 
 /**
- * One short retry is enough to ride out a transient local-model timeout without
- * making a run with many failures unbounded. Extend this list for backoff.
+ * Exponential backoff for transient model/gateway failures: 2s, 4s, then 8s.
+ * Three attempts ride out a brief model restart without making a run with many
+ * deterministic failures unbounded.
  */
-const GRADING_RETRY_DELAYS_MS = [2000];
+const GRADING_RETRY_DELAYS_MS = [2000, 4000, 8000];
 const RETRYABLE_GRADING_STATUSES = new Set([408, 429, 502, 503, 504]);
 
 function isRetryableGradingError(error: unknown): boolean {
@@ -302,9 +303,10 @@ export class AutograderRunnerService {
   }
 
   /**
-   * Calls the model, retrying once on a timeout or transient gateway error.
-   * Validation and settings errors are not retried because they will not fix
-   * themselves and would only add latency.
+   * Calls the model, retrying a timeout or transient gateway error with
+   * exponential backoff (see `GRADING_RETRY_DELAYS_MS`). Validation and settings
+   * errors are not retried because they will not fix themselves and would only
+   * add latency.
    */
   private async evaluateWithRetry(
     run: AutograderRunModel,
@@ -360,8 +362,6 @@ export class AutograderRunnerService {
     if (gradedQuestions.length === 0) {
       return;
     }
-    // Only an explicit false disables Canvas writes. Older fixtures and rows
-    // that predate the option behave exactly as before.
     if (run.writeToCanvas === false) {
       // CSV-only runs finalize the same in-memory grades without touching
       // Canvas. The report's export endpoint renders them as a downloadable CSV.

@@ -208,21 +208,32 @@ describe('AutograderRunnerService', () => {
     });
   });
 
-  it('retries one transient grading timeout before failing the attempt', async () => {
-    const evaluate = jest
-      .fn()
-      .mockRejectedValueOnce(
-        new HttpException('The chatbot request timed out.', 504),
-      )
-      .mockResolvedValue(evaluation(4));
-    const { runner, attempts, adapter } = harness(evaluate);
+  it('retries transient grading errors with exponential backoff', async () => {
+    jest.useFakeTimers();
+    try {
+      const evaluate = jest
+        .fn()
+        .mockRejectedValueOnce(
+          new HttpException('The chatbot request timed out.', 504),
+        )
+        .mockRejectedValueOnce(new HttpException('Gateway timeout.', 504))
+        .mockResolvedValue(evaluation(4));
+      const { runner, attempts, adapter } = harness(evaluate);
 
-    await runner.run(7);
+      const runPromise = runner.run(7);
+      // Backoff is 2s, then 4s. Advancing through both also flushes the async
+      // database mock calls between them.
+      await jest.advanceTimersByTimeAsync(2000);
+      await jest.advanceTimersByTimeAsync(4000);
+      await runPromise;
 
-    // One failed call, its retry, and then the second question.
-    expect(evaluate).toHaveBeenCalledTimes(3);
-    expect(attempts[0].status).toBe(AutograderAttemptStatus.Prefilled);
-    expect(adapter.putClassicAttemptGrades).toHaveBeenCalledTimes(1);
+      // Two failed calls for question 1, its successful retry, then question 2.
+      expect(evaluate).toHaveBeenCalledTimes(4);
+      expect(attempts[0].status).toBe(AutograderAttemptStatus.Prefilled);
+      expect(adapter.putClassicAttemptGrades).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('does not retry non-transient grading errors', async () => {
