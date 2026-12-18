@@ -306,6 +306,29 @@ export abstract class AbstractLMSAdapter {
     return await lmsAdapter.getUserCourses();
   }
 
+  /**
+   * Refreshes an expired LMS access token.
+   *
+   * Canvas confidential clients (this integration) normally do not rotate the
+   * refresh token: the refresh response omits `refresh_token`, so the stored
+   * one must be reused. Public clients (SPAs/mobile apps) instead use PKCE and
+   * do rotate theirs. HelpMe previously assumed rotation and overwrote the
+   * stored token with an empty value, which eventually produced exactly
+   * `invalid_grant: refresh_token not found`; keep a returned token if a Canvas
+   * version does rotate it.
+   *
+   * Canvas documents `redirect_uri` as required for the refresh grant, so send
+   * the same one used for the original authorization. `invalid_grant` means the
+   * grant is gone and the user must reconnect the integration.
+   *
+   * Separately, the Canvas site-admin feature
+   * `site_admin_access_token_expiration` hard-expires access tokens (one week by
+   * default) for users who can read the site-admin account. That is a Canvas-side
+   * setting, not something this code can refresh, and it affects site admins
+   * only. Disable it with
+   * `Account.site_admin.disable_feature!(:site_admin_access_token_expiration)` or
+   * clear the token's `permanent_expires_at` in Canvas.
+   */
   async checkAccessToken(id: number): Promise<{
     accessToken: LMSAccessTokenModel;
     token: LMSAccessToken;

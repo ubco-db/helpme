@@ -240,6 +240,11 @@ export class LMSIntegrationService {
    * to the new token and remove the old rows. Without this, a Canvas "replace
    * tokens" setting (or a manual revocation during re-auth) leaves those courses
    * with a refresh token Canvas no longer recognizes.
+   *
+   * This cannot revive a refresh token Canvas has already invalidated; it only
+   * ensures a successful re-authorization repairs every course that shared the
+   * previous token. A course whose token is already dead still needs the user to
+   * reconnect once.
    */
   private async consolidateAccessTokens(
     token: LMSAccessTokenModel,
