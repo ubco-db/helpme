@@ -153,7 +153,7 @@ export class AutograderService {
 
     const regradeSubmissions = params.regradeSubmissions ?? false;
     const includePostedGrades = params.includePostedGrades ?? false;
-    const writeToCanvas = params.writeToCanvas ?? true;
+    const writeToCanvas = params.writeToCanvas ?? false;
     if (includePostedGrades && !regradeSubmissions) {
       throw new BadRequestException(
         'Include submissions with posted grades requires Regrade submissions to be checked.',
