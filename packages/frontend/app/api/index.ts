@@ -5,7 +5,9 @@ import type {
   AllStudentAssignmentProgress,
   AsyncQuestionCommentEndorseParams,
   AsyncQuestionCommentParams,
+  AutograderGradeExportRow,
   AutograderQuizOption,
+  AutograderRunPreview,
   AutograderRunReport,
   AutograderRunSummary,
   BatchCourseCloneAttributes,
@@ -41,6 +43,9 @@ import type {
   EditCourseInfoParams,
   EmbeddableQuestion,
   EmbeddableQuestionFeedback,
+  EmbeddableQuestionUsageExportRow,
+  EmbeddableQuestionUsageInsights,
+  ReasonClusterResult,
   StudentEmbeddableQuestion,
   UpsertEmbeddableQuestionParams,
   AssignmentFeedbackExtractTextResponse,
@@ -165,11 +170,13 @@ import {
 import type {
   AxiosError,
   AxiosInstance,
+  AxiosRequestConfig,
   AxiosResponse,
   Method,
   AxiosProgressEvent,
 } from 'axios';
 import Axios from 'axios';
+import { apiRequestQueue } from './requestQueue';
 import type { ClassConstructor } from 'class-transformer';
 import { plainToInstance } from 'class-transformer';
 import * as Sentry from '@sentry/nextjs';
@@ -179,6 +186,26 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 
 // Return type of array item, if T is an array
 type ItemIfArray<T> = T extends (infer I)[] ? I : T;
+
+type RequestOptions = {
+  /**
+   * Send this request through the shared queue. Defaults to true for GET/HEAD
+   * and false for mutations, so a user action never waits behind chart reads.
+   */
+  useRequestQueue?: boolean;
+  /**
+   * Retry a 429 after the server's short throttle window. Disable this for
+   * endpoints with their own long-window throttle (for example login), where a
+   * retry would only delay the error and consume another attempt.
+   */
+  retryOn429?: boolean;
+};
+
+/** GET/HEAD are the bursty, cacheable requests; mutations should not wait. */
+function isQueueableMethod(method?: string): boolean {
+  const normalized = (method ?? 'GET').toUpperCase();
+  return normalized === 'GET' || normalized === 'HEAD';
+}
 
 export class APIClient {
   private axios: AxiosInstance;
@@ -206,6 +233,7 @@ export class APIClient {
     body?: any,
     params?: any,
     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void,
+    options?: RequestOptions,
   ): Promise<T>;
   private async req<T>(
     method: Method,
@@ -214,17 +242,21 @@ export class APIClient {
     body?: any,
     params?: any,
     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void,
+    options?: RequestOptions,
   ): Promise<T> {
     const headers = this.authToken ? { cookie: this.authToken } : undefined;
     const res = (
-      await this.axios.request({
-        method,
-        url,
-        data: body,
-        params,
-        headers,
-        onUploadProgress,
-      })
+      await this.send(
+        {
+          method,
+          url,
+          data: body,
+          params,
+          headers,
+          onUploadProgress,
+        },
+        options,
+      )
     ).data;
     return responseClass
       ? plainToInstance(responseClass, res, {
@@ -245,20 +277,66 @@ export class APIClient {
     url: string,
     body?: any,
     params?: any,
+    options?: RequestOptions,
   ): Promise<AxiosResponse> {
     const headers = this.authToken ? { cookie: this.authToken } : undefined;
-    return await this.axios.request({
-      method,
-      url,
-      data: body,
-      params,
-      headers,
-    });
+    return await this.send(
+      {
+        method,
+        url,
+        data: body,
+        params,
+        headers,
+      },
+      options,
+    );
+  }
+
+  /**
+   * Send a request, optionally through the shared queue.
+   *
+   * GET/HEAD requests are queued by default so a dashboard with many charts
+   * cannot burst past the server's per-IP throttle. Mutations bypass the queue
+   * so a user action never waits behind chart reads. A 429 means the request was
+   * rejected before it was handled, so retrying is safe; respect Retry-After.
+   * Endpoints with their own long-window throttle (login) opt out because a
+   * retry would only delay the error and consume another attempt.
+   */
+  private async send(
+    config: AxiosRequestConfig,
+    options: RequestOptions = {},
+  ): Promise<AxiosResponse> {
+    const useRequestQueue =
+      options.useRequestQueue ?? isQueueableMethod(config.method);
+    const retryOn429 = options.retryOn429 ?? true;
+    const execute = () => this.axios.request(config);
+    const maxRetries = 2;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return useRequestQueue
+          ? await apiRequestQueue.schedule(execute)
+          : await execute();
+      } catch (error) {
+        const status = Axios.isAxiosError(error)
+          ? error.response?.status
+          : undefined;
+        if (status !== 429 || !retryOn429 || attempt >= maxRetries) {
+          throw error;
+        }
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs(error, attempt)),
+        );
+      }
+    }
   }
 
   login = {
+    // Login has its own 7-per-minute throttle, so retrying a 429 would only
+    // delay the error and consume another attempt.
     index: (loginData: LoginParam) =>
-      this.request('POST', `/api/v1/login`, loginData),
+      this.request('POST', `/api/v1/login`, loginData, undefined, {
+        retryOn429: false,
+      }),
     entry: (params: URLSearchParams) =>
       `/api/v1/login/entry${params.size > 0 ? '?' + params.toString() : ''}`,
   };
@@ -1934,6 +2012,44 @@ export class APIClient {
           'DELETE',
           `/api/v1/lti/embeddable-question/${courseId}/${questionId}`,
         ),
+      getUsageInsights: async (
+        courseId: number,
+        excludeAfterFullMarks: boolean,
+      ): Promise<EmbeddableQuestionUsageInsights> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable-question/${courseId}/usage/insights`,
+          undefined,
+          undefined,
+          { excludeAfterFullMarks },
+        ),
+      getUsageExport: async (
+        courseId: number,
+        includePersonalInfo: boolean,
+      ): Promise<EmbeddableQuestionUsageExportRow[]> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable-question/${courseId}/usage/export`,
+          undefined,
+          undefined,
+          { includePersonalInfo },
+        ),
+      /**
+       * Semantically cluster a question's feedback reasons. The server lazily
+       * backfills missing sentence embeddings, so the first request can take a
+       * while; later requests are fast.
+       */
+      getReasonClusters: async (
+        courseId: number,
+        questionId: number,
+      ): Promise<ReasonClusterResult> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable-question/${courseId}/usage/reason-clusters`,
+          undefined,
+          undefined,
+          { questionId },
+        ),
     },
     autograder: {
       getQuizzes: async (courseId: number): Promise<AutograderQuizOption[]> =>
@@ -1952,6 +2068,24 @@ export class APIClient {
           `/api/v1/lti/embeddable/autograder/${courseId}/runs`,
           undefined,
           params,
+        ),
+      getPreview: async (
+        courseId: number,
+        params: StartAutograderRunParams,
+      ): Promise<AutograderRunPreview> =>
+        this.req(
+          'POST',
+          `/api/v1/lti/embeddable/autograder/${courseId}/runs/preview`,
+          undefined,
+          params,
+        ),
+      getGrades: async (
+        courseId: number,
+        runId: number,
+      ): Promise<AutograderGradeExportRow[]> =>
+        this.req(
+          'GET',
+          `/api/v1/lti/embeddable/autograder/${courseId}/runs/${runId}/grades`,
         ),
       getReport: async (
         courseId: number,
@@ -2006,4 +2140,16 @@ export async function fetchUserDetails(
         onFinally();
       }
     });
+}
+
+/** Backoff for a 429. Numeric Retry-After is respected up to five seconds. */
+function retryDelayMs(error: unknown, attempt: number): number {
+  if (Axios.isAxiosError(error)) {
+    const raw = error.response?.headers?.['retry-after'];
+    const seconds = typeof raw === 'string' ? Number(raw) : Number.NaN;
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return Math.min(seconds * 1000, 5000);
+    }
+  }
+  return 750 * (attempt + 1);
 }

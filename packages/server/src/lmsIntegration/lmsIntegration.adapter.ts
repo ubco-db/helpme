@@ -34,6 +34,7 @@ import {
   canvasAssignmentSchema,
   canvasAssignmentSubmissionSchema,
   canvasClassicAnswerSchema,
+  canvasCourseUserSchema,
   canvasListPageSchema,
   canvasQuizQuestionSchema,
   canvasQuizSchema,
@@ -75,6 +76,18 @@ export interface LMSClassicQuiz {
   essayQuestions: LMSClassicQuizQuestion[];
 }
 
+type ResolvedAccessToken = {
+  accessToken: LMSAccessTokenModel;
+  token: LMSAccessToken;
+};
+
+/**
+ * Concurrent Canvas requests can discover an expired or revoked token at the
+ * same time. Share the refresh promise so they do not race each other and one
+ * request briefly uses a token Canvas has already replaced.
+ */
+const accessTokenChecks = new Map<string, Promise<ResolvedAccessToken>>();
+
 export interface LMSClassicQuizCatalogResult {
   status: LMSApiResponseStatus;
   quizzes: LMSClassicQuiz[];
@@ -96,7 +109,19 @@ export interface LMSClassicAttemptAnswer {
 export interface LMSClassicAttempt {
   quizSubmissionId: number;
   userId: number;
+  /**
+   * Optional Canvas profile for the student. Used by the autograder report to
+   * match a Canvas attempt to a HelpMe account and to show a human-readable
+   * name. Null fields mean Canvas did not return that detail (for example,
+   * because the access token cannot read email addresses).
+   */
+  user?: {
+    name: string | null;
+    email: string | null;
+  };
   attempt: number;
+  /** When Canvas recorded the submission, or null when it is unavailable. */
+  submittedAt: string | null;
   postedAt: string | null;
   excused: boolean;
   /**
@@ -132,6 +157,23 @@ export interface LMSWriteResult {
 
 /** Bound Canvas requests; a timed-out write has an unknown outcome. */
 const CANVAS_REQUEST_TIMEOUT_MS = 30000;
+
+/** Narrow an unknown OAuth error body without trusting its shape. */
+function readOAuthError(value: unknown): {
+  error: string;
+  error_description: string;
+} {
+  if (typeof value !== 'object' || value === null) {
+    return { error: '', error_description: '' };
+  }
+  const error =
+    'error' in value && typeof value.error === 'string' ? value.error : '';
+  const description =
+    'error_description' in value && typeof value.error_description === 'string'
+      ? value.error_description
+      : '';
+  return { error, error_description: description };
+}
 
 export function htmlToEssayText(html: unknown): string {
   if (typeof html !== 'string') return '';
@@ -276,10 +318,51 @@ export abstract class AbstractLMSAdapter {
     return await lmsAdapter.getUserCourses();
   }
 
-  async checkAccessToken(id: number): Promise<{
-    accessToken: LMSAccessTokenModel;
-    token: LMSAccessToken;
-  }> {
+  /**
+   * Refreshes an expired LMS access token.
+   *
+   * Canvas confidential clients (this integration) normally do not rotate the
+   * refresh token: the refresh response omits `refresh_token`, so the stored
+   * one must be reused. Public clients (SPAs/mobile apps) instead use PKCE and
+   * do rotate theirs. HelpMe previously assumed rotation and overwrote the
+   * stored token with an empty value, which eventually produced exactly
+   * `invalid_grant: refresh_token not found`; keep a returned token if a Canvas
+   * version does rotate it.
+   *
+   * Canvas documents `redirect_uri` as required for the refresh grant, so send
+   * the same one used for the original authorization. `invalid_grant` means the
+   * grant is gone and the user must reconnect the integration.
+   *
+   * Separately, the Canvas site-admin feature
+   * `site_admin_access_token_expiration` hard-expires access tokens (one week by
+   * default) for users who can read the site-admin account. That is a Canvas-side
+   * setting, not something this code can refresh, and it affects site admins
+   * only. Disable it with
+   * `Account.site_admin.disable_feature!(:site_admin_access_token_expiration)` or
+   * clear the token's `permanent_expires_at` in Canvas.
+   */
+  async checkAccessToken(
+    id: number,
+    forceRefresh = false,
+  ): Promise<ResolvedAccessToken> {
+    const key = `${id}:${forceRefresh ? 'force' : 'check'}`;
+    const existing = accessTokenChecks.get(key);
+    if (existing !== undefined) {
+      return existing;
+    }
+    const pending = this.checkAccessTokenInternal(id, forceRefresh).finally(
+      () => {
+        accessTokenChecks.delete(key);
+      },
+    );
+    accessTokenChecks.set(key, pending);
+    return pending;
+  }
+
+  private async checkAccessTokenInternal(
+    id: number,
+    forceRefresh: boolean,
+  ): Promise<ResolvedAccessToken> {
     const accessToken = await LMSAccessTokenModel.findOne({
       where: {
         id: id,
@@ -296,33 +379,58 @@ export abstract class AbstractLMSAdapter {
 
     const token = await accessToken.getToken();
 
-    if (accessToken.isExpired(token)) {
+    if (forceRefresh || accessToken.isExpired(token)) {
+      const body = new URLSearchParams({
+        grant_type: 'refresh_token',
+        client_id: accessToken.organizationIntegration.clientId,
+        client_secret: accessToken.organizationIntegration.clientSecret,
+        refresh_token: token.refresh_token,
+      });
+      // Canvas documents redirect_uri as required for the refresh grant. Some
+      // Canvas versions do not enforce it, but sending it is harmless and keeps
+      // the request compliant where it is enforced.
+      if (process.env.DOMAIN) {
+        body.set(
+          'redirect_uri',
+          `${process.env.DOMAIN}/api/v1/lms/oauth2/response`,
+        );
+      }
+
       const response = await fetch(this.refreshTokenUrl, {
         method: 'POST',
-        body: new URLSearchParams({
-          grant_type: 'refresh_token',
-          client_id: accessToken.organizationIntegration.clientId,
-          client_secret: accessToken.organizationIntegration.clientSecret,
-          refresh_token: token.refresh_token,
-        } as unknown as Record<string, string>).toString(),
+        body: body.toString(),
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
         },
       });
 
       if (!response.ok) {
-        const err = await response.json();
+        const err = readOAuthError(await response.json().catch(() => null));
+        // The refresh token itself is gone (expired or revoked). Retrying cannot
+        // help; the user has to reconnect the integration.
+        if (err.error === 'invalid_grant') {
+          throw new BadRequestException(
+            ERROR_MESSAGES.lmsAdapter.refreshTokenInvalid,
+          );
+        }
         throw new HttpException(
-          `${err.error}: ${err.error_description}`,
+          `${err.error || 'token_refresh_failed'}: ${err.error_description || 'Could not refresh the LMS access token.'}`,
           response.status,
         );
       }
 
       const raw = (await response.json()) as LMSPostResponseRefreshTokenBody;
+      // Canvas normally returns no refresh token for confidential clients and
+      // expects the existing one to be reused. If a Canvas version/public
+      // client does rotate it, keeping the returned value prevents the next
+      // refresh from failing with "refresh_token not found".
+      const nextRefreshToken = raw.refresh_token?.trim()
+        ? raw.refresh_token
+        : token.refresh_token;
       const updated = await accessToken.encryptToken({
         ...token, // old token
-        ...raw, // new token attributes (just in case anything changed. Also RefreshTokenBody is a subset of the regular POST body)
-        refresh_token: token.refresh_token, // just to be explicit: we must RE-USE existing refresh token according to canvas api docs https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth_endpoints#post-login-oauth2-token
+        ...raw, // new access token attributes
+        refresh_token: nextRefreshToken,
       });
 
       return {
@@ -337,7 +445,7 @@ export abstract class AbstractLMSAdapter {
     };
   }
 
-  async getAuthorization() {
+  async getAuthorization(forceRefresh = false) {
     // const orgSettings = await OrganizationSettingsModel.findOne({
     //   where: {
     //     organizationId: this.integration.orgIntegration.organizationId,
@@ -365,6 +473,7 @@ export abstract class AbstractLMSAdapter {
 
     const { token } = await this.checkAccessToken(
       this.integration.accessTokenId,
+      forceRefresh,
     );
     return `${token.token_type} ${token.access_token}`;
   }
@@ -554,7 +663,11 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
 
     let alreadyInvalid = false;
     await this.checkAccessToken(this.integration.accessTokenId).catch((err) => {
-      if ((err as Error).message == `invalid_grant: refresh_token not found`) {
+      const message = (err as Error).message;
+      if (
+        message === ERROR_MESSAGES.lmsAdapter.refreshTokenInvalid ||
+        message.includes('refresh_token not found')
+      ) {
         alreadyInvalid = true;
       }
     });
@@ -684,41 +797,58 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
       }
     }
 
-    const authorization = await this.getAuthorization();
+    let authorization = await this.getAuthorization();
+    const canRefreshAccessToken =
+      this.integration.apiKey == undefined && !!this.integration.accessTokenId;
     let result: {
       status: LMSApiResponseStatus;
       data?: any;
       nextLink?: string;
       message?: string;
-    };
+    } = { status: LMSApiResponseStatus.Error };
     try {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(CANVAS_REQUEST_TIMEOUT_MS),
-        headers: { Authorization: authorization },
-      });
-      if (!response.ok) {
-        switch (response.status) {
-          case 401:
-            result = { status: LMSApiResponseStatus.Unauthorized };
-            break;
-          case 403:
-            result = { status: LMSApiResponseStatus.Forbidden };
-            break;
-          case 404:
-            result = { status: LMSApiResponseStatus.InvalidCourseId };
-            break;
-          default:
-            throw new Error(`Canvas returned HTTP ${response.status}`);
+      for (let attempt = 0; ; attempt += 1) {
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(CANVAS_REQUEST_TIMEOUT_MS),
+          headers: { Authorization: authorization },
+        });
+        // A stale token can be revoked or replaced while its stored expiry still
+        // looks valid. Force one refresh and retry before asking the user to
+        // reconnect; a read is safe to repeat.
+        if (response.status === 401 && attempt === 0 && canRefreshAccessToken) {
+          authorization = await this.getAuthorization(true);
+          continue;
         }
-      } else {
-        const data: unknown = await response.json();
-        result = {
-          status: LMSApiResponseStatus.Success,
-          data,
-          nextLink: this.parseNextLink(response.headers.get('link')),
-        };
+        if (!response.ok) {
+          switch (response.status) {
+            case 401:
+              result = { status: LMSApiResponseStatus.Unauthorized };
+              break;
+            case 403:
+              result = { status: LMSApiResponseStatus.Forbidden };
+              break;
+            case 404:
+              result = { status: LMSApiResponseStatus.InvalidCourseId };
+              break;
+            default:
+              throw new Error(`Canvas returned HTTP ${response.status}`);
+          }
+        } else {
+          const data: unknown = await response.json();
+          result = {
+            status: LMSApiResponseStatus.Success,
+            data,
+            nextLink: this.parseNextLink(response.headers.get('link')),
+          };
+        }
+        break;
       }
     } catch (error) {
+      // Preserve the reconnect message from a failed forced refresh instead of
+      // turning it into a generic transport error.
+      if (error instanceof HttpException) {
+        throw error;
+      }
       const detail = error instanceof Error ? error.message : String(error);
       this.logger.warn(
         `Error contacting ${this.integration.orgIntegration.rootUrl}: ${detail}`,
@@ -1423,6 +1553,14 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
       `courses/${courseId}/assignments/${ref.assignmentId}/submissions?include[]=submission_history`,
       { cache: false },
     );
+    // Student profile data lets the report match a Canvas attempt to a HelpMe
+    // account by email. This is best-effort: grading still works when the token
+    // cannot read the roster or email addresses, the comparison is just
+    // reported as unmatched instead.
+    const courseUsers = await this.getPaginated(
+      `courses/${courseId}/users?include[]=email`,
+      { cache: false },
+    );
 
     if (quizSubmissions.status !== LMSApiResponseStatus.Success) {
       return {
@@ -1466,6 +1604,18 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
         submission,
       ]),
     );
+    const usersById = new Map<number, NonNullable<LMSClassicAttempt['user']>>();
+    if (courseUsers.status === LMSApiResponseStatus.Success) {
+      for (const rawUser of courseUsers.items) {
+        const parsedUser = canvasCourseUserSchema.safeParse(rawUser);
+        if (parsedUser.success) {
+          usersById.set(parsedUser.data.id, {
+            name: parsedUser.data.name ?? null,
+            email: parsedUser.data.email ?? null,
+          });
+        }
+      }
+    }
 
     const trustedAttempts = new Map<
       string,
@@ -1558,6 +1708,7 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
         this.buildClassicAttempt({
           ...candidate,
           submission: submissionsByUser.get(candidate.userId),
+          user: usersById.get(candidate.userId),
         }),
       );
 
@@ -1572,8 +1723,9 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
     userId: number;
     attempt: number;
     submission: CanvasAssignmentSubmission | undefined;
+    user: LMSClassicAttempt['user'];
   }): LMSClassicAttempt {
-    const { quizSubmissionId, userId, attempt, submission } = input;
+    const { quizSubmissionId, userId, attempt, submission, user } = input;
     const record = this.findAttemptRecord(submission, attempt);
     const data = record?.submission_data ?? null;
     const answers = data === null ? null : this.readClassicAnswers(data);
@@ -1581,7 +1733,9 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
     return {
       quizSubmissionId,
       userId,
+      user: user ?? { name: null, email: null },
       attempt,
+      submittedAt: record?.submitted_at ?? submission?.submitted_at ?? null,
       postedAt: record?.posted_at ?? submission?.posted_at ?? null,
       excused: record?.excused ?? submission?.excused ?? false,
       // A missing or malformed history is reported as unreadable instead of an

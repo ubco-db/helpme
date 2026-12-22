@@ -2,11 +2,15 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L21)
-  - [Custom Eslint rules](#custom-eslint-rules) (L26)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L32)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L38)
-  - [Code style and review](#code-style-and-review) (L64)
+  - [Manual testing](#manual-testing) (L25)
+  - [Local database access](#local-database-access) (L29)
+  - [Canvas user ids in LTI launches vs the Canvas API](#canvas-user-ids-in-lti-launches-vs-the-canvas-api) (L39)
+  - [Custom Eslint rules](#custom-eslint-rules) (L43)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L49)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L55)
+  - [Code style and review](#code-style-and-review) (L81)
+  - [Frontend request queue and 429s](#frontend-request-queue-and-429s) (L109)
+  - [SWR `keepPreviousData` does not change `isLoading`](#swr-keeppreviousdata-does-not-change-isloading) (L123)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -22,6 +26,19 @@ Note: I have gone ahead and removed the contents of this file and converted it i
 
 If wanting to manually test the system, first check if the dev server is running. If it's not running, you can start it with `yarn dev`, but note that it runs continiously and the tools given to you might not give you an easy way to stop it without finding and killing the process manually. Then, use the chrome devtools MCP to access the site at `http://helpme.test:3100`.
 
+## Local database access
+
+`psql` is not installed on the host. Use the Postgres container instead:
+
+```sh
+docker exec -it helpme-postgresql-1 psql -U postgresa -d dev
+```
+
+The local `dev` database is owned by `postgresa`, so `-U helpmea` gives "permission denied for table ...". The `lti` database exists but the application tables live in `dev` locally.
+
+## Canvas user ids in LTI launches vs the Canvas API
+
+Canvas's LTI 1.3 ID token `sub` is the user's `lti_id` (a UUID), stored in HelpMe as `UserLtiIdentityModel.ltiUserId`. The Canvas REST API identifies the same person by a numeric `user_id` (for example `quiz_submission.user_id`). These values are not interchangeable. The autograder stores the numeric Canvas user id on each attempt, so it cannot match feedback by `ltiUserId` alone. It fetches the course roster with `GET /courses/:id/users?include[]=email` and matches the Canvas email against `UserModel.email` or `UserLtiIdentityModel.ltiEmail`. If you add another LMS integration, expose an email/identity field from its attempt snapshot instead of assuming the LTI subject equals the API id.
 
 ## Custom Eslint rules
 
@@ -88,3 +105,31 @@ is also rendered as a child component, `useParams()` works in both places.
 - **Prefer fewer, broader tests with specific assertion messages.** One test that
   checks several related behaviors avoids repeated database/module startup cost.
   When a test fails, the assertion should say what part of the contract broke.
+
+## Frontend request queue and 429s
+
+`packages/frontend/app/api/requestQueue.ts` serialises queued `APIClient`
+requests (10 concurrent, at least 40 ms apart). GET/HEAD requests are queued by
+default so a dashboard with many charts cannot burst past the server's per-IP
+throttle; POST/PUT/PATCH/DELETE bypass the queue so a user action never waits
+behind chart reads, and SSE uses `eventsource-client` directly. Callers can opt
+a GET out of the queue or opt a mutation in with `RequestOptions`. The client
+retries a 429 respecting a numeric `Retry-After`, except for endpoints with
+their own long-window throttle such as login. Rapid navigation only re-fetches
+`/profile`, which has a much more lenient server throttle. New features should
+keep using `APIClient`/`API` rather than raw axios. Raising the server limit is
+not a substitute for the queue.
+
+## SWR `keepPreviousData` does not change `isLoading`
+
+`keepPreviousData` keeps the previous `data` when the key changes, but SWR still
+reports `isLoading: true` while the new key has no cache. A page that renders its
+full-page spinner from `isLoading` alone will unmount its content on every filter
+change, collapsing the page height and resetting scroll (this affected the
+Embeddable Question Insights chart toggles).
+
+Gate the full-page spinner on `isLoading && !data` (or `data === undefined`), and
+use `isValidating` for chart-local "updating" states. For URL-backed filters,
+update the query string with `window.history.replaceState` rather than
+`router.replace`; `router.replace(..., { scroll: false })` cannot prevent the
+jump if the content unmounts.

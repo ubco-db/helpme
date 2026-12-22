@@ -122,9 +122,18 @@ export interface GanttChartProps {
   aspectRatio?: number;
   yIsCategory?: boolean;
   yDomain?: string[];
+  /**
+   * Override the z-axis bubble area range (in square pixels). Useful when the
+   * default minimum renders too small to see, such as sparse usage heatmaps.
+   */
+  bubbleRange?: [number, number];
 }
 
-export type ChartDataType = { key: string; fill?: string; [key: string]: any };
+export type ChartDataType = {
+  key: string | number;
+  fill?: string;
+  [key: string]: any;
+};
 
 export type ChartType =
   'Area' | 'Bar' | 'Line' | 'Pie' | 'Radar' | 'Radial' | 'Scatter';

@@ -5,15 +5,20 @@ import {
   Delete,
   Get,
   Param,
+  ParseBoolPipe,
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import {
   EmbeddableQuestionFeedback,
   EmbeddableQuestionFeedbackParams,
+  EmbeddableQuestionUsageExportRow,
+  EmbeddableQuestionUsageInsights,
+  ReasonClusterResult,
   Role,
   UpsertEmbeddableQuestionParams,
 } from '@koh/common';
@@ -21,6 +26,7 @@ import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { CourseRolesGuard } from '../../guards/course-roles.guard';
 import { Roles } from '../../decorators/roles.decorator';
 import { EmbeddableQuestionService } from './embeddable-question.service';
+import { EmbeddableQuestionUsageService } from './embeddable-question-usage.service';
 import { EmbeddableQuestionModel } from './embeddable-question.entity';
 import { UserId } from '../../decorators/user.decorator';
 
@@ -30,6 +36,7 @@ import { UserId } from '../../decorators/user.decorator';
 export class EmbeddableQuestionController {
   constructor(
     private readonly embeddableQuestionService: EmbeddableQuestionService,
+    private readonly usageService: EmbeddableQuestionUsageService,
   ) {}
 
   @Get(':courseId')
@@ -38,6 +45,45 @@ export class EmbeddableQuestionController {
     @Param('courseId', ParseIntPipe) courseId: number,
   ): Promise<EmbeddableQuestionModel[]> {
     return this.embeddableQuestionService.findAllForCourse(courseId);
+  }
+
+  @Get(':courseId/usage/insights')
+  @Roles(Role.TA, Role.PROFESSOR)
+  async getUsageInsights(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Query('excludeAfterFullMarks', new ParseBoolPipe({ optional: true }))
+    excludeAfterFullMarks = true,
+  ): Promise<EmbeddableQuestionUsageInsights> {
+    return this.usageService.getInsights(courseId, excludeAfterFullMarks);
+  }
+
+  @Get(':courseId/usage/export')
+  @Roles(Role.TA, Role.PROFESSOR)
+  async getUsageExport(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Query('includePersonalInfo', new ParseBoolPipe({ optional: true }))
+    includePersonalInfo = true,
+  ): Promise<EmbeddableQuestionUsageExportRow[]> {
+    return this.usageService.getExportRows(courseId, includePersonalInfo);
+  }
+
+  /**
+   * Groups a question's reasons by meaning.
+   *
+   * Missing sentence embeddings are backfilled lazily, so the first request for
+   * a question can take 5-30 seconds; later requests only embed new sentences.
+   * It is a GET because the backfill is an idempotent internal detail, and
+   * concurrent requests are deduplicated in memory. If the embedding service is
+   * unavailable, the service returns exact-text groups with
+   * `usedEmbeddings: false`.
+   */
+  @Get(':courseId/usage/reason-clusters')
+  @Roles(Role.TA, Role.PROFESSOR)
+  async getReasonClusters(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Query('questionId', ParseIntPipe) questionId: number,
+  ): Promise<ReasonClusterResult> {
+    return this.usageService.getReasonClusters(courseId, questionId);
   }
 
   @Get(':courseId/:questionId')
