@@ -29,9 +29,10 @@ export interface UsageFeedbackRow {
   reasons: string[];
 }
 
-export interface BuildUsageInsightsOptions {
-  excludeSingleUseStudents: boolean;
-  timeZone?: string;
+interface BuildUsageInsightsOptions {
+  /** Ignore a student's feedback rows after their first full-marks grade. */
+  excludeAfterFullMarks: boolean;
+  timeZone: string;
 }
 
 const MAX_FILLED_DAYS = 120;
@@ -328,34 +329,57 @@ function groupRowsByUser(rows: UsageFeedbackRow[]) {
 
 function buildAverageScoreByAttempt(
   rowsByUser: Map<number, UsageFeedbackRow[]>,
-  excludeSingleUseStudents: boolean,
+  excludeAfterFullMarks: boolean,
 ) {
-  const byAttempt = new Map<number, { scores: number[] }>();
-  for (const userRows of rowsByUser.values()) {
-    if (excludeSingleUseStudents && userRows.length < 2) {
-      continue;
-    }
-    userRows.forEach((row, index) => {
-      const attempt = index + 1;
-      const entry = byAttempt.get(attempt) ?? { scores: [] };
-      entry.scores.push(row.aiGrade);
-      byAttempt.set(attempt, entry);
-    });
+  const maxUses = Math.max(
+    0,
+    ...[...rowsByUser.values()].map((userRows) => userRows.length),
+  );
+  if (maxUses === 0) {
+    return [];
   }
 
-  return [...byAttempt.entries()]
-    .sort(([left], [right]) => left - right)
-    .map(([attempt, entry]) => {
-      const sorted = [...entry.scores].sort((left, right) => left - right);
-      return {
-        attempt,
-        averageScore:
-          sorted.reduce((total, score) => total + score, 0) / sorted.length,
-        minScore: sorted[0],
-        maxScore: sorted[sorted.length - 1],
-        students: sorted.length,
-      };
-    });
+  const scoresByUse: number[][] = Array.from({ length: maxUses }, () => []);
+  const studentsByUse: number[] = Array.from({ length: maxUses }, () => 0);
+
+  for (const userRows of rowsByUser.values()) {
+    const includedRows: UsageFeedbackRow[] = [];
+    for (const row of userRows) {
+      includedRows.push(row);
+      if (excludeAfterFullMarks && isFullMarks(row)) {
+        break;
+      }
+    }
+
+    // Students who stop keep contributing their last grade to later uses. That
+    // makes the line answer "when would the class reach full marks?" instead of
+    // dropping whenever the students who already succeeded stop submitting.
+    const lastScore = includedRows[includedRows.length - 1].aiGrade;
+    for (let use = 1; use <= maxUses; use += 1) {
+      const row = includedRows[use - 1];
+      scoresByUse[use - 1].push(row ? row.aiGrade : lastScore);
+      // Bars count only actual submissions, so they show who is still trying.
+      if (row) {
+        studentsByUse[use - 1] += 1;
+      }
+    }
+  }
+
+  return scoresByUse.map((scores, index) => {
+    const sorted = [...scores].sort((left, right) => left - right);
+    return {
+      attempt: index + 1,
+      averageScore:
+        sorted.reduce((total, score) => total + score, 0) / sorted.length,
+      minScore: sorted[0],
+      maxScore: sorted[sorted.length - 1],
+      students: studentsByUse[index],
+    };
+  });
+}
+
+function isFullMarks(row: UsageFeedbackRow): boolean {
+  return row.maxScore > 0 && row.aiGrade >= row.maxScore - 1e-6;
 }
 
 function buildImprovementDistribution(
@@ -412,9 +436,11 @@ export function buildQuestionUsageInsight(
   rows: UsageFeedbackRow[],
   options: BuildUsageInsightsOptions,
 ): EmbeddableQuestionUsageInsight {
-  const scores = rows.map((row) => row.aiGrade);
   const rowsByUser = groupRowsByUser(rows);
   const improvement = buildImprovementDistribution(rowsByUser);
+  const finalScores = [...rowsByUser.values()].map(
+    (userRows) => userRows[userRows.length - 1].aiGrade,
+  );
   return {
     questionId: question.id,
     title: question.title,
@@ -422,13 +448,13 @@ export function buildQuestionUsageInsight(
     maxScore: question.maxScore,
     totalUses: rows.length,
     uniqueStudents: new Set(rows.map((row) => row.userId)).size,
-    averageScore: mean(scores),
+    averageScore: mean(finalScores),
     averageImprovement: improvement.averageImprovement,
     studentsWithMultipleAttempts: improvement.studentsWithMultipleAttempts,
     usageDistribution: buildUsageDistribution(rows),
     averageScoreByAttempt: buildAverageScoreByAttempt(
       rowsByUser,
-      options.excludeSingleUseStudents,
+      options.excludeAfterFullMarks,
     ),
     usageByDay: buildUsageByDay(rows, dateFormatter(options.timeZone)),
     usageByHour: buildUsageByHour(

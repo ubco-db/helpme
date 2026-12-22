@@ -2,14 +2,15 @@
 
 <!-- toc (updates automatically on commit) -->
 - [LLM Findings and Best Practices](#llm-findings-and-best-practices) (L1)
-  - [Manual testing](#manual-testing) (L24)
-  - [Local database access](#local-database-access) (L28)
-  - [Canvas user ids in LTI launches vs the Canvas API](#canvas-user-ids-in-lti-launches-vs-the-canvas-api) (L38)
-  - [Custom Eslint rules](#custom-eslint-rules) (L42)
-  - [Documentation tables of contents](#documentation-tables-of-contents) (L48)
-  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L54)
-  - [Code style and review](#code-style-and-review) (L80)
-  - [Frontend request queue and 429s](#frontend-request-queue-and-429s) (L108)
+  - [Manual testing](#manual-testing) (L25)
+  - [Local database access](#local-database-access) (L29)
+  - [Canvas user ids in LTI launches vs the Canvas API](#canvas-user-ids-in-lti-launches-vs-the-canvas-api) (L39)
+  - [Custom Eslint rules](#custom-eslint-rules) (L43)
+  - [Documentation tables of contents](#documentation-tables-of-contents) (L49)
+  - [Prefer `useParams()` over `use(paramsPromise)` in client components](#prefer-useparams-over-useparamspromise-in-client-components) (L55)
+  - [Code style and review](#code-style-and-review) (L81)
+  - [Frontend request queue and 429s](#frontend-request-queue-and-429s) (L109)
+  - [SWR `keepPreviousData` does not change `isLoading`](#swr-keeppreviousdata-does-not-change-isloading) (L123)
 <!-- toc:end -->
 
 This document collects findings made while working on the codebase. It is
@@ -118,3 +119,17 @@ their own long-window throttle such as login. Rapid navigation only re-fetches
 `/profile`, which has a much more lenient server throttle. New features should
 keep using `APIClient`/`API` rather than raw axios. Raising the server limit is
 not a substitute for the queue.
+
+## SWR `keepPreviousData` does not change `isLoading`
+
+`keepPreviousData` keeps the previous `data` when the key changes, but SWR still
+reports `isLoading: true` while the new key has no cache. A page that renders its
+full-page spinner from `isLoading` alone will unmount its content on every filter
+change, collapsing the page height and resetting scroll (this affected the
+Embeddable Question Insights chart toggles).
+
+Gate the full-page spinner on `isLoading && !data` (or `data === undefined`), and
+use `isValidating` for chart-local "updating" states. For URL-backed filters,
+update the query string with `window.history.replaceState` rather than
+`router.replace`; `router.replace(..., { scroll: false })` cannot prevent the
+jump if the content unmounts.

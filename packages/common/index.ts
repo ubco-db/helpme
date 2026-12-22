@@ -2319,7 +2319,7 @@ export enum LMSApiResponseStatus {
   None = '',
   InvalidPlatform = 'The specified LMS platform is not registered with the HelpMe system.',
   InvalidKey = 'The specified API key was not valid.',
-  Unauthorized = 'Canvas authentication failed (401). Re-create the Canvas connection in LMS Integrations and try again.',
+  Unauthorized = 'Canvas authentication failed (401). Try refreshing the page; if it still fails, re-create the Canvas connection in LMS Integrations and try again.',
   Forbidden = 'Canvas denied access (403). Check that the Canvas user who created the Access Token can grade this course and that the developer key has the required scopes. Contact a HelpMe admin if the problem persists.',
   InvalidCourseId = 'The specified LMS API course identifier was not valid.',
   InvalidConfiguration = 'The specified LMS configuration was not valid.',

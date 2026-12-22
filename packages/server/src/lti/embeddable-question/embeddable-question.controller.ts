@@ -51,10 +51,10 @@ export class EmbeddableQuestionController {
   @Roles(Role.TA, Role.PROFESSOR)
   async getUsageInsights(
     @Param('courseId', ParseIntPipe) courseId: number,
-    @Query('excludeSingleUseStudents', new ParseBoolPipe({ optional: true }))
-    excludeSingleUseStudents = true,
+    @Query('excludeAfterFullMarks', new ParseBoolPipe({ optional: true }))
+    excludeAfterFullMarks = true,
   ): Promise<EmbeddableQuestionUsageInsights> {
-    return this.usageService.getInsights(courseId, excludeSingleUseStudents);
+    return this.usageService.getInsights(courseId, excludeAfterFullMarks);
   }
 
   @Get(':courseId/usage/export')

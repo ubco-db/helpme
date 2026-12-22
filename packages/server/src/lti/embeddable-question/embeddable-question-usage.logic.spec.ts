@@ -37,7 +37,7 @@ const question = {
 };
 
 describe('embeddable question usage logic', () => {
-  it('computes distribution and per-attempt averages with single-use students excluded', () => {
+  it('computes distributions and carries stopped students forward by use', () => {
     const insight = buildQuestionUsageInsight(
       question,
       [
@@ -48,12 +48,13 @@ describe('embeddable question usage logic', () => {
         row(5, 12, 4, '2026-01-01T14:00:00.000Z'),
         row(6, 12, 5, '2026-01-03T14:00:00.000Z'),
       ],
-      { excludeSingleUseStudents: true, timeZone: 'UTC' },
+      { excludeAfterFullMarks: true, timeZone: 'UTC' },
     );
 
     expect(insight.totalUses).toBe(6);
     expect(insight.uniqueStudents).toBe(3);
-    expect(insight.averageScore).toBeCloseTo(20 / 6);
+    // Mean of each student's final grade: 5, 2, and 5.
+    expect(insight.averageScore).toBeCloseTo(4);
     expect(insight.usageDistribution).toEqual([
       { uses: 1, students: 1 },
       { uses: 2, students: 1 },
@@ -68,22 +69,22 @@ describe('embeddable question usage logic', () => {
     expect(insight.averageScoreByAttempt).toEqual([
       {
         attempt: 1,
-        averageScore: 2.5,
+        averageScore: 7 / 3,
         minScore: 1,
         maxScore: 4,
-        students: 2,
+        students: 3,
       },
       {
         attempt: 2,
-        averageScore: 4,
-        minScore: 3,
+        averageScore: 10 / 3,
+        minScore: 2,
         maxScore: 5,
         students: 2,
       },
       {
         attempt: 3,
-        averageScore: 5,
-        minScore: 5,
+        averageScore: 4,
+        minScore: 2,
         maxScore: 5,
         students: 1,
       },
@@ -106,7 +107,7 @@ describe('embeddable question usage logic', () => {
         row(5, 11, 2, '2026-01-04T13:00:00.000Z'),
         row(6, 11, 2, '2026-01-05T13:00:00.000Z'),
       ],
-      { excludeSingleUseStudents: true, timeZone: 'UTC' },
+      { excludeAfterFullMarks: true, timeZone: 'UTC' },
     );
 
     expect(insight.usageDistribution).toEqual([
@@ -115,30 +116,76 @@ describe('embeddable question usage logic', () => {
     ]);
   });
 
-  it('includes single-use students when requested', () => {
-    const insight = buildQuestionUsageInsight(
-      question,
-      [
-        row(1, 10, 1, '2026-01-01T12:00:00.000Z'),
-        row(2, 10, 3, '2026-01-02T12:00:00.000Z'),
-        row(3, 11, 2, '2026-01-01T13:00:00.000Z'),
-      ],
-      { excludeSingleUseStudents: false, timeZone: 'UTC' },
-    );
+  it('drops uses after full marks without dropping students who stopped', () => {
+    const rows = [
+      // Reaches full marks immediately, then keeps adjusting.
+      row(1, 10, 5, '2026-01-01T12:00:00.000Z'),
+      row(2, 10, 2, '2026-01-02T12:00:00.000Z'),
+      row(3, 10, 4, '2026-01-03T12:00:00.000Z'),
+      // Reaches full marks on the second use.
+      row(4, 11, 2, '2026-01-01T13:00:00.000Z'),
+      row(5, 11, 5, '2026-01-02T13:00:00.000Z'),
+      // Never reaches full marks.
+      row(6, 12, 1, '2026-01-01T14:00:00.000Z'),
+    ];
 
-    expect(insight.averageScoreByAttempt).toEqual([
+    const excluded = buildQuestionUsageInsight(question, rows, {
+      excludeAfterFullMarks: true,
+      timeZone: 'UTC',
+    });
+    expect(excluded.averageScoreByAttempt).toEqual([
+      // Everyone submits the first use.
       {
         attempt: 1,
-        averageScore: 1.5,
+        averageScore: 8 / 3,
         minScore: 1,
-        maxScore: 2,
-        students: 2,
+        maxScore: 5,
+        students: 3,
+      },
+      // Student 10 stopped after full marks; student 11 is still trying.
+      {
+        attempt: 2,
+        averageScore: 11 / 3,
+        minScore: 1,
+        maxScore: 5,
+        students: 1,
+      },
+      // Nobody is still trying, but their last grades carry forward.
+      {
+        attempt: 3,
+        averageScore: 11 / 3,
+        minScore: 1,
+        maxScore: 5,
+        students: 0,
+      },
+    ]);
+    // Final grades are 4, 5, and 1.
+    expect(excluded.averageScore).toBeCloseTo(10 / 3);
+
+    const included = buildQuestionUsageInsight(question, rows, {
+      excludeAfterFullMarks: false,
+      timeZone: 'UTC',
+    });
+    expect(included.averageScoreByAttempt).toEqual([
+      {
+        attempt: 1,
+        averageScore: 8 / 3,
+        minScore: 1,
+        maxScore: 5,
+        students: 3,
       },
       {
         attempt: 2,
-        averageScore: 3,
-        minScore: 3,
-        maxScore: 3,
+        averageScore: 8 / 3,
+        minScore: 1,
+        maxScore: 5,
+        students: 2,
+      },
+      {
+        attempt: 3,
+        averageScore: 10 / 3,
+        minScore: 1,
+        maxScore: 5,
         students: 1,
       },
     ]);
@@ -174,7 +221,7 @@ describe('embeddable question usage logic', () => {
         row(1, 10, 1, '2026-01-01T23:10:00.000Z'),
         row(2, 11, 1, '2026-01-02T02:05:00.000Z'),
       ],
-      { excludeSingleUseStudents: true, timeZone: 'UTC' },
+      { excludeAfterFullMarks: true, timeZone: 'UTC' },
     );
 
     expect(insight.usageByHour).toEqual([
@@ -221,7 +268,7 @@ describe('embeddable question usage logic', () => {
         row(2, 11, 1, '2026-01-02T03:45:00.000Z'),
         row(3, 12, 1, '2026-01-02T03:55:00.000Z'),
       ],
-      { excludeSingleUseStudents: true, timeZone: 'America/Vancouver' },
+      { excludeAfterFullMarks: true, timeZone: 'America/Vancouver' },
     );
 
     // 03:00 UTC is 19:00 on the previous day in Vancouver; all three fall in
@@ -332,7 +379,7 @@ describe('embeddable question usage logic', () => {
 
   it('returns a summary for a course with no usage', () => {
     const insights = buildUsageInsights([question], [], {
-      excludeSingleUseStudents: true,
+      excludeAfterFullMarks: true,
       timeZone: 'UTC',
     });
 

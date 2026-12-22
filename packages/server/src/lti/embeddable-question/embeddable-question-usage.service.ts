@@ -51,7 +51,7 @@ export class EmbeddableQuestionUsageService {
 
   async getInsights(
     courseId: number,
-    excludeSingleUseStudents: boolean,
+    excludeAfterFullMarks: boolean,
   ): Promise<EmbeddableQuestionUsageInsights> {
     const [questions, feedback, course] = await Promise.all([
       EmbeddableQuestionModel.find({
@@ -101,7 +101,7 @@ export class EmbeddableQuestionUsageService {
         };
       }),
       feedback.map(toUsageRow),
-      { excludeSingleUseStudents, timeZone: course?.timezone },
+      { excludeAfterFullMarks, timeZone: course?.timezone },
     );
   }
 

@@ -114,7 +114,7 @@ describe('Embeddable question usage endpoints', () => {
       createdAt: new Date(createdAt),
     }).save();
 
-  it('returns per-question usage statistics and respects the single-use filter', async () => {
+  it('returns per-question usage statistics and respects the full-marks filter', async () => {
     const { professor, student, otherStudent, course } = await setupCourse();
     const usedQuestion = await createQuestion(course.id, 'Used question');
     const unusedQuestion = await createQuestion(course.id, 'Unused question');
@@ -137,6 +137,24 @@ describe('Embeddable question usage endpoints', () => {
     await createFeedback({
       courseId: course.id,
       questionId: usedQuestion.id,
+      userId: student.id,
+      score: 5,
+      createdAt: '2026-01-03T12:00:00.000Z',
+      reasons: ['The answer was specific.'],
+    });
+    // This use happens after full marks; it should be ignored when the option
+    // is enabled.
+    await createFeedback({
+      courseId: course.id,
+      questionId: usedQuestion.id,
+      userId: student.id,
+      score: 3,
+      createdAt: '2026-01-04T12:00:00.000Z',
+      reasons: ['The answer was specific.'],
+    });
+    await createFeedback({
+      courseId: course.id,
+      questionId: usedQuestion.id,
       userId: otherStudent.id,
       score: 1,
       createdAt: '2026-01-01T13:00:00.000Z',
@@ -145,32 +163,36 @@ describe('Embeddable question usage endpoints', () => {
 
     const excluded = await supertest({ userId: professor.id })
       .get(
-        `/lti/embeddable-question/${course.id}/usage/insights?excludeSingleUseStudents=true`,
+        `/lti/embeddable-question/${course.id}/usage/insights?excludeAfterFullMarks=true`,
       )
       .expect(200);
 
-    expect(excluded.body.totalUsage).toBe(3);
+    expect(excluded.body.totalUsage).toBe(5);
     expect(excluded.body.studentsWithUsage).toBe(2);
     const used = excluded.body.questions.find(
       (question: { questionId: number }) =>
         question.questionId === usedQuestion.id,
     );
     expect(used).toMatchObject({
-      totalUses: 3,
+      totalUses: 5,
       uniqueStudents: 2,
+      // The student's post-full-marks use is excluded from the attempt series.
+      averageScore: 2,
       usageDistribution: [
         { uses: 1, students: 1 },
-        { uses: 2, students: 1 },
+        { uses: 4, students: 1 },
       ],
       averageScoreByAttempt: [
-        { attempt: 1, averageScore: 2, students: 1 },
-        { attempt: 2, averageScore: 4, students: 1 },
+        { attempt: 1, averageScore: 1.5, students: 2 },
+        { attempt: 2, averageScore: 2.5, students: 1 },
+        { attempt: 3, averageScore: 3, students: 1 },
+        { attempt: 4, averageScore: 3, students: 0 },
       ],
     });
     expect(used).toMatchObject({
-      averageImprovement: 2,
+      averageImprovement: 1,
       studentsWithMultipleAttempts: 1,
-      improvementDistribution: [{ delta: 2, students: 1 }],
+      improvementDistribution: [{ delta: 1, students: 1 }],
     });
     expect(used.usageByHour.length).toBeGreaterThan(0);
     const unused = excluded.body.questions.find(
@@ -188,7 +210,7 @@ describe('Embeddable question usage endpoints', () => {
 
     const included = await supertest({ userId: professor.id })
       .get(
-        `/lti/embeddable-question/${course.id}/usage/insights?excludeSingleUseStudents=false`,
+        `/lti/embeddable-question/${course.id}/usage/insights?excludeAfterFullMarks=false`,
       )
       .expect(200);
     const includedUsed = included.body.questions.find(
@@ -205,9 +227,23 @@ describe('Embeddable question usage endpoints', () => {
       },
       {
         attempt: 2,
-        averageScore: 4,
-        minScore: 4,
+        averageScore: 2.5,
+        minScore: 1,
         maxScore: 4,
+        students: 1,
+      },
+      {
+        attempt: 3,
+        averageScore: 3,
+        minScore: 1,
+        maxScore: 5,
+        students: 1,
+      },
+      {
+        attempt: 4,
+        averageScore: 2,
+        minScore: 1,
+        maxScore: 3,
         students: 1,
       },
     ]);

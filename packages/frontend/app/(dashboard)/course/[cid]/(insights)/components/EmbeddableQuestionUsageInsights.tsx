@@ -14,7 +14,8 @@ import {
   type TableColumnsType,
 } from 'antd'
 import useSWR from 'swr'
-import { usePathname, useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { InfoCircleOutlined } from '@ant-design/icons'
 import {
   Area,
   Bar,
@@ -23,6 +24,8 @@ import {
   Cell,
   ComposedChart,
   Line,
+  Pie,
+  PieChart,
   XAxis,
   YAxis,
 } from 'recharts'
@@ -40,6 +43,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/app/components/ui/chart'
+import styles from './EmbeddableQuestionUsageInsights.module.css'
 
 const usageConfig = {
   students: { label: 'Students', color: '#2563eb' },
@@ -47,7 +51,7 @@ const usageConfig = {
 
 const attemptConfig = {
   averageScore: { label: 'Average grade', color: '#16a34a' },
-  students: { label: 'Students', color: '#94a3b8' },
+  students: { label: 'Students still trying', color: '#94a3b8' },
 } satisfies ChartConfig
 
 const timeConfig = {
@@ -93,7 +97,10 @@ const UsageDistributionChart = ({
   question: EmbeddableQuestionUsageInsight
 }): ReactElement => (
   <ChartContainer config={usageConfig} className="h-64 w-full">
-    <BarChart data={question.usageDistribution}>
+    <BarChart
+      data={question.usageDistribution}
+      margin={{ top: 8, right: 8, bottom: 28, left: 8 }}
+    >
       <CartesianGrid vertical={false} />
       <XAxis
         dataKey="uses"
@@ -101,18 +108,33 @@ const UsageDistributionChart = ({
         axisLine={false}
         allowDecimals={false}
         minTickGap={24}
+        tickFormatter={(value) =>
+          `${value} ${Number(value) === 1 ? 'submission' : 'submissions'}`
+        }
       />
       <YAxis
         allowDecimals={false}
         tickLine={false}
         axisLine={false}
-        width={28}
+        width={48}
+        label={{
+          value: 'Number of Students',
+          angle: -90,
+          position: 'insideLeft',
+          style: { textAnchor: 'middle', fontSize: 12 },
+        }}
       />
       <ChartTooltip
         cursor={false}
-        content={<ChartTooltipContent />}
-        labelFormatter={(label) =>
-          `${label} ${Number(label) === 1 ? 'use' : 'uses'}`
+        content={
+          <ChartTooltipContent
+            labelFormatter={(_, payload) => {
+              const uses = payload?.[0]?.payload?.uses
+              return typeof uses === 'number'
+                ? `${uses} ${uses === 1 ? 'submission' : 'submissions'}`
+                : null
+            }}
+          />
         }
       />
       <Bar
@@ -139,21 +161,36 @@ const AverageScoreByAttemptChart = ({
   )
   return (
     <ChartContainer config={attemptConfig} className="h-72 w-full">
-      <ComposedChart data={question.averageScoreByAttempt}>
+      <ComposedChart
+        data={question.averageScoreByAttempt}
+        margin={{ top: 8, right: 8, bottom: 28, left: 8 }}
+      >
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="attempt"
           tickLine={false}
           axisLine={false}
-          minTickGap={28}
-          tickFormatter={(value) => `Attempt ${value}`}
+          minTickGap={10}
+          tickFormatter={(value) => `${value}`}
+          label={{
+            value: 'Submission Number',
+            position: 'insideBottom',
+            offset: -16,
+            style: { fontSize: 12 },
+          }}
         />
         <YAxis
           yAxisId="grade"
           domain={[0, maxScore]}
           tickLine={false}
           axisLine={false}
-          width={32}
+          width={44}
+          label={{
+            value: 'Provisional Grade',
+            angle: -90,
+            position: 'insideLeft',
+            style: { textAnchor: 'middle', fontSize: 12 },
+          }}
         />
         <YAxis
           yAxisId="students"
@@ -161,12 +198,28 @@ const AverageScoreByAttemptChart = ({
           allowDecimals={false}
           tickLine={false}
           axisLine={false}
-          width={32}
+          width={48}
+          label={{
+            value: 'Students Still Trying',
+            angle: 90,
+            position: 'insideRight',
+            style: { textAnchor: 'middle', fontSize: 12 },
+          }}
         />
-        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+        <ChartTooltip
+          cursor={false}
+          content={
+            <ChartTooltipContent
+              labelFormatter={(_, payload) => {
+                const use = payload?.[0]?.payload?.attempt
+                return typeof use === 'number' ? `Submission ${use}` : null
+              }}
+            />
+          }
+        />
         {/* Participation is easy to lose in a grade-only line chart: far fewer
-            students reach later attempts, which changes how much the later
-            averages should be trusted. */}
+            students keep submitting at later uses, which changes how much the
+            later averages should be trusted. */}
         <Bar
           yAxisId="students"
           dataKey="students"
@@ -187,6 +240,41 @@ const AverageScoreByAttemptChart = ({
   )
 }
 
+type ImprovementPoint = {
+  delta: number
+  students: number
+  fill: string
+}
+
+function ImprovementTooltip({
+  active,
+  payload,
+  totalStudents,
+}: {
+  active?: boolean
+  payload?: { payload?: ImprovementPoint }[]
+  totalStudents: number
+}): ReactElement | null {
+  const point = payload?.[0]?.payload
+  if (!active || !point) {
+    return null
+  }
+  const percent =
+    totalStudents > 0 ? Math.round((point.students / totalStudents) * 100) : 0
+  return (
+    <div className="rounded-lg border border-zinc-200/50 bg-white px-2.5 py-1.5 text-xs shadow-xl">
+      <div className="font-medium">
+        {formatDelta(point.delta)}{' '}
+        {Math.abs(point.delta) === 1 ? 'point' : 'points'}
+      </div>
+      <div className="text-gray-600">
+        {point.students} {point.students === 1 ? 'student' : 'students'} (
+        {percent}%)
+      </div>
+    </div>
+  )
+}
+
 const ImprovementDistributionChart = ({
   question,
 }: {
@@ -197,41 +285,56 @@ const ImprovementDistributionChart = ({
     students: entry.students,
     fill: improvementColor(entry.delta),
   }))
+  const totalStudents = data.reduce((total, entry) => total + entry.students, 0)
+  const showSliceLabels = data.length <= 6
 
   return (
-    <ChartContainer config={improvementConfig} className="h-64 w-full">
-      <BarChart data={data}>
-        <CartesianGrid vertical={false} />
-        <XAxis
-          dataKey="delta"
-          tickLine={false}
-          axisLine={false}
-          minTickGap={16}
-          tickFormatter={(value) => formatDelta(Number(value))}
-        />
-        <YAxis
-          allowDecimals={false}
-          tickLine={false}
-          axisLine={false}
-          width={28}
-        />
-        <ChartTooltip
-          cursor={false}
-          content={<ChartTooltipContent />}
-          labelFormatter={(label) => `${formatDelta(Number(label))} points`}
-        />
-        <Bar
-          dataKey="students"
-          fill="var(--color-students)"
-          radius={[4, 4, 0, 0]}
-          maxBarSize={64}
-        >
-          {data.map((entry) => (
-            <Cell key={entry.delta} fill={entry.fill} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ChartContainer>
+    <div>
+      <ChartContainer
+        config={improvementConfig}
+        className="mx-auto h-56 w-full max-w-md"
+      >
+        <PieChart>
+          <ChartTooltip
+            cursor={false}
+            content={<ImprovementTooltip totalStudents={totalStudents} />}
+          />
+          <Pie
+            data={data}
+            dataKey="students"
+            nameKey="delta"
+            cx="50%"
+            cy="50%"
+            innerRadius={45}
+            outerRadius={70}
+            paddingAngle={2}
+            stroke="white"
+            strokeWidth={2}
+            label={
+              showSliceLabels
+                ? (entry) => formatDelta(Number(entry.name))
+                : false
+            }
+            labelLine={false}
+          >
+            {data.map((entry) => (
+              <Cell key={entry.delta} fill={entry.fill} />
+            ))}
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+      <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+        {data.map((entry) => (
+          <span key={entry.delta} className="flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{ backgroundColor: entry.fill }}
+            />
+            {formatDelta(entry.delta)} ({entry.students})
+          </span>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -310,7 +413,8 @@ const reasonClusterColumns: TableColumnsType<ReasonCluster> = [
               title={
                 <div className="max-h-64 overflow-y-auto whitespace-normal">
                   <div className="mb-1 font-medium">
-                    {similar} similar {similar === 1 ? 'reason' : 'reasons'}
+                    {similar} semantically similar{' '}
+                    {similar === 1 ? 'reason' : 'reasons'}
                   </div>
                   <ul className="list-disc pl-4">
                     {record.reasons.slice(1).map((reason) => (
@@ -347,9 +451,15 @@ const reasonClusterColumns: TableColumnsType<ReasonCluster> = [
 function QuestionUsageCard({
   courseId,
   question,
+  excludeAfterFullMarks,
+  onExcludeAfterFullMarksChange,
+  isUpdating,
 }: {
   courseId: number
   question: EmbeddableQuestionUsageInsight
+  excludeAfterFullMarks: boolean
+  onExcludeAfterFullMarksChange: (value: boolean) => void
+  isUpdating: boolean
 }): ReactElement {
   const [timeBucket, setTimeBucket] = useState<'day' | 'hour'>('day')
   const hasImprovement = question.improvementDistribution.length > 0
@@ -367,7 +477,11 @@ function QuestionUsageCard({
   return (
     <Card
       id={`embeddable-question-${question.questionId}`}
-      title={question.title || `Question ${question.questionId}`}
+      title={
+        <h3 className="m-0 text-lg font-semibold">
+          {question.title || `Question ${question.questionId}`}
+        </h3>
+      }
       className="scroll-mt-4"
       classNames={{ body: 'p-3 md:p-6' }}
     >
@@ -376,7 +490,8 @@ function QuestionUsageCard({
         <Statistic title="Submissions" value={question.totalUses} />
         <Statistic title="Students" value={question.uniqueStudents} />
         <Statistic
-          title="Average grade"
+          title="Average Provisional Grade (on last submission)"
+
           value={question.averageScore ?? 0}
           precision={2}
           suffix={`/ ${question.maxScore}`}
@@ -389,63 +504,87 @@ function QuestionUsageCard({
           {(question.averageImprovement ?? 0).toFixed(2)} points across{' '}
           {question.studentsWithMultipleAttempts}{' '}
           {question.studentsWithMultipleAttempts === 1 ? 'student' : 'students'}{' '}
-          with multiple attempts.
+          with multiple submissions.
         </p>
       )}
 
       {question.totalUses === 0 ? (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="No students have used this question yet."
+          description="No students have got feedback for this question yet."
         />
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <div className="mb-1 font-medium">
-              How many times each student used this question
-            </div>
+            <h4 className="mb-1 text-base font-medium">Usage</h4>
             <p className="mb-2 text-sm text-gray-500">
-              The x-axis is the number of feedback submissions per student and
-              the y-axis is the number of students.
+              How many times did students use the "Get Feedback" button for this
+              question?
             </p>
             <UsageDistributionChart question={question} />
           </div>
 
           <div>
-            <div className="mb-1 font-medium">
-              Average provisional grade by attempt
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="m-0 text-base font-medium">
+                Average Provisional Grade by Submission
+              </h4>
+              <span className="flex items-center gap-1.5 text-sm">
+                <Checkbox
+                  checked={excludeAfterFullMarks}
+                  onChange={(event) =>
+                    onExcludeAfterFullMarksChange(event.target.checked)
+                  }
+                >
+                  Exclude submissions after full marks
+                </Checkbox>
+                <Tooltip title="Some students keep adjusting their answer after getting full marks, which can inflate later averages. Enable this to ignore those later submissions.">
+                  <InfoCircleOutlined
+                    className="cursor-help text-gray-400"
+                    aria-label="About excluding submissions after full marks"
+                  />
+                </Tooltip>
+              </span>
             </div>
             <p className="mb-2 text-sm text-gray-500">
-              Only students with at least that many attempts contribute to each
-              point. The bars show how many students reached that attempt (often
-              far fewer reach later attempts), while the line shows the average
-              grade. The checkbox above excludes students who used the question
-              only once.
+              How many submissions does it take before all students have full
+              marks?
             </p>
-            {question.averageScoreByAttempt.length > 0 ? (
-              <AverageScoreByAttemptChart question={question} />
-            ) : (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="No students used this question more than once."
-              />
-            )}
+            <div className="relative">
+              <div
+                className={
+                  isUpdating
+                    ? 'opacity-40 transition-opacity'
+                    : 'transition-opacity'
+                }
+              >
+                <AverageScoreByAttemptChart question={question} />
+              </div>
+              {isUpdating && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <Spin size="small" />
+                </div>
+              )}
+            </div>
           </div>
 
           <div>
-            <div className="mb-1 font-medium">First-to-last grade change</div>
+            <h4 className="mb-1 text-base font-medium">
+              First-to-last grade change
+            </h4>
+            <p className="mb-0 text-sm text-gray-500">
+              How many students saw a grade improvement, and by how much?
+            </p>
             <p className="mb-2 text-sm text-gray-500">
-              Each student with at least two attempts contributes once, using
-              their last provisional grade minus their first. Bars show how many
-              students had each change; larger gains are darker green and a
-              decrease is red.
+              Each student with at least two submissions contributes once, using
+              their last provisional grade minus their first.
             </p>
             {hasImprovement ? (
               <ImprovementDistributionChart question={question} />
             ) : (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="No students used this question more than once."
+                description="No students got feedback for this question more than once."
               />
             )}
           </div>
@@ -453,10 +592,12 @@ function QuestionUsageCard({
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="font-medium">Feedback use over time</div>
+                <h4 className="m-0 text-base font-medium">
+                  Submissions Over Time
+                </h4>
                 <p className="text-sm text-gray-500">
-                  The shaded area is submissions and the dashed line is distinct
-                  students. Times use the course&apos;s timezone.
+                  When did students get feedback the most? How many waited until
+                  last minute?
                 </p>
               </div>
               <Segmented
@@ -477,13 +618,16 @@ function QuestionUsageCard({
           </div>
 
           <div>
-            <div className="mb-1 font-medium">
-              Similar reasons (AI grouping)
-            </div>
+            <h4 className="mb-1 text-base font-medium">
+              Most Common AI Grading Reasons
+            </h4>
+            <p className="mb-0 text-sm text-gray-500">
+              When the AI is asked to give feedback, it also gives a list of
+              internal "reasons" to justify its grade. These are the most common
+              reasons it gave.
+            </p>
             <p className="mb-2 text-sm text-gray-500">
-              Groups reasons by meaning so paraphrases count together. This is
-              generated automatically; the first visit can take 5-30 seconds
-              while embeddings are prepared, and later visits are fast.
+              Grouped semantically using an embedding model.
             </p>
             <div className="min-h-[360px]">
               {clustersLoading ? (
@@ -514,6 +658,7 @@ function QuestionUsageCard({
                     />
                   )}
                   <Table
+                    className={styles.reasonsTable}
                     size="small"
                     rowKey="label"
                     pagination={false}
@@ -541,18 +686,35 @@ export default function EmbeddableQuestionUsageInsights({
 }: {
   courseId: number
 }): ReactElement {
-  const router = useRouter()
-  const pathname = usePathname()
-  const [excludeSingleUseStudents, setExcludeSingleUseStudents] = useState(true)
-  const { data, error, isLoading } = useSWR<UsageInsights>(
+  const [excludeAfterFullMarks, setExcludeAfterFullMarks] = useState(true)
+  const {
+    data,
+    error,
+    isLoading,
+    isValidating: isUpdating,
+  } = useSWR<UsageInsights>(
     [
       'lti/embeddable-questions/usage',
       courseId,
-      excludeSingleUseStudents,
+      excludeAfterFullMarks,
     ] as const,
     async ([, id, exclude]: readonly [string, number, boolean]) =>
       await API.lti.embeddableQuestion.getUsageInsights(id, exclude),
+    { keepPreviousData: true, revalidateOnFocus: false },
   )
+
+  const updateExcludeAfterFullMarks = (next: boolean) => {
+    setExcludeAfterFullMarks(next)
+    const params = new URLSearchParams(window.location.search)
+    params.set('excludeAfterFullMarks', String(next))
+    // Update the shareable URL without a Next.js navigation, which can reset
+    // the page's scroll position.
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}?${params.toString()}${window.location.hash}`,
+    )
+  }
 
   const usedQuestionCount =
     data?.questions.filter((question) => question.totalUses > 0).length ?? 0
@@ -561,10 +723,10 @@ export default function EmbeddableQuestionUsageInsights({
   // would make the server and client markup disagree, so do it after mount.
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get(
-      'excludeSingleUseStudents',
+      'excludeAfterFullMarks',
     )
     if (value != undefined) {
-      setExcludeSingleUseStudents(value !== 'false')
+      setExcludeAfterFullMarks(value !== 'false')
     }
   }, [])
 
@@ -584,14 +746,23 @@ export default function EmbeddableQuestionUsageInsights({
   return (
     <div className="flex w-full flex-col gap-4">
       <Card
-        title="Embeddable Question Feedback Usage"
+        title={
+          <h2 className="m-0 text-xl font-semibold">
+            Embeddable Question Feedback Usage
+          </h2>
+        }
         classNames={{ body: 'p-3 md:p-6' }}
       >
         <p className="text-gray-600">
-          These charts summarize every provisional feedback submission students
-          made through embeddable questions. They do not depend on an autograder
-          run. For the grade comparison and the number of students who never
-          used a question, see the autograder report.
+          These charts summarize all usage of embeddable questions. These do not
+          include any data from the autograder (
+          <Link
+            className="underline"
+            href={`/course/${courseId}/settings/lms_integrations?tab=autograder`}
+          >
+            view an autograder report
+          </Link>
+          ).
         </p>
         {data && (
           <p className="mt-2 text-sm text-gray-500">
@@ -604,37 +775,22 @@ export default function EmbeddableQuestionUsageInsights({
           </p>
         )}
         {data && data.questions.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <div className="mt-3 flex flex-wrap items-start gap-x-3 gap-y-1 text-sm">
             <span className="text-gray-500">Jump to:</span>
-            {data.questions.map((question) => (
-              <a
-                key={question.questionId}
-                className="underline"
-                href={`#embeddable-question-${question.questionId}`}
-              >
-                {question.title || `Question ${question.questionId}`}
-              </a>
-            ))}
+            <ul>
+              {data.questions.map((question) => (
+                <li key={question.questionId}>
+                  <a
+                    className="underline"
+                    href={`#embeddable-question-${question.questionId}`}
+                  >
+                    {question.title || `Question ${question.questionId}`}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
-        <div className="mt-3">
-          <Checkbox
-            checked={excludeSingleUseStudents}
-            onChange={(event) => {
-              const next = event.target.checked
-              setExcludeSingleUseStudents(next)
-              const params = new URLSearchParams(window.location.search)
-              params.set('excludeSingleUseStudents', String(next))
-              router.replace(
-                `${pathname}?${params.toString()}${window.location.hash}`,
-                { scroll: false },
-              )
-            }}
-          >
-            Exclude students who only used a question once (affects the
-            average-grade-by-attempt charts)
-          </Checkbox>
-        </div>
       </Card>
 
       {error && (
@@ -646,7 +802,7 @@ export default function EmbeddableQuestionUsageInsights({
         />
       )}
 
-      {isLoading ? (
+      {isLoading && !data ? (
         <div className="flex justify-center p-8">
           <Spin />
         </div>
@@ -656,6 +812,9 @@ export default function EmbeddableQuestionUsageInsights({
             key={question.questionId}
             courseId={courseId}
             question={question}
+            excludeAfterFullMarks={excludeAfterFullMarks}
+            onExcludeAfterFullMarksChange={updateExcludeAfterFullMarks}
+            isUpdating={isUpdating}
           />
         ))
       ) : (

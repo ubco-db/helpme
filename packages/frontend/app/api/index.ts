@@ -2014,14 +2014,14 @@ export class APIClient {
         ),
       getUsageInsights: async (
         courseId: number,
-        excludeSingleUseStudents: boolean,
+        excludeAfterFullMarks: boolean,
       ): Promise<EmbeddableQuestionUsageInsights> =>
         this.req(
           'GET',
           `/api/v1/lti/embeddable-question/${courseId}/usage/insights`,
           undefined,
           undefined,
-          { excludeSingleUseStudents },
+          { excludeAfterFullMarks },
         ),
       getUsageExport: async (
         courseId: number,

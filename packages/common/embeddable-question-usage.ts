@@ -15,6 +15,7 @@ export interface EmbeddableQuestionUsageInsight {
 
   totalUses: number;
   uniqueStudents: number;
+  /** Mean of each student's most recent provisional grade. */
   averageScore: number | null;
   /** Average last-attempt score minus first-attempt score for multi-use students. */
   averageImprovement: number | null;
@@ -27,11 +28,13 @@ export interface EmbeddableQuestionUsageInsight {
   usageDistribution: { uses: number; students: number }[];
 
   /**
-   * Provisional-grade distribution at each attempt number. `attempt` is 1-based
-   * and only students with at least that many attempts contribute to that point.
-   * `students` is the participation count, which usually shrinks as attempts
-   * grow. When `excludeSingleUseStudents` is requested, students who used the
-   * question only once are omitted entirely.
+   * Provisional-grade distribution at each feedback-use number. `attempt` is
+   * 1-based. A student who stops submitting keeps contributing their last
+   * included grade to later uses, so the average answers "how would the class
+   * average change if nobody changed their answer again?". `students` counts
+   * only actual submissions still included, so it shows how many students are
+   * still trying. When `excludeAfterFullMarks` is requested, rows after a
+   * student's first full-marks grade are ignored.
    */
   averageScoreByAttempt: {
     attempt: number;
