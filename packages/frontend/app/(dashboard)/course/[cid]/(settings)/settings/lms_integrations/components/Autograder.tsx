@@ -13,6 +13,7 @@ import {
   Progress,
   Select,
   Space,
+  Spin,
   Statistic,
   Tag,
   Tooltip,
@@ -30,7 +31,11 @@ import useSWR from 'swr'
 import useSWRImmutable from 'swr/immutable'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { AutograderRunStatus } from '@koh/common'
+import {
+  AutograderRunStatus,
+  type AutograderErrorRecord,
+  type AutograderFlagRecord,
+} from '@koh/common'
 import { API } from '@/app/api'
 import { getErrorMessage } from '@/app/utils/generalUtils'
 import {
@@ -90,7 +95,6 @@ export default function AutograderPage({
   const [writeToCanvas, setWriteToCanvas] = useState(true)
   const [previewing, setPreviewing] = useState(false)
   const [exportingGrades, setExportingGrades] = useState(false)
-  const [exportingCanvasGrades, setExportingCanvasGrades] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [lastReportAt, setLastReportAt] = useState<number>()
 
@@ -242,7 +246,7 @@ export default function AutograderPage({
       const started = await API.lti.autograder.startRun(courseId, {
         canvasQuizId: selectedQuiz.canvasQuizId,
         regradeSubmissions,
-        includePostedGrades,
+        includePostedGrades: includePostedGrades && regradeSubmissions,
         writeToCanvas,
         // A stale run is resumed explicitly so the server rejects it if it
         // finished instead of silently creating a second run.
@@ -284,7 +288,7 @@ export default function AutograderPage({
       const preview = await API.lti.autograder.getPreview(courseId, {
         canvasQuizId: selectedQuiz.canvasQuizId,
         regradeSubmissions,
-        includePostedGrades,
+        includePostedGrades: includePostedGrades && regradeSubmissions,
         writeToCanvas,
       })
       const gradeWord = preview.gradesToWrite === 1 ? 'grade' : 'grades'
@@ -337,12 +341,17 @@ export default function AutograderPage({
                 Nothing would be graded with the current options.
               </p>
             )}
-            <p>
-              <b>This cannot be easily reversed. Continue?</b>
-            </p>
+            {writeToCanvas && (
+              <p>
+                <b>
+                  Prefilling grades and comments on {lmsPlatform} SpeedGrader
+                  cannot be easily reversed. Continue?
+                </b>
+              </p>
+            )}
           </div>
         ),
-        okText: writeToCanvas ? 'Start grading' : 'Start CSV grading',
+        okText: writeToCanvas ? 'Start Grading' : 'Start CSV Grading',
         okButtonProps: { danger: writeToCanvas },
         onOk: () => start(),
       })
@@ -412,79 +421,6 @@ export default function AutograderPage({
     }
   }
 
-  /**
-   * One row per student for Canvas's gradebook import. Canvas only accepts one
-   * total per assignment column, so this sums the latest attempt's graded
-   * questions. The detailed CSV remains the source of truth for per-question
-   * scores and comments.
-   */
-  const exportCanvasGradebook = async () => {
-    if (!run) return
-    setExportingCanvasGrades(true)
-    try {
-      const rows = await API.lti.autograder.getGrades(courseId, run.id)
-      const latestRows = rows.filter((row) => row.isLatestAttempt)
-      if (latestRows.length === 0) {
-        message.info('This run has no graded questions to export.')
-        return
-      }
-
-      const byStudent = new Map<
-        number,
-        { name: string; email: string; score: number }
-      >()
-      for (const row of latestRows) {
-        const entry = byStudent.get(row.canvasUserId) ?? {
-          name: row.studentName ?? '',
-          email: row.studentEmail ?? '',
-          score: 0,
-        }
-        entry.score += row.score
-        byStudent.set(row.canvasUserId, entry)
-      }
-
-      const headers = [
-        'Student',
-        'ID',
-        'SIS User ID',
-        'SIS Login ID',
-        'Section',
-        run.quizTitle,
-      ]
-      const data: Record<string, string | number>[] = []
-      for (const [canvasUserId, entry] of byStudent) {
-        const row: Record<string, string | number> = {
-          Student: entry.name,
-          ID: canvasUserId,
-          'SIS User ID': '',
-          'SIS Login ID': entry.email,
-          Section: '',
-        }
-        row[run.quizTitle] = entry.score
-        data.push(row)
-      }
-
-      csvDownload({
-        data,
-        filename: `autograder-run-${run.id}-canvas-gradebook.csv`,
-        delimiter: ',',
-        headers,
-      })
-      message.success(
-        `Exported ${byStudent.size} ${
-          byStudent.size === 1 ? 'student grade' : 'student grades'
-        } for Canvas import. The column name is the quiz title; rename it if ` +
-          'the Canvas assignment has a different name.',
-      )
-    } catch (error) {
-      message.error(
-        `Failed to export the Canvas gradebook: ${getErrorMessage(error)}`,
-      )
-    } finally {
-      setExportingCanvasGrades(false)
-    }
-  }
-
   const cancel = async () => {
     if (serverActiveRunId === undefined) {
       return
@@ -516,6 +452,33 @@ export default function AutograderPage({
   const counts = run?.counts
   const hasErrors = isFailed || (counts?.errors ?? 0) > 0
   const flags = report?.flags ?? []
+  const flagsByReason = useMemo(() => {
+    const groups = new Map<string, AutograderFlagRecord[]>()
+    for (const flag of report?.flags ?? []) {
+      const reason = flag.reason.trim()
+      const group = groups.get(reason) ?? []
+      group.push(flag)
+      groups.set(reason, group)
+    }
+    return [...groups.entries()].sort(
+      (left, right) =>
+        right[1].length - left[1].length || left[0].localeCompare(right[0]),
+    )
+  }, [report?.flags])
+  const errorsByReason = useMemo(() => {
+    const groups = new Map<string, AutograderErrorRecord[]>()
+    for (const record of report?.errors ?? []) {
+      const reason =
+        record.error?.trim() || 'This question could not be graded.'
+      const group = groups.get(reason) ?? []
+      group.push(record)
+      groups.set(reason, group)
+    }
+    return [...groups.entries()].sort(
+      (left, right) =>
+        right[1].length - left[1].length || left[0].localeCompare(right[0]),
+    )
+  }, [report?.errors])
   const feedbackMismatches = report?.feedbackComparisons ?? []
   const feedbackOutcomePoints = report?.feedbackOutcomePoints ?? []
   const feedbackOutcomeComparison = report?.feedbackOutcomeComparison
@@ -569,14 +532,7 @@ export default function AutograderPage({
   const reviewStudentList = [...reviewStudents.entries()].sort(
     (left, right) => right[1] - left[1] || left[0].localeCompare(right[0]),
   )
-  // Students whose attempt had a technical error have no finalized grade rows,
-  // so they are absent from the Canvas gradebook export.
-  const gradebookErrorStudents = new Set(
-    (report?.errors ?? []).map(
-      (error) =>
-        error.studentName?.trim() || `Submission ${error.quizSubmissionId}`,
-    ),
-  )
+
   const total = counts?.questions ?? 0
   // Errors and skips are terminal states too; otherwise a finished run with
   // errors looks stuck at less than 100%.
@@ -587,7 +543,7 @@ export default function AutograderPage({
 
   return (
     <Card
-      title="Autograder"
+      title={<h2 className="m-0 text-lg font-semibold">Autograder</h2>}
       className="min-w-0"
       classNames={{ body: 'p-3 md:p-6' }}
     >
@@ -678,7 +634,13 @@ export default function AutograderPage({
         loading={quizzesRequest.isLoading}
         showSearch
         notFoundContent={
-          <Empty description="No quizzes found. They might not be published?" />
+          quizzesRequest.isLoading ? (
+            <div className="flex justify-center p-3">
+              <Spin size="small" />
+            </div>
+          ) : (
+            <Empty description="No quizzes found. They might not be published?" />
+          )
         }
         optionFilterProp="label"
         options={quizzes.map((quiz) => ({
@@ -719,7 +681,7 @@ export default function AutograderPage({
           )}
 
           <div className="mb-4 rounded border border-gray-200 p-3">
-            <div className="mb-1 font-medium">Grading options</div>
+            <h3 className="mb-1 text-base font-medium">Grading options</h3>
             <Checkbox
               checked={writeToCanvas}
               disabled={serverRunActive}
@@ -728,8 +690,8 @@ export default function AutograderPage({
               Write grades and comments to {lmsPlatform} SpeedGrader
             </Checkbox>
             <p className="ml-6 mt-1 text-sm text-gray-500">
-              Uncheck to grade without modifying {lmsPlatform}. The run will
-              produce a downloadable CSV instead.
+              Uncheck to grade without modifying anything on {lmsPlatform},
+              allowing you to do a dry run and download the resulting CSV file.
             </p>
             <Checkbox
               className="mt-2"
@@ -746,13 +708,16 @@ export default function AutograderPage({
             </Checkbox>
             <p className="ml-6 mt-1 text-sm text-gray-500">
               Grade questions that already have a {lmsPlatform} score or
-              comment.{' '}
-              <b>
-                <i>All</i>{' '}
-                {writeToCanvas
-                  ? 'existing scores/comments are overwritten in Canvas.'
-                  : 'existing scores/comments are replaced in the CSV export.'}
-              </b>
+              comment.
+              {writeToCanvas && (
+                <>
+                  {' '}
+                  <b>
+                    <i>All</i> existing scores/comments are overwritten in{' '}
+                    {lmsPlatform}.
+                  </b>
+                </>
+              )}
             </p>
             <Checkbox
               className="mt-2"
@@ -763,10 +728,9 @@ export default function AutograderPage({
               Include submissions with posted grades
             </Checkbox>
             <p className="ml-6 mt-1 text-sm text-gray-500">
-              Also regrade attempts whose grades were already posted.{' '}
-              {writeToCanvas
-                ? `${lmsPlatform} may send grade-change notifications to students.`
-                : 'This only affects the CSV because Canvas is not modified.'}
+              Also regrade attempts whose grades were already posted.
+              {writeToCanvas &&
+                ` ${lmsPlatform} may send grade-change notifications to students.`}
             </p>
           </div>
 
@@ -905,47 +869,13 @@ export default function AutograderPage({
                 void exportGrades()
               }}
             >
-              Download detailed CSV
+              Download CSV
             </Button>
-            <Tooltip
-              placement="topRight"
-              styles={{ root: { maxWidth: 480 } }}
-              title={
-                <div className="flex flex-col gap-1 whitespace-normal">
-                  <span>
-                    Canvas matches rows by the ID column (Canvas user id) or SIS
-                    Login ID. Existing grades in this assignment column are
-                    overwritten; students missing from this file are left
-                    unchanged.
-                  </span>
-                  <span>
-                    This file only sets the total assignment score, not
-                    per-question scores or comments. The column header must
-                    match the Canvas assignment name.
-                  </span>
-                  {gradebookErrorStudents.size > 0 && (
-                    <span className="font-medium">
-                      {gradebookErrorStudents.size}{' '}
-                      {gradebookErrorStudents.size === 1
-                        ? 'student'
-                        : 'students'}{' '}
-                      with errors are excluded from this file.
-                    </span>
-                  )}
-                </div>
-              }
-            >
-              <Button
-                size="small"
-                icon={<DownloadOutlined />}
-                loading={exportingCanvasGrades}
-                onClick={() => {
-                  void exportCanvasGradebook()
-                }}
-              >
-                Download Canvas gradebook CSV
-              </Button>
-            </Tooltip>
+            {/* Removed the Canvas gradebook CSV export: Canvas only accepts an
+                overall assignment score from it, not per-question grades or
+                comments. Running the autograder covers entering grades better,
+                and comparing against existing grades is better served by the
+                detailed CSV, which keeps question-level data. */}
             {reportRunning && (
               <span className="text-gray-500" role="status" aria-live="polite">
                 {nextUpdateIn && nextUpdateIn > 0
@@ -999,29 +929,35 @@ export default function AutograderPage({
                   : 'Some items need attention before you use these grades'
               }
               description={
-                <div>
+                <div className="flex flex-col gap-3">
                   <p>
-                    Resolve each error below before posting grades. For an
-                    unknown write outcome, check SpeedGrader before starting
-                    another run; the write may already have succeeded.
+                    Resolve each error below.
+                    {runWritesToCanvas &&
+                      ' For an unknown write outcome, check SpeedGrader before starting another run; the write may already have succeeded.'}
                   </p>
-                  <ul className="list-disc pl-5">
-                    {report.errors.map((record) => (
-                      <li
-                        key={`${record.quizSubmissionId}-${record.attemptNumber}-${record.source}-${record.canvasQuestionId ?? ''}`}
-                      >
-                        {record.studentName ? `${record.studentName} — ` : ''}
-                        Submission {record.quizSubmissionId}, attempt{' '}
-                        {record.attemptNumber}
-                        {record.source === 'question'
-                          ? `, question ${record.position}`
-                          : ''}
-                        :{' '}
-                        {record.error?.trim() ||
-                          `${lmsPlatform} prefill did not complete.`}
-                      </li>
-                    ))}
-                  </ul>
+                  {errorsByReason.map(([reason, records]) => (
+                    <div key={reason}>
+                      <div className="font-medium">{reason}</div>
+                      <ul className="mt-1 list-disc pl-5">
+                        {records.map((record) => (
+                          <li
+                            key={`${record.quizSubmissionId}-${record.attemptNumber}-${record.source}-${record.canvasQuestionId ?? ''}`}
+                          >
+                            <b>
+                              {record.studentName?.trim()
+                                ? `${record.studentName.trim()} — `
+                                : ''}
+                              Submission {record.quizSubmissionId}, attempt{' '}
+                              {record.attemptNumber}
+                              {record.source === 'question'
+                                ? `, question ${record.position}`
+                                : ''}
+                            </b>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
               }
             />
@@ -1044,8 +980,8 @@ export default function AutograderPage({
                   reviewTotal > 0 ? (
                     <div>
                       <p>
-                        These questions were flagged by the model, have an
-                        autograder grade that differs from the
+                        These questions were either flagged by the model, have
+                        an autograder grade that differs from the
                         embeddable-question feedback grade, or could not be
                         graded.
                       </p>
@@ -1092,23 +1028,19 @@ export default function AutograderPage({
                           unmatched student account
                         </p>
                         <p>
-                          {feedbackCoverage.studentsWithFeedback} of{' '}
-                          {feedbackCoverage.studentsInRun} students graded in
-                          this run have at least one feedback submission.{' '}
+                          {
+                            feedbackCoverage.studentsUsedFeedbackBeforeSubmission
+                          }{' '}
+                          of {feedbackCoverage.studentsInRun} (
+                          {feedbackBeforeSubmissionPercent}%) students used
+                          feedback before submitting their {lmsPlatform}{' '}
+                          attempt.{' '}
                           {feedbackCoverage.studentsWithoutFeedback > 0 &&
                             `${feedbackCoverage.studentsWithoutFeedback} ${
                               feedbackCoverage.studentsWithoutFeedback === 1
                                 ? 'student has'
                                 : 'students have'
                             } no feedback submissions or could not be matched to a HelpMe account.`}
-                        </p>
-                        <p>
-                          {feedbackBeforeSubmissionPercent}% of students used
-                          feedback before submitting their Canvas attempt (
-                          {
-                            feedbackCoverage.studentsUsedFeedbackBeforeSubmission
-                          }{' '}
-                          of {feedbackCoverage.studentsInRun}).
                         </p>
                         <Button
                           className="mt-2"
@@ -1137,9 +1069,9 @@ export default function AutograderPage({
                         {feedbackCoverage.studentsInRun > 0 &&
                           feedbackCoverage.matchedStudents === 0 && (
                             <p>
-                              This run did not capture Canvas student emails, so
-                              older runs must be started again before feedback
-                              grades can be matched.
+                              This run did not capture {lmsPlatform} student
+                              emails, so older runs must be started again before
+                              feedback grades can be matched.
                             </p>
                           )}
                         <Button
@@ -1158,27 +1090,21 @@ export default function AutograderPage({
                 (feedbackOutcomeComparison.usedFeedback.students > 0 ||
                   feedbackOutcomeComparison.noFeedback.students > 0) && (
                   <div className="mt-4 rounded border border-gray-200 p-3">
-                    <div className="mb-1 font-medium">
-                      Feedback users vs non-users
-                    </div>
-                    <p className="mb-3 text-sm text-gray-500">
-                      Mean normalized autograder score for students who used the
-                      embeddable-question feedback at least once versus students
-                      who did not. Only students with at least one graded
-                      response are counted. This is observational: students
-                      choose whether to use feedback.
-                    </p>
+                    <h3 className="mb-1 text-lg font-medium">
+                      Feedback Users vs Non-Users
+                    </h3>
+
                     <div className="grid grid-cols-2 gap-3">
                       <div className="rounded bg-green-50 p-3">
                         <Statistic
-                          title="Used feedback"
+                          title="Used Feedback"
                           value={
                             feedbackOutcomeComparison.usedFeedback.students
                           }
-                          suffix="students"
+                          suffix="Students"
                         />
                         <div className="mt-1 text-sm text-gray-600">
-                          Average score:{' '}
+                          Average Score:{' '}
                           {feedbackOutcomeComparison.usedFeedback
                             .averageScorePercent == null
                             ? '—'
@@ -1190,12 +1116,12 @@ export default function AutograderPage({
                       </div>
                       <div className="rounded bg-gray-50 p-3">
                         <Statistic
-                          title="Did not use feedback"
+                          title="Did Not Use Feedback"
                           value={feedbackOutcomeComparison.noFeedback.students}
-                          suffix="students"
+                          suffix="Students"
                         />
                         <div className="mt-1 text-sm text-gray-600">
-                          Average score:{' '}
+                          Average Score:{' '}
                           {feedbackOutcomeComparison.noFeedback
                             .averageScorePercent == null
                             ? '—'
@@ -1211,14 +1137,11 @@ export default function AutograderPage({
 
               {feedbackOutcomePoints.length > 0 && (
                 <div className="mt-4 rounded border border-gray-200 p-3">
-                  <div className="mb-1 font-medium">
-                    Feedback practice vs autograder score
-                  </div>
+                  <h3 className="mb-1 text-lg font-medium">
+                    Feedback Uses vs Autograder Score
+                  </h3>
                   <p className="mb-2 text-sm text-gray-500">
-                    Each point is one student. The x-axis is how many feedback
-                    submissions they made across this run&apos;s embeddable
-                    questions, and the y-axis is their average autograder score
-                    on the latest attempt, normalized to a percentage.
+                    Each point is one student.
                   </p>
                   <ChartContainer
                     config={feedbackOutcomeConfig}
@@ -1241,11 +1164,21 @@ export default function AutograderPage({
                         domain={[0, 100]}
                         tickLine={false}
                         axisLine={false}
-                        width={36}
+                        width={40}
+                        tickFormatter={(value) => `${value}%`}
                       />
                       <ChartTooltip
                         cursor={{ strokeDasharray: '3 3' }}
-                        content={<ChartTooltipContent />}
+                        content={
+                          <ChartTooltipContent
+                            labelFormatter={(_, payload) => {
+                              const uses = payload?.[0]?.payload?.feedbackUses
+                              return typeof uses === 'number'
+                                ? `${uses} ${uses === 1 ? 'use' : 'uses'}`
+                                : null
+                            }}
+                          />
+                        }
                       />
                       <Scatter
                         dataKey="scorePercent"
@@ -1321,7 +1254,7 @@ export default function AutograderPage({
                               <div className="mt-3 grid gap-3 md:grid-cols-2">
                                 <div>
                                   <div className="mb-1 text-sm font-medium">
-                                    Canvas answer
+                                    {lmsPlatform} answer
                                   </div>
                                   <div className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded bg-gray-50 p-2 text-sm">
                                     {mismatch.studentAnswer || '(blank)'}
@@ -1352,20 +1285,30 @@ export default function AutograderPage({
               className="mt-4"
               type="warning"
               showIcon
-              message="Model-requested review details"
+              message="Why the model flagged these answers"
               description={
-                <ul className="list-disc pl-5">
-                  {flags.map((flag) => (
-                    <li
-                      key={`${flag.quizSubmissionId}-${flag.attemptNumber}-${flag.canvasQuestionId}`}
-                    >
-                      {flag.studentName ? `${flag.studentName}: ` : ''}
-                      Submission {flag.quizSubmissionId}, attempt{' '}
-                      {flag.attemptNumber}, question {flag.position}:{' '}
-                      {flag.reason}
-                    </li>
+                <div className="flex flex-col gap-3">
+                  {flagsByReason.map(([reason, records]) => (
+                    <div key={reason}>
+                      <div className="font-medium">{reason}</div>
+                      <ul className="mt-1 list-disc pl-5">
+                        {records.map((flag) => (
+                          <li
+                            key={`${flag.quizSubmissionId}-${flag.attemptNumber}-${flag.canvasQuestionId}`}
+                          >
+                            <b>
+                              {flag.studentName?.trim()
+                                ? `${flag.studentName.trim()} — `
+                                : ''}
+                              Submission {flag.quizSubmissionId}, attempt{' '}
+                              {flag.attemptNumber}, question {flag.position}
+                            </b>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
-                </ul>
+                </div>
               }
             />
           )}
