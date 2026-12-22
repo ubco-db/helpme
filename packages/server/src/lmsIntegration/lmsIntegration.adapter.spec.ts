@@ -86,6 +86,34 @@ describe('CanvasLMSAdapter Classic quiz grading', () => {
     }
   });
 
+  it('refreshes once and retries a read that returns 401', async () => {
+    const withToken = adapter({ noApiKey: true, accessTokenId: 1 });
+    let authCalls = 0;
+    const getAuthorization = jest
+      .spyOn(withToken, 'getAuthorization')
+      .mockImplementation(async (forceRefresh = false) => {
+        authCalls += 1;
+        return forceRefresh || authCalls > 1 ? 'Bearer fresh' : 'Bearer stale';
+      });
+    const quizReads: string[] = [];
+    mockFetch((url, init) => {
+      if (!url.pathname.endsWith('/quizzes')) {
+        return response([]);
+      }
+      const auth = new Headers(init?.headers).get('authorization') ?? '';
+      quizReads.push(auth);
+      return auth === 'Bearer fresh'
+        ? response([])
+        : new Response('', { status: 401 });
+    });
+
+    const result = await withToken.getClassicQuizCatalog();
+
+    expect(result.status).toBe(LMSApiResponseStatus.Success);
+    expect(quizReads).toEqual(['Bearer stale', 'Bearer fresh']);
+    expect(getAuthorization).toHaveBeenCalledWith(true);
+  });
+
   it.each([
     [401, 'rejected', LMSApiResponseStatus.Unauthorized],
     [403, 'rejected', LMSApiResponseStatus.Forbidden],

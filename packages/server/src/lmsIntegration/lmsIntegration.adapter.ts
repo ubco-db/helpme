@@ -76,6 +76,18 @@ export interface LMSClassicQuiz {
   essayQuestions: LMSClassicQuizQuestion[];
 }
 
+type ResolvedAccessToken = {
+  accessToken: LMSAccessTokenModel;
+  token: LMSAccessToken;
+};
+
+/**
+ * Concurrent Canvas requests can discover an expired or revoked token at the
+ * same time. Share the refresh promise so they do not race each other and one
+ * request briefly uses a token Canvas has already replaced.
+ */
+const accessTokenChecks = new Map<string, Promise<ResolvedAccessToken>>();
+
 export interface LMSClassicQuizCatalogResult {
   status: LMSApiResponseStatus;
   quizzes: LMSClassicQuiz[];
@@ -329,10 +341,28 @@ export abstract class AbstractLMSAdapter {
    * `Account.site_admin.disable_feature!(:site_admin_access_token_expiration)` or
    * clear the token's `permanent_expires_at` in Canvas.
    */
-  async checkAccessToken(id: number): Promise<{
-    accessToken: LMSAccessTokenModel;
-    token: LMSAccessToken;
-  }> {
+  async checkAccessToken(
+    id: number,
+    forceRefresh = false,
+  ): Promise<ResolvedAccessToken> {
+    const key = `${id}:${forceRefresh ? 'force' : 'check'}`;
+    const existing = accessTokenChecks.get(key);
+    if (existing !== undefined) {
+      return existing;
+    }
+    const pending = this.checkAccessTokenInternal(id, forceRefresh).finally(
+      () => {
+        accessTokenChecks.delete(key);
+      },
+    );
+    accessTokenChecks.set(key, pending);
+    return pending;
+  }
+
+  private async checkAccessTokenInternal(
+    id: number,
+    forceRefresh: boolean,
+  ): Promise<ResolvedAccessToken> {
     const accessToken = await LMSAccessTokenModel.findOne({
       where: {
         id: id,
@@ -349,7 +379,7 @@ export abstract class AbstractLMSAdapter {
 
     const token = await accessToken.getToken();
 
-    if (accessToken.isExpired(token)) {
+    if (forceRefresh || accessToken.isExpired(token)) {
       const body = new URLSearchParams({
         grant_type: 'refresh_token',
         client_id: accessToken.organizationIntegration.clientId,
@@ -415,7 +445,7 @@ export abstract class AbstractLMSAdapter {
     };
   }
 
-  async getAuthorization() {
+  async getAuthorization(forceRefresh = false) {
     // const orgSettings = await OrganizationSettingsModel.findOne({
     //   where: {
     //     organizationId: this.integration.orgIntegration.organizationId,
@@ -443,6 +473,7 @@ export abstract class AbstractLMSAdapter {
 
     const { token } = await this.checkAccessToken(
       this.integration.accessTokenId,
+      forceRefresh,
     );
     return `${token.token_type} ${token.access_token}`;
   }
@@ -766,41 +797,58 @@ export class CanvasLMSAdapter extends ImplementedLMSAdapter {
       }
     }
 
-    const authorization = await this.getAuthorization();
+    let authorization = await this.getAuthorization();
+    const canRefreshAccessToken =
+      this.integration.apiKey == undefined && !!this.integration.accessTokenId;
     let result: {
       status: LMSApiResponseStatus;
       data?: any;
       nextLink?: string;
       message?: string;
-    };
+    } = { status: LMSApiResponseStatus.Error };
     try {
-      const response = await fetch(url, {
-        signal: AbortSignal.timeout(CANVAS_REQUEST_TIMEOUT_MS),
-        headers: { Authorization: authorization },
-      });
-      if (!response.ok) {
-        switch (response.status) {
-          case 401:
-            result = { status: LMSApiResponseStatus.Unauthorized };
-            break;
-          case 403:
-            result = { status: LMSApiResponseStatus.Forbidden };
-            break;
-          case 404:
-            result = { status: LMSApiResponseStatus.InvalidCourseId };
-            break;
-          default:
-            throw new Error(`Canvas returned HTTP ${response.status}`);
+      for (let attempt = 0; ; attempt += 1) {
+        const response = await fetch(url, {
+          signal: AbortSignal.timeout(CANVAS_REQUEST_TIMEOUT_MS),
+          headers: { Authorization: authorization },
+        });
+        // A stale token can be revoked or replaced while its stored expiry still
+        // looks valid. Force one refresh and retry before asking the user to
+        // reconnect; a read is safe to repeat.
+        if (response.status === 401 && attempt === 0 && canRefreshAccessToken) {
+          authorization = await this.getAuthorization(true);
+          continue;
         }
-      } else {
-        const data: unknown = await response.json();
-        result = {
-          status: LMSApiResponseStatus.Success,
-          data,
-          nextLink: this.parseNextLink(response.headers.get('link')),
-        };
+        if (!response.ok) {
+          switch (response.status) {
+            case 401:
+              result = { status: LMSApiResponseStatus.Unauthorized };
+              break;
+            case 403:
+              result = { status: LMSApiResponseStatus.Forbidden };
+              break;
+            case 404:
+              result = { status: LMSApiResponseStatus.InvalidCourseId };
+              break;
+            default:
+              throw new Error(`Canvas returned HTTP ${response.status}`);
+          }
+        } else {
+          const data: unknown = await response.json();
+          result = {
+            status: LMSApiResponseStatus.Success,
+            data,
+            nextLink: this.parseNextLink(response.headers.get('link')),
+          };
+        }
+        break;
       }
     } catch (error) {
+      // Preserve the reconnect message from a failed forced refresh instead of
+      // turning it into a generic transport error.
+      if (error instanceof HttpException) {
+        throw error;
+      }
       const detail = error instanceof Error ? error.message : String(error);
       this.logger.warn(
         `Error contacting ${this.integration.orgIntegration.rootUrl}: ${detail}`,
