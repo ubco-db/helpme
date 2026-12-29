@@ -21,6 +21,10 @@ const feedbackResponseSchema = z.object({
   model: z.string().optional(),
 });
 
+const embeddingsResponseSchema = z.object({
+  embeddings: z.array(z.array(z.number())),
+});
+
 /**
  * Question-specific values chatbot places in its grading system prompt.
  *
@@ -212,6 +216,35 @@ export class ChatbotApiService {
       180_000, // Bound the whole grading request, including chatbot's provider retries.
     );
     return feedbackResponseSchema.parse(resp);
+  }
+
+  /**
+   * Embed short pieces of text with the chatbot's embedding model.
+   *
+   * The chatbot service caps a single request at 256 texts; callers are
+   * responsible for batching. There is no user token because embeddings are not
+   * tied to a course or a chat session.
+   */
+  async embedTexts(texts: string[]): Promise<number[][]> {
+    if (texts.length === 0) {
+      return [];
+    }
+    const resp: unknown = await this.request(
+      'POST',
+      'chatbot/embeddings',
+      '',
+      { texts },
+      undefined,
+      120_000,
+    );
+    const parsed = embeddingsResponseSchema.parse(resp);
+    if (parsed.embeddings.length !== texts.length) {
+      throw new HttpException(
+        'The chatbot returned a different number of embeddings than texts.',
+        HttpStatus.BAD_GATEWAY,
+      );
+    }
+    return parsed.embeddings;
   }
 
   /**

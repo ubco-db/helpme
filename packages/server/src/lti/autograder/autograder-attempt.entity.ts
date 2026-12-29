@@ -47,9 +47,24 @@ export class AutograderAttemptModel extends BaseEntity {
   @Column({ type: 'integer', nullable: false })
   canvasUserId: number;
 
+  /** Canvas display name, captured during discovery for staff-facing reports. */
+  @Column({ type: 'text', nullable: true })
+  canvasUserName: string | null;
+
+  /**
+   * Canvas email, captured during discovery so the report can match the
+   * attempt to a HelpMe account and compare embeddable-question feedback.
+   */
+  @Column({ type: 'text', nullable: true })
+  canvasUserEmail: string | null;
+
   /** Canvas attempt number, required by every Classic write. */
   @Column({ type: 'integer', nullable: false })
   attemptNumber: number;
+
+  /** When the student submitted this attempt in Canvas, when available. */
+  @Column({ type: 'timestamptz', nullable: true })
+  canvasSubmittedAt: Date | null;
 
   @Column({
     type: 'enum',

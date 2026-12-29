@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import {
+  AutograderQuestionStatus,
   AutograderRunStatus,
   FINAL_GRADING_INSTRUCTION,
   LMSApiResponseStatus,
@@ -10,6 +11,7 @@ import { EmbeddableQuestionModel } from '../embeddable-question/embeddable-quest
 import { AutograderService } from './autograder.service';
 import type { AutograderStore } from './autograder.store';
 import { AutograderRunModel } from './autograder-run.entity';
+import { AutograderAttemptModel } from './autograder-attempt.entity';
 
 const gradingSettings: QuestionGradingSettings = {
   rubric: 'Award points for an accurate answer.',
@@ -89,16 +91,27 @@ function harness(
     status: LMSApiResponseStatus.Success,
     quizzes: [canvasQuiz],
   });
+  const getClassicAttemptSnapshots = jest.fn().mockResolvedValue({
+    status: LMSApiResponseStatus.Success,
+    snapshot: { quizId: 55, attempts: [] },
+  });
   const service = new AutograderService(
     {
       getAdapter: jest.fn().mockResolvedValue({
         getClassicQuizCatalog,
+        getClassicAttemptSnapshots,
       }),
     } as never,
     store as unknown as AutograderStore,
     queue as never,
   );
-  return { service, store, queue, getClassicQuizCatalog };
+  return {
+    service,
+    store,
+    queue,
+    getClassicQuizCatalog,
+    getClassicAttemptSnapshots,
+  };
 }
 
 describe('AutograderService', () => {
@@ -123,7 +136,10 @@ describe('AutograderService', () => {
       quiz(detectedMapping),
     );
 
-    const started = await service.startRun(3, 1, { canvasQuizId: 55 });
+    const started = await service.startRun(3, 1, {
+      canvasQuizId: 55,
+      writeToCanvas: true,
+    });
 
     expect(store.createActiveRun).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -162,16 +178,19 @@ describe('AutograderService', () => {
       canvasQuizId: 55,
       regradeSubmissions: true,
       includePostedGrades: true,
+      writeToCanvas: true,
     });
 
     expect(store.createActiveRun).toHaveBeenCalledWith(
       expect.objectContaining({
         regradeSubmissions: true,
         includePostedGrades: true,
+        writeToCanvas: true,
       }),
     );
     expect(started.regradeSubmissions).toBe(true);
     expect(started.includePostedGrades).toBe(true);
+    expect(started.writeToCanvas).toBe(true);
   });
 
   it('rejects includePostedGrades without regradeSubmissions', async () => {
@@ -181,6 +200,7 @@ describe('AutograderService', () => {
       service.startRun(3, 1, {
         canvasQuizId: 55,
         includePostedGrades: true,
+        writeToCanvas: true,
       }),
     ).rejects.toThrow(BadRequestException);
     expect(store.createActiveRun).not.toHaveBeenCalled();
@@ -194,7 +214,10 @@ describe('AutograderService', () => {
     );
     store.findActiveRun.mockResolvedValue(existing);
 
-    const started = await service.startRun(3, 1, { canvasQuizId: 55 });
+    const started = await service.startRun(3, 1, {
+      canvasQuizId: 55,
+      writeToCanvas: true,
+    });
 
     expect(started.id).toBe(12);
     expect(started.resumed).toBe(true);
@@ -213,6 +236,7 @@ describe('AutograderService', () => {
     const started = await service.startRun(3, 1, {
       canvasQuizId: 55,
       resumeRunId: 7,
+      writeToCanvas: true,
     });
 
     expect(started.id).toBe(7);
@@ -230,7 +254,11 @@ describe('AutograderService', () => {
     const { service, store, queue } = harness(quiz(detectedMapping), finished);
 
     await expect(
-      service.startRun(3, 1, { canvasQuizId: 55, resumeRunId: 7 }),
+      service.startRun(3, 1, {
+        canvasQuizId: 55,
+        resumeRunId: 7,
+        writeToCanvas: true,
+      }),
     ).rejects.toThrow('no longer running');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
@@ -249,7 +277,7 @@ describe('AutograderService', () => {
       );
 
       await expect(
-        service.startRun(3, 1, { canvasQuizId: 55 }),
+        service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
       ).rejects.toThrow(reason);
       expect(store.createActiveRun).not.toHaveBeenCalled();
       expect(queue.add).not.toHaveBeenCalled();
@@ -261,9 +289,9 @@ describe('AutograderService', () => {
       quiz({ status: 'error', message: 'HelpMe question was not detected.' }),
     );
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow(BadRequestException);
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
@@ -281,9 +309,9 @@ describe('AutograderService', () => {
       quiz(detectedMapping, { postManually: false }),
     );
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      'Grade Posting Policy to Manual',
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow('Grade Posting Policy to Manual');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
@@ -311,9 +339,9 @@ describe('AutograderService', () => {
       }),
     );
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      'Canvas awards 10 points',
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow('Canvas awards 10 points');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
@@ -342,6 +370,165 @@ describe('AutograderService', () => {
     expect(summary.completedAt).toBe('2026-09-16T00:01:00.000Z');
   });
 
+  it('allows a CSV-only run when Canvas posts grades automatically', async () => {
+    jest.spyOn(EmbeddableQuestionModel, 'find').mockResolvedValue([
+      Object.assign(new EmbeddableQuestionModel(), {
+        id: 11,
+        courseId: 3,
+        questionText: 'HelpMe question text.',
+        gradingSettings,
+      }),
+    ]);
+    const { service, store } = harness(
+      quiz(detectedMapping, { postManually: false }),
+    );
+
+    const started = await service.startRun(3, 1, {
+      canvasQuizId: 55,
+      writeToCanvas: false,
+    });
+
+    expect(store.createActiveRun).toHaveBeenCalledWith(
+      expect.objectContaining({ writeToCanvas: false }),
+    );
+    expect(started.writeToCanvas).toBe(false);
+  });
+
+  it('previews existing Canvas grades and skip counts', async () => {
+    jest.spyOn(EmbeddableQuestionModel, 'find').mockResolvedValue([
+      Object.assign(new EmbeddableQuestionModel(), {
+        id: 11,
+        courseId: 3,
+        questionText: 'HelpMe question text.',
+        gradingSettings,
+      }),
+    ]);
+    const { service, getClassicAttemptSnapshots } = harness(
+      quiz(detectedMapping),
+    );
+    const attempt = (overrides: Record<string, unknown>) => ({
+      quizSubmissionId: 500,
+      userId: 42,
+      user: { name: 'Canvas Student', email: 'student@example.com' },
+      attempt: 1,
+      submittedAt: '2026-01-01T12:00:00.000Z',
+      postedAt: null,
+      excused: false,
+      readable: true,
+      answers: [],
+      ...overrides,
+    });
+    getClassicAttemptSnapshots.mockResolvedValue({
+      status: LMSApiResponseStatus.Success,
+      snapshot: {
+        quizId: 55,
+        attempts: [
+          attempt({
+            quizSubmissionId: 500,
+            userId: 42,
+            answers: [
+              {
+                questionId: 101,
+                text: 'First answer.',
+                points: 2,
+                comment: 'Existing comment',
+              },
+            ],
+          }),
+          attempt({
+            quizSubmissionId: 501,
+            userId: 43,
+            answers: [
+              {
+                questionId: 101,
+                text: 'Second answer.',
+                points: null,
+                comment: null,
+              },
+            ],
+          }),
+          attempt({
+            quizSubmissionId: 502,
+            userId: 44,
+            excused: true,
+            answers: [],
+          }),
+        ],
+      },
+    });
+
+    const skipped = await service.previewRun(3, { canvasQuizId: 55 });
+    expect(skipped).toMatchObject({
+      attempts: 2,
+      students: 2,
+      questionsPerAttempt: 1,
+      existingGrades: 1,
+      existingComments: 1,
+      gradesToWrite: 1,
+    });
+
+    const regraded = await service.previewRun(3, {
+      canvasQuizId: 55,
+      regradeSubmissions: true,
+    });
+    expect(regraded.gradesToWrite).toBe(2);
+  });
+
+  it('exports finalized grades and marks the latest attempt', async () => {
+    const { service, store } = harness(quiz(detectedMapping));
+    const question = (overrides: Record<string, unknown>) => ({
+      position: 1,
+      canvasQuestionId: 101,
+      embeddableQuestionId: 11,
+      maxScore: 5,
+      answer: 'Answer.',
+      humanReviewReason: null,
+      status: AutograderQuestionStatus.Written,
+      score: 4,
+      comment: 'Good answer.',
+      ...overrides,
+    });
+    store.listAttempts.mockResolvedValue([
+      Object.assign(new AutograderAttemptModel(), {
+        id: 1,
+        canvasUserId: 42,
+        canvasUserName: 'Canvas Student',
+        canvasUserEmail: 'student@example.com',
+        quizSubmissionId: 500,
+        attemptNumber: 1,
+        questions: [
+          question({}),
+          question({ status: AutograderQuestionStatus.Pending, score: null }),
+        ],
+      }),
+      Object.assign(new AutograderAttemptModel(), {
+        id: 2,
+        canvasUserId: 42,
+        canvasUserName: 'Canvas Student',
+        canvasUserEmail: 'student@example.com',
+        quizSubmissionId: 500,
+        attemptNumber: 2,
+        questions: [
+          question({ status: AutograderQuestionStatus.Graded, score: 5 }),
+        ],
+      }),
+    ]);
+
+    const rows = await service.getGradeExport(3, 7);
+
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      attemptNumber: 1,
+      isLatestAttempt: false,
+      score: 4,
+    });
+    expect(rows[1]).toMatchObject({
+      attemptNumber: 2,
+      isLatestAttempt: true,
+      score: 5,
+    });
+  });
+
   it('reports invalid saved grading settings before starting a run', async () => {
     jest.spyOn(EmbeddableQuestionModel, 'find').mockResolvedValue([
       Object.assign(new EmbeddableQuestionModel(), {
@@ -352,9 +539,9 @@ describe('AutograderService', () => {
     ]);
     const { service, store, queue } = harness(quiz(detectedMapping));
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      'Edit and save the HelpMe embeddable question',
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow('Edit and save the HelpMe embeddable question');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });

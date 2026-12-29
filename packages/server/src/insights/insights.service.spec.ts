@@ -852,4 +852,20 @@ describe('InsightsService', () => {
       expect(user.hideInsights).toStrictEqual([]);
     });
   });
+
+  describe('convertToInsightsListResponse', () => {
+    it('exposes feature requirements without changing feature-independent insights', () => {
+      const result = service.convertToInsightsListResponse([
+        'MedianWaitTime',
+        'HumanVsChatbot',
+        'TotalStudents',
+      ]);
+
+      expect(result.MedianWaitTime.requiredFeatures).toEqual(['queueEnabled']);
+      expect(result.HumanVsChatbot.requiredFeatures).toEqual([
+        'asyncQueueEnabled',
+      ]);
+      expect(result.TotalStudents.requiredFeatures).toBeUndefined();
+    });
+  });
 });

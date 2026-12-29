@@ -8,7 +8,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  AutograderGradeExportRow,
   AutograderQuizOption,
+  AutograderRunPreview,
   AutograderRunReport,
   AutograderRunSummary,
   Role,
@@ -59,6 +61,16 @@ export class AutograderController {
     return this.autograderService.startRun(courseId, userId, body);
   }
 
+  /** Read-only Canvas inspection for the pre-start confirmation dialog. */
+  @Post(':courseId/runs/preview')
+  @Roles(Role.TA, Role.PROFESSOR)
+  async preview(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Body() body: StartAutograderRunParams,
+  ): Promise<AutograderRunPreview> {
+    return this.autograderService.previewRun(courseId, body);
+  }
+
   @Post(':courseId/runs/:runId/cancel')
   @Roles(Role.TA, Role.PROFESSOR)
   async cancel(
@@ -75,5 +87,15 @@ export class AutograderController {
     @Param('runId', ParseIntPipe) runId: number,
   ): Promise<AutograderRunReport> {
     return this.autograderService.getReport(courseId, runId);
+  }
+
+  /** Every graded question in the run, for the downloadable CSV. */
+  @Get(':courseId/runs/:runId/grades')
+  @Roles(Role.TA, Role.PROFESSOR)
+  async getGrades(
+    @Param('courseId', ParseIntPipe) courseId: number,
+    @Param('runId', ParseIntPipe) runId: number,
+  ): Promise<AutograderGradeExportRow[]> {
+    return this.autograderService.getGradeExport(courseId, runId);
   }
 }

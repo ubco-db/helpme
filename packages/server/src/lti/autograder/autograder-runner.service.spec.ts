@@ -1,3 +1,4 @@
+import { HttpException } from '@nestjs/common';
 import {
   AutograderAttemptStatus,
   AutograderQuestionStatus,
@@ -64,7 +65,12 @@ function canvasAttempt(): LMSClassicAttempt {
   return {
     quizSubmissionId: 500,
     userId: 42,
+    user: {
+      name: 'Canvas Student',
+      email: 'canvas.student@example.com',
+    },
     attempt: 1,
+    submittedAt: '2026-01-01T12:00:00.000Z',
     postedAt: null,
     excused: false,
     readable: true,
@@ -143,6 +149,12 @@ function harness(
         structuredClone(item);
       return item;
     }),
+    listLatestFeedbackForCourseQuestions: jest.fn().mockResolvedValue([]),
+    listFeedbackUsageSummariesForCourseQuestions: jest
+      .fn()
+      .mockResolvedValue([]),
+    findOrganizationIdForCourse: jest.fn().mockResolvedValue(1),
+    findHelpMeUserIdsByEmails: jest.fn().mockResolvedValue(new Map()),
     isRunCancelled: jest.fn(
       async () => runModel.status === AutograderRunStatus.Cancelled,
     ),
@@ -182,6 +194,60 @@ function reportService(store: AutograderStore): AutograderService {
 }
 
 describe('AutograderRunnerService', () => {
+  it('stores the Canvas profile captured during discovery', async () => {
+    const { runner, attempts } = harness(
+      jest.fn().mockResolvedValue(evaluation(4)),
+    );
+
+    await runner.run(7);
+
+    expect(attempts[0]).toMatchObject({
+      canvasUserName: 'Canvas Student',
+      canvasUserEmail: 'canvas.student@example.com',
+      canvasSubmittedAt: new Date('2026-01-01T12:00:00.000Z'),
+    });
+  });
+
+  it('retries transient grading errors with exponential backoff', async () => {
+    jest.useFakeTimers();
+    try {
+      const evaluate = jest
+        .fn()
+        .mockRejectedValueOnce(
+          new HttpException('The chatbot request timed out.', 504),
+        )
+        .mockRejectedValueOnce(new HttpException('Gateway timeout.', 504))
+        .mockResolvedValue(evaluation(4));
+      const { runner, attempts, adapter } = harness(evaluate);
+
+      const runPromise = runner.run(7);
+      // Backoff is 2s, then 4s. Advancing through both also flushes the async
+      // database mock calls between them.
+      await jest.advanceTimersByTimeAsync(2000);
+      await jest.advanceTimersByTimeAsync(4000);
+      await runPromise;
+
+      // Two failed calls for question 1, its successful retry, then question 2.
+      expect(evaluate).toHaveBeenCalledTimes(4);
+      expect(attempts[0].status).toBe(AutograderAttemptStatus.Prefilled);
+      expect(adapter.putClassicAttemptGrades).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('does not retry non-transient grading errors', async () => {
+    const evaluate = jest
+      .fn()
+      .mockRejectedValue(new HttpException('Invalid settings.', 400));
+    const { runner, attempts } = harness(evaluate);
+
+    await runner.run(7);
+
+    expect(evaluate).toHaveBeenCalledTimes(1);
+    expect(attempts[0].status).toBe(AutograderAttemptStatus.Error);
+  });
+
   it('does not show the recovery marker as a failure during an active write', async () => {
     const { runner, adapter, store } = harness(
       jest.fn().mockResolvedValue(evaluation(4)),
@@ -373,6 +439,32 @@ describe('AutograderRunnerService', () => {
         (item) => item.status === AutograderQuestionStatus.Written,
       ),
     ).toBe(true);
+  });
+
+  it('grades without writing to Canvas when the run is CSV-only', async () => {
+    const evaluate = jest
+      .fn()
+      .mockResolvedValueOnce(evaluation(4))
+      .mockResolvedValueOnce(evaluation(3));
+    const { runner, attempts, adapter, store } = harness(evaluate, {
+      run: { writeToCanvas: false },
+    });
+
+    await runner.run(7);
+
+    expect(adapter.putClassicAttemptGrades).not.toHaveBeenCalled();
+    expect(adapter.putSubmissionComment).not.toHaveBeenCalled();
+    expect(attempts[0].status).toBe(AutograderAttemptStatus.Prefilled);
+    expect(
+      attempts[0].questions.every(
+        (item) => item.status === AutograderQuestionStatus.Written,
+      ),
+    ).toBe(true);
+    const report = await reportService(
+      store as unknown as AutograderStore,
+    ).getReport(3, 7);
+    expect(report.run.writeToCanvas).toBe(false);
+    expect(report.run.counts.written).toBe(2);
   });
 
   it('writes nothing when any question cannot be graded', async () => {

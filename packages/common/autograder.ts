@@ -50,7 +50,7 @@ export enum AutograderAttemptStatus {
   Pending = 'pending',
   /** A Canvas write may have reached the server; never replay automatically. */
   Writing = 'writing',
-  /** Prefill finished: every question is written, skipped, or errored. */
+  /** Finalized: every question is written/exported, skipped, or errored. */
   Prefilled = 'prefilled',
   Error = 'error',
 }
@@ -60,7 +60,10 @@ export enum AutograderQuestionStatus {
   Pending = 'pending',
   /** The model produced a score and comment that have not been written yet. */
   Graded = 'graded',
-  /** The score and comment were successfully written (prefilled) to Canvas. */
+  /**
+   * The score and comment were finalized: written to Canvas SpeedGrader, or
+   * included in a CSV-only run's export.
+   */
   Written = 'written',
   /** Left for staff because it already had an instructor grade. */
   Skipped = 'skipped',
@@ -98,6 +101,53 @@ export class StartAutograderRunParams {
   @IsOptional()
   @IsBoolean()
   includePostedGrades?: boolean;
+
+  /**
+   * Write the grades/comments to Canvas SpeedGrader. Defaults to true. When
+   * false, the run grades the same answers but leaves Canvas untouched, and the
+   * results can be downloaded as a CSV from the report.
+   */
+  @IsOptional()
+  @IsBoolean()
+  writeToCanvas?: boolean;
+}
+
+/** What a run would do, shown in a confirmation before starting it. */
+export interface AutograderRunPreview {
+  quizTitle: string;
+  writeToCanvas: boolean;
+  /** Eligible completed attempts, after excused/posted filtering. */
+  attempts: number;
+  /** Distinct Canvas users across those attempts. */
+  students: number;
+  /** Mapped HelpMe questions per attempt. */
+  questionsPerAttempt: number;
+  /** Existing Canvas grades on the mapped questions in eligible attempts. */
+  existingGrades: number;
+  /** Existing Canvas comments on the mapped questions in eligible attempts. */
+  existingComments: number;
+  /** Questions whose score and comment this run would produce. */
+  gradesToWrite: number;
+  /** Attempts Canvas returned without readable answers. */
+  unreadableAttempts: number;
+}
+
+/** One graded question in the downloadable autograder CSV. */
+export interface AutograderGradeExportRow {
+  studentName: string | null;
+  studentEmail: string | null;
+  canvasUserId: number;
+  quizSubmissionId: number;
+  attemptNumber: number;
+  isLatestAttempt: boolean;
+  position: number;
+  canvasQuestionId: number;
+  embeddableQuestionId: number;
+  score: number;
+  maxScore: number;
+  comment: string;
+  answer: string | null;
+  humanReviewReason: string | null;
 }
 
 /** A Classic quiz and the automatic HelpMe mapping discovered from Canvas. */
@@ -169,6 +219,8 @@ export interface AutograderQuestionWork {
 interface AutograderErrorBase {
   quizSubmissionId: number;
   attemptNumber: number;
+  /** Canvas display name of the student, when the run captured it. */
+  studentName: string | null;
   error: string | null;
   status: AutograderQuestionStatus.Error;
 }
@@ -193,6 +245,99 @@ export interface AutograderFlagRecord {
   position: number;
   canvasQuestionId: number;
   reason: string;
+  /** Canvas display name of the student, when the run captured it. */
+  studentName: string | null;
+}
+
+/**
+ * One question whose autograder score could be compared with the student's most
+ * recent embeddable-question feedback. Only the latest scored attempt per
+ * student and question is compared, and only mismatches are included in the
+ * report; matching questions are summarized in
+ * {@link AutograderFeedbackCoverage}.
+ */
+export interface AutograderFeedbackComparison {
+  quizSubmissionId: number;
+  attemptNumber: number;
+  position: number;
+  canvasQuestionId: number;
+  embeddableQuestionId: number;
+  studentName: string | null;
+  studentEmail: string | null;
+
+  autograderScore: number;
+  autograderMaxScore: number;
+  autograderComment: string | null;
+  /** The answer Canvas returned for this attempt/question. */
+  studentAnswer: string | null;
+
+  feedbackScore: number;
+  feedbackMaxScore: number;
+  feedbackComment: string;
+  feedbackSubmission: string;
+  feedbackAppliedRequirements: string[];
+  feedbackCreatedAt: string;
+  feedbackModel: string | null;
+}
+
+/**
+ * Summary of comparing autograder grades with embeddable feedback grades.
+ * Question counts use each student's latest scored attempt.
+ */
+export interface AutograderFeedbackCoverage {
+  /** Latest scored questions with a matched feedback row. */
+  compared: number;
+  /** Compared questions whose scores and max scores agree. */
+  matches: number;
+  /** Compared questions whose scores or max scores differ. */
+  mismatches: number;
+  /** Latest scored questions with no feedback row for the matched HelpMe user. */
+  missingFeedback: number;
+  /** Latest scored questions whose Canvas student could not be matched. */
+  unmatchedQuestions: number;
+
+  /** Distinct students who were graded in this run. */
+  studentsInRun: number;
+  /** Distinct run students matched to a HelpMe account. */
+  matchedStudents: number;
+  /** Distinct run students with at least one feedback submission. */
+  studentsWithFeedback: number;
+  /** Distinct run students without any feedback submission. */
+  studentsWithoutFeedback: number;
+  /**
+   * Distinct run students who received at least one feedback submission before
+   * their latest Canvas submission was made.
+   */
+  studentsUsedFeedbackBeforeSubmission: number;
+}
+
+/**
+ * One student's latest scored answers across the run's questions, paired with
+ * how many times that student used the corresponding embeddable questions.
+ */
+export interface AutograderFeedbackOutcomePoint {
+  studentName: string | null;
+  feedbackUses: number;
+  questionCount: number;
+  /** Average score normalized to 0-100 so different scales can share a chart. */
+  scorePercent: number;
+}
+
+/** One side of the observational "did using feedback correlate with a better grade?" comparison. */
+export interface AutograderFeedbackOutcomeGroup {
+  students: number;
+  /** Mean of each student's normalized autograder score, or null when empty. */
+  averageScorePercent: number | null;
+}
+
+/**
+ * Compares students who used the embeddable-question feedback at least once with
+ * students who did not. This is observational: students choose whether to use
+ * feedback, so it does not establish that feedback caused the difference.
+ */
+export interface AutograderFeedbackOutcomeComparison {
+  usedFeedback: AutograderFeedbackOutcomeGroup;
+  noFeedback: AutograderFeedbackOutcomeGroup;
 }
 
 export interface AutograderRunCounts {
@@ -219,6 +364,8 @@ export interface AutograderRunSummary {
   speedGraderUrl: string;
   regradeSubmissions: boolean;
   includePostedGrades: boolean;
+  /** False when the run only produced a downloadable CSV. */
+  writeToCanvas: boolean;
   createdAt: string;
   error: string | null;
   completedAt: string | null;
@@ -236,6 +383,14 @@ export interface AutograderRunReport {
   errors: AutograderErrorRecord[];
   /** Graded questions the model asked staff to review. */
   flags: AutograderFlagRecord[];
+  /** Questions whose autograder grade differs from the embeddable feedback grade. */
+  feedbackComparisons: AutograderFeedbackComparison[];
+  /** How many grades were compared, matched, or could not be compared. */
+  feedbackCoverage: AutograderFeedbackCoverage;
+  /** Latest scored answer per student/question, for the practice-vs-score chart. */
+  feedbackOutcomePoints: AutograderFeedbackOutcomePoint[];
+  /** Observational comparison of students who did and did not use feedback. */
+  feedbackOutcomeComparison: AutograderFeedbackOutcomeComparison;
 }
 
 /** BullMQ queue name for the autograder. */

@@ -34,6 +34,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Average Times By Weekday",
     "insightCategory": "Queues",
     "insightType": "Chart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "HelpSeekingOverTime": {
     "allowedFilters": [
@@ -56,6 +59,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Human vs. Chatbot Answers",
     "insightCategory": "Chatbot",
     "insightType": "Chart",
+    "requiredFeatures": [
+      "asyncQueueEnabled",
+    ],
   },
   "HumanVsChatbotVotes": {
     "allowedFilters": [
@@ -66,6 +72,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Human vs. Chatbot Votes",
     "insightCategory": "Chatbot",
     "insightType": "Chart",
+    "requiredFeatures": [
+      "asyncQueueEnabled",
+    ],
   },
   "MedianHelpingTime": {
     "allowedFilters": [
@@ -76,6 +85,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Median Helping Time",
     "insightCategory": "Queues",
     "insightType": "Value",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "MedianWaitTime": {
     "allowedFilters": [
@@ -86,6 +98,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Median Wait Time",
     "insightCategory": "Tool_Usage_Statistics",
     "insightType": "Value",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "MostActiveStudents": {
     "allowedFilters": [
@@ -96,6 +111,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Most Active Students",
     "insightCategory": "Tool_Usage_Statistics",
     "insightType": "Table",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "MostActiveTimes": {
     "allowedFilters": [
@@ -107,6 +125,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Most Active Times",
     "insightCategory": "Queues",
     "insightType": "GanttChart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "QuestionToStudentRatio": {
     "allowedFilters": [
@@ -117,6 +138,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Questions per Student",
     "insightCategory": "Tool_Usage_Statistics",
     "insightType": "Value",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "QuestionTypeBreakdown": {
     "allowedFilters": [
@@ -138,6 +162,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Question Types Over Time",
     "insightCategory": "Questions",
     "insightType": "Chart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "StaffEfficiency": {
     "allowedFilters": [
@@ -151,6 +178,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Staff Efficiency",
     "insightCategory": "Staff",
     "insightType": "Chart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "StaffQuestionTimesByDay": {
     "allowedFilters": [
@@ -164,6 +194,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Staff Queue Question Times By Day",
     "insightCategory": "Staff",
     "insightType": "MultipleGanttChart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "StaffTotalHelped": {
     "allowedFilters": [
@@ -176,6 +209,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Staff Helpfulness",
     "insightCategory": "Staff",
     "insightType": "Chart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "StaffWorkload": {
     "allowedFilters": [
@@ -189,6 +225,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Staff Workload",
     "insightCategory": "Staff",
     "insightType": "MultipleGanttChart",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "TotalQuestionsAsked": {
     "allowedFilters": [
@@ -199,6 +238,9 @@ exports[`Insights Integration GET /insights/list should return list of insights 
     "displayName": "Total Queue Questions",
     "insightCategory": "Questions",
     "insightType": "Value",
+    "requiredFeatures": [
+      "queueEnabled",
+    ],
   },
   "TotalStudents": {
     "allowedFilters": [

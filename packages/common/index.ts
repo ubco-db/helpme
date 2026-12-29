@@ -498,6 +498,7 @@ export interface ChatbotAskSuggestedParams {
 }
 
 export * from './embeddable-assessment';
+export * from './embeddable-question-usage';
 export * from './autograder';
 
 export interface ChatbotAgentCourse {
@@ -2318,7 +2319,7 @@ export enum LMSApiResponseStatus {
   None = '',
   InvalidPlatform = 'The specified LMS platform is not registered with the HelpMe system.',
   InvalidKey = 'The specified API key was not valid.',
-  Unauthorized = 'Canvas authentication failed (401). Re-create the Canvas connection in LMS Integrations and try again.',
+  Unauthorized = 'Canvas authentication failed (401). Try refreshing the page; if it still fails, re-create the Canvas connection in LMS Integrations and try again.',
   Forbidden = 'Canvas denied access (403). Check that the Canvas user who created the Access Token can grade this course and that the developer key has the required scopes. Contact a HelpMe admin if the problem persists.',
   InvalidCourseId = 'The specified LMS API course identifier was not valid.',
   InvalidConfiguration = 'The specified LMS configuration was not valid.',
@@ -3256,6 +3257,7 @@ export const InsightCategories = [
   'Queues',
   'Chatbot',
   'Staff',
+  'Embeddable_Questions',
 ];
 
 export enum InsightType {
@@ -3295,12 +3297,25 @@ export const InsightFilterOptions = [
 ] as const;
 export type InsightFilterOption = (typeof InsightFilterOptions)[number];
 
+/**
+ * Course feature flags that an insight/chart can depend on.
+ *
+ * Derived from `validFeatures`, the same list the course feature endpoint
+ * accepts, so adding a feature cannot silently leave this type behind. Keep
+ * `validFeatures` in sync with the boolean fields on
+ * `packages/server/src/course/course_settings.entity.ts` and
+ * `CourseSettingsResponse`.
+ */
+export type CourseFeatureKey = (typeof validFeatures)[number];
+
 export type InsightDisplayInfo = {
   displayName: string;
   description: string;
   insightType: InsightType;
   insightCategory: InsightCategory;
   allowedFilters?: InsightFilterOption[];
+  /** The insight is hidden when any of these course features are disabled. */
+  requiredFeatures?: CourseFeatureKey[];
 };
 
 export interface InsightObject {
@@ -3310,6 +3325,8 @@ export interface InsightObject {
   insightType: InsightType;
   insightCategory: InsightCategory;
   allowedFilters?: InsightFilterOption[];
+  /** The insight is hidden when any of these course features are disabled. */
+  requiredFeatures?: CourseFeatureKey[];
   compute: ({
     insightFilters,
     cacheManager,
@@ -3664,6 +3681,13 @@ export class CourseSettingsResponse {
   }
 }
 
+/**
+ * Course feature flags accepted by `PATCH /courses/:id/features`.
+ *
+ * Keep this in sync with the boolean fields on
+ * `packages/server/src/course/course_settings.entity.ts` and
+ * `CourseSettingsResponse`. `CourseFeatureKey` is derived from this list.
+ */
 export const validFeatures = [
   'chatBotEnabled',
   'asyncQueueEnabled',
@@ -3674,7 +3698,7 @@ export const validFeatures = [
   'asyncCentreDefaultAnonymous',
   'asyncCentreAuthorPublic',
   'assignmentEvaluationEnabled',
-];
+] as const;
 
 export class CourseSettingsRequestBody {
   @IsBoolean()
@@ -3683,8 +3707,8 @@ export class CourseSettingsRequestBody {
   @IsIn(validFeatures)
   feature!: string;
 
-  static isValidFeature(feature: string): boolean {
-    return validFeatures.includes(feature);
+  static isValidFeature(feature: string): feature is CourseFeatureKey {
+    return validFeatures.some((value) => value === feature);
   }
 }
 
@@ -4508,7 +4532,14 @@ export type LMSPostResponseRefreshTokenBody = {
   access_token: string;
   token_type: string;
   user: { id: number; name: string };
+  /**
+   * Canvas documents that confidential clients receive no new refresh token and
+   * should reuse the existing one, but some Canvas versions/public clients do
+   * rotate it. Callers must keep a returned token when one is present.
+   */
+  refresh_token?: string;
   expires_in: number;
+  canvas_region?: string;
 };
 
 export class LMSToken {
@@ -5121,6 +5152,8 @@ export const ERROR_MESSAGES = {
     tokenEmpty: 'Token contained no data to decrypt.',
     missingClientSecret:
       'Could not decrypt or encode access token as organization has no client secret.',
+    refreshTokenInvalid:
+      'The LMS no longer recognizes this connection. Its token expired or was revoked. Reconnect the LMS integration in Course Settings > LMS Integrations, then try again.',
   },
   semesterController: {
     notAllowedToCreateSemester: (role: OrganizationRole) =>

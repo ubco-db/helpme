@@ -103,8 +103,8 @@ jest.mock('google-auth-library', () => {
 
 class MockMailService {
   async sendUserVerificationCode(
-    code: string,
-    receiver: string,
+    _code: string,
+    _receiver: string,
   ): Promise<void> {
     return;
   }
@@ -1064,17 +1064,22 @@ describe('AuthService', () => {
       roleChangeSpy?.mockClear();
     });
 
-    it('should return user id when user already exists', async () => {
+    it('should return user id when user already exists in the organization', async () => {
+      const organization = await OrganizationFactory.create();
       const user = await UserModel.create({
         email: 'mocked_email@example.com',
         accountType: AccountType.SHIBBOLETH,
       }).save();
+      await OrganizationUserFactory.create({
+        organizationUser: user,
+        organization,
+      });
 
       const userId = await service.loginWithShibboleth(
         'mocked_email@example.com',
         'John',
         'Doe',
-        1,
+        organization.id,
       );
       expect(userId).toEqual(user.id);
       expect(roleChangeSpy).not.toHaveBeenCalled();
@@ -1229,13 +1234,20 @@ describe('AuthService', () => {
       roleChangeSpy?.mockClear();
     });
 
-    it('should throw an error when email already exists', async () => {
-      await UserModel.create({
+    it('should throw an error when email already exists in the organization', async () => {
+      const organization = await OrganizationFactory.create();
+      const user = await UserModel.create({
         email: 'existingEmail@mail.com',
       }).save();
+      await OrganizationUserFactory.create({
+        organizationUser: user,
+        organization,
+      });
 
-      await expect(service.register(params)).rejects.toThrow(
-        'Email already exists',
+      await expect(
+        service.register({ ...params, organizationId: organization.id }),
+      ).rejects.toThrow(
+        'An account with this email and organization already exists',
       );
       expect(roleChangeSpy).not.toHaveBeenCalled();
     });

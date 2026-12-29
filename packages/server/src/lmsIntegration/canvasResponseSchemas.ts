@@ -61,6 +61,15 @@ export const canvasResourceLinkSchema = z
   .loose();
 export type CanvasResourceLink = z.infer<typeof canvasResourceLinkSchema>;
 
+export const canvasCourseUserSchema = z
+  .object({
+    id: canvasId,
+    name: z.string().nullable().optional(),
+    email: z.string().nullable().optional(),
+  })
+  .loose();
+export type CanvasCourseUser = z.infer<typeof canvasCourseUserSchema>;
+
 export const canvasQuizSubmissionSchema = z
   .object({
     id: canvasId,
@@ -74,6 +83,7 @@ export type CanvasQuizSubmission = z.infer<typeof canvasQuizSubmissionSchema>;
 export const canvasSubmissionHistorySchema = z
   .object({
     attempt: z.number().int().nullable().optional(),
+    submitted_at: z.string().nullable().optional(),
     posted_at: z.string().nullable().optional(),
     excused: z.boolean().nullable().optional(),
     workflow_state: z.string().nullable().optional(),
@@ -107,6 +117,7 @@ export const canvasAssignmentSubmissionSchema = z
   .object({
     user_id: canvasId,
     attempt: z.number().int().nullable().optional(),
+    submitted_at: z.string().nullable().optional(),
     posted_at: z.string().nullable().optional(),
     excused: z.boolean().nullable().optional(),
     workflow_state: z.string().nullable().optional(),

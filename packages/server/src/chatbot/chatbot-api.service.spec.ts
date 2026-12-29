@@ -145,6 +145,73 @@ describe('ChatbotApiService', () => {
     },
   );
 
+  it('embeds texts through the chatbot endpoint', async () => {
+    const configService = new ConfigService({
+      CHATBOT_API_URL: 'https://chatbot.test',
+      CHATBOT_API_KEY: 'test-chatbot-api-key',
+    });
+    const service = new ChatbotApiService(configService);
+    const mockFetch = jest.fn<
+      ReturnType<typeof fetch>,
+      Parameters<typeof fetch>
+    >();
+    mockFetch.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          embeddings: [
+            [1, 0],
+            [0, 1],
+          ],
+        }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
+    );
+    global.fetch = mockFetch;
+
+    await expect(service.embedTexts(['alpha', 'beta'])).resolves.toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+
+    const [requestUrl, requestInit] = mockFetch.mock.calls[0];
+    expect(String(requestUrl)).toBe('https://chatbot.test/chatbot/embeddings');
+    expect(JSON.parse(String(requestInit?.body))).toEqual({
+      texts: ['alpha', 'beta'],
+    });
+    expect(requestInit?.headers).toMatchObject({
+      'HMS-API-KEY': 'test-chatbot-api-key',
+    });
+  });
+
+  it('does not call the chatbot when there is nothing to embed', async () => {
+    const service = new ChatbotApiService(
+      new ConfigService({ CHATBOT_API_URL: 'https://chatbot.test' }),
+    );
+    const fetchMock = jest.spyOn(global, 'fetch');
+
+    await expect(service.embedTexts([])).resolves.toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects an embeddings response whose length does not match the request', async () => {
+    const service = new ChatbotApiService(
+      new ConfigService({ CHATBOT_API_URL: 'https://chatbot.test' }),
+    );
+    jest.spyOn(global, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ embeddings: [[1, 0]] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    await expect(service.embedTexts(['alpha', 'beta'])).rejects.toMatchObject({
+      status: 502,
+    });
+  });
+
   it('rejects a malformed response envelope at the runtime boundary', async () => {
     const configService = new ConfigService({
       CHATBOT_API_URL: 'https://chatbot.test',

@@ -15,6 +15,7 @@ import {
 } from '../../test/util/testUtils';
 import {
   AbstractLMSAdapter,
+  CanvasLMSAdapter,
   LMSIntegrationAdapter,
 } from './lmsIntegration.adapter';
 import {
@@ -329,6 +330,41 @@ describe('LMSIntegrationService', () => {
       );
     });
 
+    it('moves courses from older tokens to a newly issued token', async () => {
+      const orgInt = await lmsOrgIntFactory.create({
+        clientSecret: crypto.randomBytes(32).toString('hex'),
+        rootUrl: 'canvas.example.test',
+        secure: true,
+      });
+      const course = await CourseFactory.create();
+      const oldToken = await LMSAccessTokenFactory.create({
+        user,
+        organizationIntegration: orgInt,
+      });
+      await lmsCourseIntFactory.create({
+        course,
+        orgIntegration: orgInt,
+        accessTokenId: oldToken.id,
+      });
+      jest.spyOn(AbstractLMSAdapter, 'logoutAuth').mockResolvedValue(true);
+
+      const issued = await service.createAccessToken(user, orgInt, {
+        access_token: crypto.randomBytes(16).toString('hex'),
+        token_type: 'Bearer',
+        user: { id: user.id, name: 'Heinz Doofenschmirtz' },
+        refresh_token: crypto.randomBytes(16).toString('hex'),
+        expires_in: 3600,
+      });
+
+      const updated = await LMSCourseIntegrationModel.findOneBy({
+        courseId: course.id,
+      });
+      expect(updated?.accessTokenId).toBe(issued.id);
+      expect(
+        await LMSAccessTokenModel.findOneBy({ id: oldToken.id }),
+      ).toBeNull();
+    });
+
     it('should encrypt data in a way that is retrievable', async () => {
       const orgInt = await lmsOrgIntFactory.create({
         clientSecret: crypto.randomBytes(32).toString('hex'),
@@ -355,6 +391,116 @@ describe('LMSIntegrationService', () => {
       };
       delete expectToken.user;
       expect(await accessToken.getToken()).toEqual(expectToken);
+    });
+  });
+
+  describe('checkAccessToken refresh', () => {
+    const originalDomain = process.env.DOMAIN;
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+      if (originalDomain === undefined) {
+        delete process.env.DOMAIN;
+      } else {
+        process.env.DOMAIN = originalDomain;
+      }
+    });
+
+    const expiredRefreshFixture = async (refreshToken = 'refresh-1') => {
+      process.env.DOMAIN = 'https://helpme.test';
+      const user = await UserFactory.create();
+      const orgInt = await lmsOrgIntFactory.create({
+        clientSecret: crypto.randomBytes(32).toString('hex'),
+        rootUrl: 'canvas.example.test',
+        secure: true,
+      });
+      const token = await LMSAccessTokenFactory.create({
+        user,
+        organizationIntegration: orgInt,
+      });
+      await token.encryptToken({
+        access_token: 'old-access',
+        token_type: 'Bearer',
+        user: { id: user.id, name: 'Heinz Doofenschmirtz' },
+        refresh_token: refreshToken,
+        expires_in: 3600,
+      });
+      // Force the access token to look expired.
+      token.encryptedAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+      await token.save();
+      const adapter = new CanvasLMSAdapter(
+        Object.assign(new LMSCourseIntegrationModel(), {
+          apiCourseId: '1',
+          accessTokenId: token.id,
+          orgIntegration: orgInt,
+        }),
+      );
+      return { user, orgInt, token, adapter };
+    };
+
+    const mockRefresh = (body: Record<string, unknown>) =>
+      jest.spyOn(global, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+    it('reuses the existing refresh token and sends redirect_uri', async () => {
+      const { user, token, adapter } = await expiredRefreshFixture();
+      const fetchMock = mockRefresh({
+        access_token: 'new-access',
+        token_type: 'Bearer',
+        user: { id: user.id, name: 'Heinz Doofenschmirtz' },
+        expires_in: 3600,
+      });
+
+      const result = await adapter.checkAccessToken(token.id);
+
+      const body = new URLSearchParams(
+        String(fetchMock.mock.calls[0][1]?.body),
+      );
+      expect(body.get('refresh_token')).toBe('refresh-1');
+      expect(body.get('redirect_uri')).toBe(
+        'https://helpme.test/api/v1/lms/oauth2/response',
+      );
+      const stored = await result.accessToken.getToken();
+      expect(stored.access_token).toBe('new-access');
+      expect(stored.refresh_token).toBe('refresh-1');
+    });
+
+    it('keeps a refresh token when Canvas rotates it', async () => {
+      const { user, token, adapter } = await expiredRefreshFixture();
+      mockRefresh({
+        access_token: 'new-access',
+        token_type: 'Bearer',
+        user: { id: user.id, name: 'Heinz Doofenschmirtz' },
+        refresh_token: 'rotated-refresh',
+        expires_in: 3600,
+      });
+
+      const result = await adapter.checkAccessToken(token.id);
+
+      expect((await result.accessToken.getToken()).refresh_token).toBe(
+        'rotated-refresh',
+      );
+    });
+
+    it('turns invalid_grant into a reconnect message', async () => {
+      const { token, adapter } = await expiredRefreshFixture();
+      jest.spyOn(global, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: 'invalid_grant',
+            error_description: 'refresh_token not found',
+          }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+      await expect(adapter.checkAccessToken(token.id)).rejects.toThrow(
+        ERROR_MESSAGES.lmsAdapter.refreshTokenInvalid,
+      );
     });
   });
 
