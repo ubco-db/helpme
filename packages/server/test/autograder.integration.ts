@@ -84,6 +84,7 @@ function runData(
     createdByUserId: userId,
     regradeSubmissions: false,
     includePostedGrades: false,
+    writeToCanvas: true,
     questionSnapshots: [],
     error: null,
     completedAt: null,
@@ -200,7 +201,7 @@ describe('Autograder endpoints', () => {
 
     const started = await supertest({ userId: user.id })
       .post(`/lti/embeddable/autograder/${course.id}/runs`)
-      .send({ canvasQuizId: 55, regradeSubmissions: true })
+      .send({ canvasQuizId: 55, regradeSubmissions: true, writeToCanvas: true })
       .expect(201);
 
     expect(started.body).toMatchObject({
@@ -274,7 +275,11 @@ describe('Autograder endpoints', () => {
 
     await supertest({ userId: user.id })
       .post(`/lti/embeddable/autograder/${course.id}/runs`)
-      .send({ canvasQuizId: 55, includePostedGrades: true })
+      .send({
+        canvasQuizId: 55,
+        includePostedGrades: true,
+        writeToCanvas: true,
+      })
       .expect(400);
     expect(queue.add).not.toHaveBeenCalled();
   });

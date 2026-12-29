@@ -136,7 +136,10 @@ describe('AutograderService', () => {
       quiz(detectedMapping),
     );
 
-    const started = await service.startRun(3, 1, { canvasQuizId: 55 });
+    const started = await service.startRun(3, 1, {
+      canvasQuizId: 55,
+      writeToCanvas: true,
+    });
 
     expect(store.createActiveRun).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -175,16 +178,19 @@ describe('AutograderService', () => {
       canvasQuizId: 55,
       regradeSubmissions: true,
       includePostedGrades: true,
+      writeToCanvas: true,
     });
 
     expect(store.createActiveRun).toHaveBeenCalledWith(
       expect.objectContaining({
         regradeSubmissions: true,
         includePostedGrades: true,
+        writeToCanvas: true,
       }),
     );
     expect(started.regradeSubmissions).toBe(true);
     expect(started.includePostedGrades).toBe(true);
+    expect(started.writeToCanvas).toBe(true);
   });
 
   it('rejects includePostedGrades without regradeSubmissions', async () => {
@@ -194,6 +200,7 @@ describe('AutograderService', () => {
       service.startRun(3, 1, {
         canvasQuizId: 55,
         includePostedGrades: true,
+        writeToCanvas: true,
       }),
     ).rejects.toThrow(BadRequestException);
     expect(store.createActiveRun).not.toHaveBeenCalled();
@@ -207,7 +214,10 @@ describe('AutograderService', () => {
     );
     store.findActiveRun.mockResolvedValue(existing);
 
-    const started = await service.startRun(3, 1, { canvasQuizId: 55 });
+    const started = await service.startRun(3, 1, {
+      canvasQuizId: 55,
+      writeToCanvas: true,
+    });
 
     expect(started.id).toBe(12);
     expect(started.resumed).toBe(true);
@@ -226,6 +236,7 @@ describe('AutograderService', () => {
     const started = await service.startRun(3, 1, {
       canvasQuizId: 55,
       resumeRunId: 7,
+      writeToCanvas: true,
     });
 
     expect(started.id).toBe(7);
@@ -243,7 +254,11 @@ describe('AutograderService', () => {
     const { service, store, queue } = harness(quiz(detectedMapping), finished);
 
     await expect(
-      service.startRun(3, 1, { canvasQuizId: 55, resumeRunId: 7 }),
+      service.startRun(3, 1, {
+        canvasQuizId: 55,
+        resumeRunId: 7,
+        writeToCanvas: true,
+      }),
     ).rejects.toThrow('no longer running');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
@@ -262,7 +277,7 @@ describe('AutograderService', () => {
       );
 
       await expect(
-        service.startRun(3, 1, { canvasQuizId: 55 }),
+        service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
       ).rejects.toThrow(reason);
       expect(store.createActiveRun).not.toHaveBeenCalled();
       expect(queue.add).not.toHaveBeenCalled();
@@ -274,9 +289,9 @@ describe('AutograderService', () => {
       quiz({ status: 'error', message: 'HelpMe question was not detected.' }),
     );
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow(BadRequestException);
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
@@ -294,9 +309,9 @@ describe('AutograderService', () => {
       quiz(detectedMapping, { postManually: false }),
     );
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      'Grade Posting Policy to Manual',
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow('Grade Posting Policy to Manual');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
@@ -324,9 +339,9 @@ describe('AutograderService', () => {
       }),
     );
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      'Canvas awards 10 points',
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow('Canvas awards 10 points');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
@@ -524,9 +539,9 @@ describe('AutograderService', () => {
     ]);
     const { service, store, queue } = harness(quiz(detectedMapping));
 
-    await expect(service.startRun(3, 1, { canvasQuizId: 55 })).rejects.toThrow(
-      'Edit and save the HelpMe embeddable question',
-    );
+    await expect(
+      service.startRun(3, 1, { canvasQuizId: 55, writeToCanvas: true }),
+    ).rejects.toThrow('Edit and save the HelpMe embeddable question');
     expect(store.createActiveRun).not.toHaveBeenCalled();
     expect(queue.add).not.toHaveBeenCalled();
   });
