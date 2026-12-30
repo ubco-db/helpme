@@ -314,4 +314,4 @@ export function checkCourseCreatePermissions(
 }
 
 // Used to display the current HelpMe version in a couple areas of the frontend
-export const HELPME_VERSION = '1.10.8';
+export const HELPME_VERSION = '1.10.9';

@@ -1,3 +1,14 @@
+## Version 1.10.9
+
+*Dec 29th, 2026*
+
+#### Improvements
+- Having certain course features disabled will now hide their corresponding Insight charts
+- Fix issue where some Insight charts had transparent backgrounds instead of white
+- Fixed rare issue where interacting with the site too fast could cause "too many requests" errors (the client will now throttle itself)
+
+***
+
 ## Version 1.10.8
 
 *Dec 15th, 2026*
